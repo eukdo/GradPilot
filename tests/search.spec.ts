@@ -41,10 +41,21 @@ test("학기별 과목 추가 검색에서 전 학과 요람을 바로 사용한
   await page.getByText("과목 추가", { exact: true }).first().click();
   const dlg = page.getByRole("dialog");
   const input = dlg.getByLabel("과목명 또는 학정번호 검색");
+  await dlg.evaluate((el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)),
+  );
+  const initialBox = await dlg.boundingBox();
+  expect(initialBox).not.toBeNull();
+  await input.fill("NO_SUCH_COURSE_9999");
+  await expect(dlg.getByText("검색 결과 0개")).toBeVisible();
+  const emptyBox = await dlg.boundingBox();
+  expect(emptyBox).toEqual(initialBox);
   await input.fill("HUM2046");
   await expect(
     dlg.getByRole("heading", { name: /인문학도를위한코딩/ }),
   ).toBeVisible();
+  const narrowedBox = await dlg.boundingBox();
+  expect(narrowedBox).toEqual(initialBox);
   await input.fill("KOR-1001");
   await dlg
     .getByRole("button", { name: "한국어문학의이해 추가", exact: true })

@@ -9,11 +9,13 @@ export function Modal({
   children,
   close,
   wide = false,
+  tall = false,
 }: {
   title: string;
   children: ReactNode;
   close: () => void;
   wide?: boolean;
+  tall?: boolean;
 }) {
   return (
     <Dialog.Root
@@ -26,7 +28,7 @@ export function Modal({
         <Dialog.Overlay className="veil" />
         <Dialog.Content
           aria-describedby={undefined}
-          className={"modal " + (wide ? "wide" : "")}
+          className={"modal" + (wide ? " wide" : "") + (tall ? " tall" : "")}
         >
           <div className="split modal-head">
             <Dialog.Title>{title}</Dialog.Title>

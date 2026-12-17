@@ -811,6 +811,22 @@ main {
 .modal.wide {
   width: min(1320px, 96vw);
 }
+.modal.tall {
+  height: 92dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal.tall .modal-head {
+  position: static;
+  flex-shrink: 0;
+}
+.modal.tall .modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
 .modal-head {
   padding: 18px 24px;
   position: sticky;

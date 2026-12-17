@@ -537,7 +537,7 @@ export function Planner({
         </Modal>
       )}
       {addTo && (
-        <Modal title="계획에 과목 추가" close={close} wide>
+        <Modal title="계획에 과목 추가" close={close} wide tall>
           <Explore
             data={d}
             save={(data, msg) => {
