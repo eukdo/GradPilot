@@ -1,0 +1,6 @@
+tmp/
+test-results/
+playwright-report/
+*.pdf
+.env*
+public/readers/

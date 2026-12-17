@@ -1,0 +1,115 @@
+.catalog-tools.stack {
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 14px;
+}
+.catalog-groups.row {
+  gap: 7px;
+}
+.catalog-groups button {
+  padding: 7px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--nav);
+  font-weight: 600;
+}
+.catalog-groups button span {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.catalog-groups button:hover {
+  background: var(--soft);
+}
+.catalog-groups button[aria-pressed="true"] {
+  color: white;
+  background: #2856cf;
+  border-color: #2856cf;
+}
+.catalog-tools .filters select {
+  max-width: 180px;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.catalog-tools .filters input {
+  min-width: 210px;
+}
+.catalog-link {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.catalog-link:hover {
+  text-decoration: underline;
+}
+.catalog-link svg {
+  height: 13px;
+  width: 13px;
+}
+.catalog-extra.row {
+  gap: 14px;
+}
+.catalog-extra label {
+  font-size: 13px;
+  color: var(--nav);
+}
+.catalog-extra label input {
+  accent-color: var(--accent);
+}
+.catalog-extra button {
+  margin-left: auto;
+}
+.catalog-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.catalog-announced {
+  color: var(--accent);
+  font-weight: 650;
+}
+.catalog-warning {
+  display: block;
+  color: var(--warning);
+  margin-top: 5px;
+}
+.results .result > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.results .result > button {
+  flex-shrink: 0;
+}
+@media (max-width: 680px) {
+  .catalog-tools.stack {
+    padding: 14px;
+    gap: 12px;
+  }
+  .catalog-groups button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .catalog-tools .filters select {
+    max-width: none;
+    width: 40%;
+  }
+  .catalog-extra select {
+    width: 100%;
+  }
+  .catalog-extra.row {
+    gap: 10px;
+  }
+  .catalog-meta {
+    font-size: 12px;
+    gap: 4px 10px;
+  }
+}

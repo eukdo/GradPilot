@@ -1,0 +1,156 @@
+.ai-form {
+  gap: 18px;
+}
+.schedule-input,
+.schedule-week {
+  min-width: 0;
+  background: var(--soft);
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.ai-form .schedule-input {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.schedule-input summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+.schedule-input a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.schedule-input .stack {
+  margin-top: 12px;
+}
+.schedule-input textarea,
+.schedule-input input,
+.schedule-input select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.schedule-input textarea {
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.schedule-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.schedule-week {
+  margin: 12px 0;
+  font-size: 13px;
+}
+.schedule-week b {
+  color: var(--accent);
+}
+.schedule-week > div {
+  display: flex;
+  gap: 12px;
+  margin-top: 7px;
+  align-items: baseline;
+}
+.schedule-week span {
+  display: inline-block;
+  margin-right: 12px;
+  overflow-wrap: anywhere;
+}
+.schedule-week strong {
+  flex-shrink: 0;
+}
+.ai-result > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ai-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ai-form legend {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.ai-form legend small {
+  font-weight: 460;
+  margin-left: 6px;
+}
+.ai-form fieldset .btn {
+  font-size: 13px;
+  min-height: 34px;
+  padding: 5px 10px;
+  gap: 4px;
+}
+.ai-form [aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.ai-form input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.ai-result {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ai-result span:last-child {
+  white-space: nowrap;
+}
+.ai-mix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.ai-mix span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ai-mix span::before {
+  content: "";
+  border-radius: 50%;
+  background: var(--muted);
+  width: 8px;
+  height: 8px;
+}
+.ai-mix span:first-child::before {
+  background: var(--accent);
+}
+.ai-mix span:nth-child(2)::before {
+  background: var(--success);
+}
+.ai-form label + small {
+  margin-top: 6px;
+}
+.ai-form small {
+  font-size: 13px;
+}
+@media (max-width: 480px) {
+  .ai-form fieldset .btn {
+    font-size: 12px;
+    padding-inline: 7px;
+  }
+  .ai-form fieldset .row {
+    gap: 6px;
+  }
+}
+
+.ai-interests {
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 3px;
+  overscroll-behavior: contain;
+}

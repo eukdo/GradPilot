@@ -1,0 +1,480 @@
+{
+  "profile": {
+    "school": "연세대학교 신촌캠퍼스",
+    "department": "전기전자공학부",
+    "year": 2022,
+    "track": "단일전공 (NON-ABEEK)"
+  },
+  "revision": "2024-08-19",
+  "source": "연세대 전기전자공학부 단일전공 졸업기준 일람표 4–6쪽 · 전체 교과과정표 1–3쪽",
+  "sources": [
+    "https://ee.yonsei.ac.kr/_res/ee/etc/single_240819.pdf#page=4",
+    "https://ee.yonsei.ac.kr/_res/ee/etc/full_course_220916.pdf",
+    "https://ee.yonsei.ac.kr/ee/education/under_course03.do",
+    "https://ybe.yonsei.ac.kr/stat/board/under_notice.do?articleNo=135572&attachNo=116046&mode=download#page=7",
+    "https://yonsei.ac.kr/bbs/sc/58/943812/artclView.do"
+  ],
+  "gradePolicy": {
+    "source": "https://www.yonsei.ac.kr/sc/279/subview.do",
+    "cap": 4,
+    "limit": 6,
+    "replace": "latest",
+    "repeatable": [
+      "UCA1101",
+      "EEE2001",
+      "UCR1015"
+    ],
+    "repeatNames": [
+      "주니어세미나",
+      "UT세미나",
+      "사회참여",
+      "사회봉사",
+      "산업체현장실습",
+      "라이프아카데미"
+    ]
+  },
+  "equivalents": {
+    "EEE3549": "EEE4549",
+    "EEE2110": "EEE3543",
+    "YCB1101": "UCA1203"
+  },
+  "areaAliases": {
+    "국가와사회": "국가와 사회공동체",
+    "지역과세계": "지역사회와 세계"
+  },
+  "requirements": [
+    {
+      "id": "total",
+      "title": "총 이수 학점",
+      "required": 130,
+      "unit": "학점",
+      "description": "인정된 취득 학점을 한 번씩 합산합니다. 같은 과목이 세부 영역과 상위 단위에 함께 반영될 수 있습니다.",
+      "verified": true
+    },
+    {
+      "id": "core",
+      "title": "전공기초",
+      "required": 6,
+      "unit": "학점",
+      "description": "전기전자공학101과 데이터구조를 모두 이수해야 합니다.",
+      "verified": true,
+      "slots": [
+        [
+          "EEE2113"
+        ],
+        [
+          "EEE2020"
+        ]
+      ]
+    },
+    {
+      "id": "required",
+      "title": "전공필수",
+      "required": 24,
+      "unit": "학점",
+      "description": "기초회로이론, 디지털논리회로, 전자기학(1), 신호및시스템, 전자회로(1), 기초아날로그실험, 기초디지털실험, 전기전자종합설계 모두 필수입니다.",
+      "verified": true,
+      "slots": [
+        [
+          "EEE2010"
+        ],
+        [
+          "EEE2040"
+        ],
+        [
+          "EEE2030"
+        ],
+        [
+          "EEE2060"
+        ],
+        [
+          "EEE2050"
+        ],
+        [
+          "EEE2111"
+        ],
+        [
+          "EEE3313"
+        ],
+        [
+          "EEE4610"
+        ]
+      ]
+    },
+    {
+      "id": "elective",
+      "title": "전공선택",
+      "required": 30,
+      "unit": "학점",
+      "description": "실험 1과목 3학점과 그 외 9과목 27학점을 각각 채워야 합니다. 대학원 과목은 별도 확인이 필요합니다.",
+      "verified": true,
+      "all": [
+        "lab",
+        "choices"
+      ]
+    },
+    {
+      "id": "lab",
+      "title": "전공선택 필수 실험",
+      "required": 3,
+      "unit": "학점",
+      "description": "지정된 실험 중 1과목을 이수하세요. 학부·대학원 공통실험 및 대학원 실험의 대체 인정은 학부에 문의하세요.",
+      "verified": true,
+      "codes": [
+        "EEE4549",
+        "EEE4548",
+        "EEE4423",
+        "EEE4424",
+        "EEE4473",
+        "EEE4621",
+        "EEE4474",
+        "EEE4475",
+        "EEE4476"
+      ],
+      "minCourses": 1
+    },
+    {
+      "id": "choices",
+      "title": "전공선택 일반 과목",
+      "required": 27,
+      "unit": "학점",
+      "description": "지정된 전공선택 과목 중 9과목 이상 이수합니다. 필수 실험과 중복 계산하지 않습니다.",
+      "verified": true,
+      "codes": [
+        "EEE2112",
+        "EEE3543",
+        "EEE3547",
+        "EEE3410",
+        "EEE3430",
+        "EEE3450",
+        "EEE3510",
+        "EEE3530",
+        "EEE3210",
+        "EEE3548",
+        "EEE3120",
+        "EEE3150",
+        "EEE3220",
+        "EEE3240",
+        "EEE3310",
+        "EEE3314",
+        "EEE3315",
+        "EEE3350",
+        "EEE3440",
+        "EEE3511",
+        "EEE3535",
+        "EEE3540",
+        "EEE3544",
+        "EEE3545",
+        "EEE4110",
+        "EEE4120",
+        "EEE4140",
+        "EEE4320",
+        "EEE4340",
+        "EEE4350",
+        "EEE4420",
+        "EEE4430",
+        "EEE4624"
+      ],
+      "minCourses": 9
+    },
+    {
+      "id": "common",
+      "title": "공통기초",
+      "required": 6,
+      "unit": "학점",
+      "description": "글쓰기 3학점과 기독교의 이해 영역 3학점이 필요합니다. 기독교 과목은 영역을 직접 지정할 수 있습니다.",
+      "verified": true,
+      "all": [
+        "writing",
+        "religion"
+      ]
+    },
+    {
+      "id": "writing",
+      "title": "글쓰기",
+      "required": 3,
+      "unit": "학점",
+      "description": "글쓰기 3학점을 이수합니다.",
+      "verified": true,
+      "slots": [
+        [
+          "UCA1203",
+          "YCB1101"
+        ]
+      ]
+    },
+    {
+      "id": "religion",
+      "title": "기독교의 이해",
+      "required": 3,
+      "unit": "학점",
+      "description": "기독교와세계문화, 기독교와현대사회, 성서와기독교 등 이 영역의 과목을 하나 이수합니다.",
+      "verified": true,
+      "any": [
+        {
+          "codes": [
+            "UCA0000"
+          ]
+        },
+        {
+          "areas": [
+            "기독교의 이해"
+          ]
+        },
+        {
+          "names": [
+            "기독교와세계문화",
+            "기독교와현대사회",
+            "성서와기독교"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chapel",
+      "title": "채플",
+      "required": 4,
+      "unit": "회",
+      "description": "서로 다른 학기에 통과한 채플을 셉니다. 2학년 편입은 3회, 3학년 편입은 2회입니다.",
+      "verified": true,
+      "any": [
+        {
+          "codes": [
+            "UCA1101"
+          ]
+        },
+        {
+          "categories": [
+            "채플"
+          ]
+        }
+      ],
+      "transfer": {
+        "2": 3,
+        "3": 2
+      },
+      "grades": [
+        "P",
+        "인정"
+      ]
+    },
+    {
+      "id": "liberal",
+      "title": "필수교양",
+      "required": 40,
+      "unit": "학점",
+      "description": "RC101과 대학 교양 39학점이 필요합니다. 세부 조건을 각각 계산하며 8개 영역 이수 요건도 확인하세요.",
+      "verified": true,
+      "all": [
+        "rc",
+        "math",
+        "physics",
+        "science",
+        "humanities"
+      ],
+      "transfer": {
+        "2": 39,
+        "3": 39
+      }
+    },
+    {
+      "id": "rc",
+      "title": "YONSEI RC 101",
+      "required": 1,
+      "unit": "학점",
+      "description": "일반편입생은 RC교육 이수 의무가 면제됩니다.",
+      "verified": true,
+      "codes": [
+        "UCR1007"
+      ],
+      "transfer": {
+        "2": 0,
+        "3": 0
+      }
+    },
+    {
+      "id": "math",
+      "title": "공학수학 및 정보처리",
+      "required": 15,
+      "unit": "학점",
+      "description": "공학수학(1)~(4)와 공학정보처리가 필수입니다. 수학(1)·(2)는 심화 과목을 대신 이수할 수 있습니다.",
+      "verified": true,
+      "slots": [
+        [
+          "MAT1011",
+          "MAT1013"
+        ],
+        [
+          "MAT1012",
+          "MAT1014"
+        ],
+        [
+          "MAT2016"
+        ],
+        [
+          "MAT2017"
+        ],
+        [
+          "ENG1108"
+        ]
+      ]
+    },
+    {
+      "id": "physics",
+      "title": "공학물리학 및 실험",
+      "required": 6,
+      "unit": "학점",
+      "description": "공학물리학및실험(1)·(2) 또는 각각의 심화 과목을 이수합니다.",
+      "verified": true,
+      "slots": [
+        [
+          "PHY1011",
+          "PHY1016"
+        ],
+        [
+          "PHY1012",
+          "PHY1017"
+        ]
+      ]
+    },
+    {
+      "id": "science",
+      "title": "공학화학·공학생물학",
+      "required": 6,
+      "unit": "학점",
+      "description": "화학(1)·(2), 생물학(1)·(2) 중 서로 다른 두 과목을 선택합니다. 기본과 심화는 한 자리로 인정합니다.",
+      "verified": true,
+      "slots": [
+        [
+          "CHE1011",
+          "CHE1014"
+        ],
+        [
+          "CHE1012",
+          "CHE1015"
+        ],
+        [
+          "BIO1011",
+          "BIO1014"
+        ],
+        [
+          "BIO1012",
+          "BIO1015"
+        ]
+      ],
+      "minCourses": 2
+    },
+    {
+      "id": "humanities",
+      "title": "교양 선택 영역",
+      "required": 12,
+      "unit": "학점",
+      "description": "문학과 예술, 인간과 역사, 언어와 표현, 가치와 윤리, 국가와 사회, 지역과 세계 중 네 영역에서 각 한 과목을 이수하세요.",
+      "verified": true,
+      "areas": [
+        "문학과 예술",
+        "인간과 역사",
+        "언어와 표현",
+        "가치와 윤리",
+        "국가와 사회공동체",
+        "지역사회와 세계"
+      ],
+      "minAreas": 4,
+      "onePerArea": true
+    },
+    {
+      "id": "areas",
+      "title": "교양 이수 영역",
+      "required": 8,
+      "unit": "영역",
+      "description": "체육과 건강을 제외한 10개 영역 중 최소 8개 영역을 이수합니다. 공학정보처리는 정보와 기술, 공학화학은 생명과 환경으로 반영합니다.",
+      "verified": true,
+      "areas": [
+        "문학과 예술",
+        "인간과 역사",
+        "언어와 표현",
+        "가치와 윤리",
+        "국가와 사회공동체",
+        "지역사회와 세계",
+        "논리와 수리",
+        "정보와 기술",
+        "자연과 우주",
+        "생명과 환경"
+      ]
+    },
+    {
+      "id": "upper",
+      "title": "상위 단위",
+      "required": 45,
+      "unit": "학점",
+      "description": "3000·4000단위 과목을 합산합니다. 인정된 대학원 과목은 4000단위로 기록하세요.",
+      "verified": true,
+      "levels": [
+        3000,
+        4000
+      ]
+    },
+    {
+      "id": "project",
+      "title": "졸업 프로젝트",
+      "required": 1,
+      "unit": "과목",
+      "description": "전공필수 전기전자종합설계 이수 여부입니다. 별도 행정 절차는 학부 공지를 따르세요.",
+      "verified": true,
+      "codes": [
+        "EEE4610"
+      ]
+    },
+    {
+      "id": "general",
+      "title": "일반선택",
+      "required": 0,
+      "unit": "학점",
+      "description": "교과과정표의 21학점과 졸업기준표에서 계산한 22학점이 다릅니다. 초과 이수 인정 범위는 학부에 확인하세요.",
+      "verified": false,
+      "categories": [
+        "일반선택"
+      ]
+    },
+    {
+      "id": "social",
+      "title": "사회참여",
+      "required": 0,
+      "unit": "학점",
+      "description": "2022학번은 사회참여 이수 의무가 면제됩니다.",
+      "verified": true,
+      "codes": [
+        "UCR1015"
+      ]
+    },
+    {
+      "id": "optional",
+      "title": "선택교양",
+      "required": 0,
+      "unit": "학점",
+      "description": "입력한 선택교양 학점입니다. 별도 최소 기준은 자료에서 확인되지 않습니다.",
+      "verified": false,
+      "categories": [
+        "선택교양"
+      ]
+    },
+    {
+      "id": "language",
+      "title": "외국어 인증",
+      "required": 0,
+      "unit": "건",
+      "description": "별도의 인증 의무나 면제 기준은 자료에서 확인되지 않습니다. 학부에 문의하세요.",
+      "verified": false,
+      "codes": []
+    },
+    {
+      "id": "thesis",
+      "title": "졸업논문 및 기타 요건",
+      "required": 0,
+      "unit": "건",
+      "description": "종합설계 외에 논문 제출이나 추가 졸업 절차가 필요한지 학부에 확인하세요.",
+      "verified": false,
+      "codes": []
+    }
+  ]
+}

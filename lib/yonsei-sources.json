@@ -1,0 +1,783 @@
+{
+  "UCR1007": {
+    "page": 86
+  },
+  "EEE2113": {
+    "page": 86,
+    "former": [
+      "전기전자공학101"
+    ]
+  },
+  "ENG1108": {
+    "page": 86
+  },
+  "UCR1015": {
+    "page": 86,
+    "review": true
+  },
+  "EEE2112": {
+    "page": 86,
+    "former": [
+      "기초전자재료공학"
+    ]
+  },
+  "EEE2020": {
+    "page": 86
+  },
+  "EEE2010": {
+    "page": 86
+  },
+  "EEE2040": {
+    "page": 86
+  },
+  "EEE2060": {
+    "page": 86
+  },
+  "EEE2030": {
+    "page": 86,
+    "former": [
+      "전자기학(1)"
+    ]
+  },
+  "EEE2050": {
+    "page": 86
+  },
+  "EEE2111": {
+    "page": 86,
+    "former": [
+      "기초아날로그실험"
+    ]
+  },
+  "EEE3543": {
+    "page": 86,
+    "former": [
+      "전자기학(2)"
+    ]
+  },
+  "EEE3410": {
+    "page": 86
+  },
+  "EEE3430": {
+    "page": 86
+  },
+  "EEE3510": {
+    "page": 86
+  },
+  "EEE3530": {
+    "page": 86
+  },
+  "EEE3210": {
+    "page": 86
+  },
+  "EEE3315": {
+    "page": 86
+  },
+  "EEE3548": {
+    "page": 86,
+    "former": [
+      "바이오전기전자기초"
+    ]
+  },
+  "EEE3551": {
+    "page": 86,
+    "review": true
+  },
+  "EEE3120": {
+    "page": 86,
+    "former": [
+      "마이크로파공학"
+    ]
+  },
+  "EEE3547": {
+    "page": 86
+  },
+  "EEE3440": {
+    "page": 86
+  },
+  "EEE3310": {
+    "page": 86
+  },
+  "EEE3314": {
+    "page": 86,
+    "former": [
+      "기초인공지능"
+    ]
+  },
+  "EEE3350": {
+    "page": 86
+  },
+  "EEE3540": {
+    "page": 86
+  },
+  "EEE3240": {
+    "page": 86
+  },
+  "EEE3220": {
+    "page": 86
+  },
+  "EEE3150": {
+    "page": 86
+  },
+  "EEE3450": {
+    "page": 86
+  },
+  "EEE3511": {
+    "page": 86
+  },
+  "EEE3535": {
+    "page": 86
+  },
+  "EEE3544": {
+    "page": 86
+  },
+  "EEE3545": {
+    "page": 86,
+    "former": [
+      "응용프로그래밍"
+    ]
+  },
+  "EEE3313": {
+    "page": 86,
+    "former": [
+      "기초디지털실험"
+    ]
+  },
+  "EEE4420": {
+    "page": 86
+  },
+  "EEE4320": {
+    "page": 86
+  },
+  "EEE4340": {
+    "page": 86,
+    "former": [
+      "전력공학"
+    ]
+  },
+  "EEE4350": {
+    "page": 86,
+    "former": [
+      "전기기기"
+    ]
+  },
+  "EEE4110": {
+    "page": 86,
+    "former": [
+      "지능제어"
+    ],
+    "aiName": true
+  },
+  "EEE4140": {
+    "page": 86
+  },
+  "EEE4624": {
+    "page": 86
+  },
+  "EEE4423": {
+    "page": 86
+  },
+  "EEE4424": {
+    "page": 86
+  },
+  "EEE4621": {
+    "page": 86
+  },
+  "EEE4473": {
+    "page": 86
+  },
+  "EEE4625": {
+    "page": 86,
+    "review": true,
+    "passOnly": true
+  },
+  "EEE4120": {
+    "page": 86
+  },
+  "EEE4430": {
+    "page": 86
+  },
+  "EEE4548": {
+    "page": 86
+  },
+  "EEE4549": {
+    "page": 86
+  },
+  "EEE4474": {
+    "page": 86
+  },
+  "EEE4475": {
+    "page": 86
+  },
+  "EEE4476": {
+    "page": 86,
+    "former": [
+      "전력공학실험"
+    ]
+  },
+  "EEE4610": {
+    "page": 86,
+    "passOnly": true
+  },
+  "CAS1100": {
+    "page": 130,
+    "review": true
+  },
+  "CAS1103": {
+    "page": 130,
+    "review": true
+  },
+  "CAS1102": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2101": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2103": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2106": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2109": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2250": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2105": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2107": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2111": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3103": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3101": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2230": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3102": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3109": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3120": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3205": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3208": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3301": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3108": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3105": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3106": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3107": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3116": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3135": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3201": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3210": {
+    "page": 130,
+    "review": true
+  },
+  "CAS3400": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4106": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4108": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4109": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4117": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4118": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4119": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4131": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4133": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4150": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4160": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4101": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4102": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4104": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4107": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4121": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4151": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4201": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4140": {
+    "page": 130,
+    "review": true
+  },
+  "CAS2201": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4155": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4205": {
+    "page": 130,
+    "review": true
+  },
+  "CAS4401": {
+    "page": 130,
+    "review": true
+  },
+  "SIT1001": {
+    "page": 133,
+    "review": true
+  },
+  "SIT2101": {
+    "page": 133,
+    "review": true
+  },
+  "SIT2102": {
+    "page": 133,
+    "review": true
+  },
+  "SIT2103": {
+    "page": 133,
+    "review": true
+  },
+  "SIT1014": {
+    "page": 133,
+    "review": true
+  },
+  "SIT3010": {
+    "page": 133,
+    "review": true
+  },
+  "SIT2001": {
+    "page": 133,
+    "review": true
+  },
+  "SIT3018": {
+    "page": 133,
+    "review": true
+  },
+  "IIT3104": {
+    "page": 133,
+    "review": true
+  },
+  "IIT3016": {
+    "page": 133,
+    "review": true
+  },
+  "IIT3003": {
+    "page": 133,
+    "review": true
+  },
+  "SIT3020": {
+    "page": 133,
+    "review": true
+  },
+  "SIT4202": {
+    "page": 133,
+    "review": true
+  },
+  "SIT4201": {
+    "page": 133,
+    "review": true
+  },
+  "SIT2002": {
+    "page": 134,
+    "review": true
+  },
+  "SIT2005": {
+    "page": 134,
+    "review": true
+  },
+  "SIT2006": {
+    "page": 134,
+    "review": true
+  },
+  "SIT3012": {
+    "page": 134,
+    "review": true
+  },
+  "IIT3017": {
+    "page": 134,
+    "review": true
+  },
+  "IIT3301": {
+    "page": 134,
+    "review": true
+  },
+  "IIT3004": {
+    "page": 134,
+    "review": true
+  },
+  "IIT3302": {
+    "page": 134,
+    "review": true
+  },
+  "SIT3015": {
+    "page": 134,
+    "review": true
+  },
+  "SIT4312": {
+    "page": 134,
+    "review": true
+  },
+  "IIT4316": {
+    "page": 134,
+    "review": true
+  },
+  "IIT4317": {
+    "page": 134,
+    "review": true
+  },
+  "SIT3025": {
+    "page": 134,
+    "review": true
+  },
+  "SIT4308": {
+    "page": 134,
+    "review": true
+  },
+  "SIT4204": {
+    "page": 134,
+    "review": true
+  },
+  "IIT4002": {
+    "page": 134,
+    "review": true
+  },
+  "IIT4311": {
+    "page": 134,
+    "review": true
+  },
+  "IIT4318": {
+    "page": 134,
+    "review": true
+  },
+  "SCT3001": {
+    "page": 135,
+    "review": true
+  },
+  "SCT3002": {
+    "page": 135,
+    "review": true
+  },
+  "SCT3004": {
+    "page": 135,
+    "review": true
+  },
+  "SCT3307": {
+    "page": 135,
+    "review": true
+  },
+  "SCT3303": {
+    "page": 135,
+    "review": true
+  },
+  "SCT3003": {
+    "page": 135,
+    "review": true
+  },
+  "SCT3308": {
+    "page": 135,
+    "review": true
+  },
+  "SCT4318": {
+    "page": 135,
+    "review": true
+  },
+  "SCT4317": {
+    "page": 135,
+    "review": true
+  },
+  "SCT4001": {
+    "page": 135,
+    "review": true
+  },
+  "SCT4002": {
+    "page": 135,
+    "review": true
+  },
+  "SIT4313": {
+    "page": 135,
+    "review": true
+  },
+  "SCT4314": {
+    "page": 135,
+    "review": true
+  },
+  "SCT4315": {
+    "page": 135,
+    "review": true
+  },
+  "SCT4316": {
+    "page": 135,
+    "review": true
+  },
+  "RUS3127": {
+    "page": 197,
+    "cross": "문학과예술",
+    "review": true
+  },
+  "ANT1001": {
+    "page": 197,
+    "cross": "인간과역사",
+    "review": true
+  },
+  "CFS3123": {
+    "page": 197,
+    "cross": "인간과역사",
+    "review": true
+  },
+  "CFS2104": {
+    "page": 197,
+    "cross": "인간과역사",
+    "review": true
+  },
+  "CFS2106": {
+    "page": 197,
+    "cross": "인간과역사",
+    "review": true
+  },
+  "PHI1001": {
+    "page": 197,
+    "cross": "인간과역사",
+    "review": true
+  },
+  "PSY2103": {
+    "page": 197,
+    "cross": "인간과역사",
+    "review": true
+  },
+  "PHI1002": {
+    "page": 197,
+    "cross": "가치와윤리",
+    "review": true
+  },
+  "EDU2002": {
+    "page": 197,
+    "cross": "국가와사회",
+    "review": true
+  },
+  "SOC1002": {
+    "page": 197,
+    "cross": "국가와사회",
+    "review": true
+  },
+  "SOC1004": {
+    "page": 197,
+    "cross": "국가와사회",
+    "review": true
+  },
+  "ANT2105": {
+    "page": 197,
+    "cross": "지역과세계",
+    "review": true
+  },
+  "ANT2106": {
+    "page": 197,
+    "cross": "지역과세계",
+    "review": true
+  },
+  "BIZ1101": {
+    "page": 197,
+    "cross": "논리와수리",
+    "review": true
+  },
+  "LIS1102": {
+    "page": 197,
+    "cross": "논리와수리",
+    "review": true
+  },
+  "STA2105": {
+    "page": 197,
+    "cross": "논리와수리",
+    "review": true
+  },
+  "HUM2038": {
+    "page": 197,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "HUM2039": {
+    "page": 197,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "CHE4112": {
+    "page": 197,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "BTE2703": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "POL4835": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "SOS2002": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "SOS2005": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "HID1105": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "HID3131": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "AIC2100": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "AIC2110": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "AIC3100": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "AIC2120": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "AIC2130": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "AIC3110": {
+    "page": 198,
+    "cross": "정보와기술",
+    "review": true
+  },
+  "EEE4626": {
+    "page": null,
+    "first": 2027,
+    "review": true
+  },
+  "DAA4500": {
+    "page": null,
+    "first": 2027,
+    "review": true
+  },
+  "NUR5153": {
+    "page": null,
+    "first": 2027,
+    "review": true
+  }
+}

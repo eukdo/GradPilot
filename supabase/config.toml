@@ -1,0 +1,2 @@
+[functions.gradpilot-account]
+verify_jwt = true

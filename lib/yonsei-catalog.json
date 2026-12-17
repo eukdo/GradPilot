@@ -1,0 +1,2643 @@
+[
+  {
+    "code": "EEE2113",
+    "name": "ECE101",
+    "category": "전공기초",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE2020",
+    "name": "데이터구조",
+    "category": "전공기초",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE2010",
+    "name": "기초회로이론",
+    "category": "전공필수",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE2040",
+    "name": "디지털논리회로",
+    "category": "전공필수",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE2030",
+    "name": "공학전자기학",
+    "category": "전공필수",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE2060",
+    "name": "신호및시스템",
+    "category": "전공필수",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE2050",
+    "name": "전자회로(1)",
+    "category": "전공필수",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE2111",
+    "name": "아날로그실험",
+    "category": "전공필수",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3313",
+    "name": "디지털실험",
+    "category": "전공필수",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4610",
+    "name": "전기전자종합설계",
+    "category": "전공필수",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4549",
+    "name": "바이오전기전자실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4548",
+    "name": "전자회로실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "department": "전기전자공학부",
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "EEE4423",
+    "name": "딥러닝실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4424",
+    "name": "통신실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4473",
+    "name": "임베디드시스템실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4621",
+    "name": "반도체디스플레이실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4474",
+    "name": "네트워크실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4475",
+    "name": "마이크로파및광파실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4476",
+    "name": "전력공학및전력전자실험",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE2112",
+    "name": "전기전자재료공학",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3543",
+    "name": "전자장및응용",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3547",
+    "name": "전기전자공학수학",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3410",
+    "name": "확률과랜덤변수",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3430",
+    "name": "통신이론",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3450",
+    "name": "통신네트워크",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3510",
+    "name": "전자회로(2)",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3530",
+    "name": "컴퓨터구조",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3210",
+    "name": "물리전자",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3548",
+    "name": "바이오전자공학",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3120",
+    "name": "마이크로파회로및시스템",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3150",
+    "name": "광전자공학",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3220",
+    "name": "반도체물성",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3240",
+    "name": "전기전자재료",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3310",
+    "name": "제어공학",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3314",
+    "name": "머신러닝",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3315",
+    "name": "전기전자선형대수",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "전기전자공학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "EEE3350",
+    "name": "전력전자",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3440",
+    "name": "통신시스템",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3511",
+    "name": "디지털전자회로",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3535",
+    "name": "운영체제론",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3540",
+    "name": "마이크로프로세서",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3544",
+    "name": "시스템반도체설계",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE3545",
+    "name": "기초컴퓨터비전",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4110",
+    "name": "자율시스템 강화학습",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4120",
+    "name": "무선통신시스템",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4140",
+    "name": "안테나공학",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4320",
+    "name": "디지털제어공학",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4340",
+    "name": "전력계통운영과제어",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4350",
+    "name": "전기기기및제어",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4420",
+    "name": "디지털신호처리",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4430",
+    "name": "영상처리및응용",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "EEE4624",
+    "name": "무선및이동네트워크",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ],
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "UCA1203",
+    "name": "글쓰기",
+    "category": "공통기초",
+    "credits": 3,
+    "level": 1000,
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "UCA1101",
+    "name": "채플",
+    "category": "채플",
+    "credits": 0.5,
+    "level": 1000,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "UCR1007",
+    "name": "YONSEI RC 101",
+    "category": "필수교양",
+    "credits": 1,
+    "level": 1000,
+    "yearLevel": 1,
+    "department": "교양·기초",
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "MAT1011",
+    "name": "공학수학(1)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "논리와 수리",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "MAT1013",
+    "name": "공학수학(1)(심화)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "논리와 수리",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "MAT1012",
+    "name": "공학수학(2)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "논리와 수리",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "MAT1014",
+    "name": "공학수학(2)(심화)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "논리와 수리",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "MAT2016",
+    "name": "공학수학(3)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 2000,
+    "area": "논리와 수리",
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "MAT2017",
+    "name": "공학수학(4)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 2000,
+    "area": "논리와 수리",
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "ENG1108",
+    "name": "공학정보처리",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "정보와 기술",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "PHY1011",
+    "name": "공학물리학및실험(1)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "자연과 우주",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "PHY1016",
+    "name": "공학물리학및실험(1)(심화)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "자연과 우주",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "PHY1012",
+    "name": "공학물리학및실험(2)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "자연과 우주",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "PHY1017",
+    "name": "공학물리학및실험(2)(심화)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "자연과 우주",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "CHE1011",
+    "name": "공학화학및실험(1)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "생명과 환경",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "CHE1014",
+    "name": "공학화학및실험(1)(심화)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "생명과 환경",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "CHE1012",
+    "name": "공학화학및실험(2)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "생명과 환경",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "CHE1015",
+    "name": "공학화학및실험(2)(심화)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "생명과 환경",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "BIO1011",
+    "name": "공학생물학및실험(1)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "생명과 환경",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "BIO1014",
+    "name": "공학생물학및실험(1)(심화)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "생명과 환경",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "BIO1012",
+    "name": "공학생물학및실험(2)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "생명과 환경",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "BIO1015",
+    "name": "공학생물학및실험(2)(심화)",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "생명과 환경",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ],
+    "department": "교양·기초"
+  },
+  {
+    "code": "YCF1403",
+    "name": "English Communication for SciEng",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "언어와 표현",
+    "yearLevel": 1,
+    "department": "교양·기초"
+  },
+  {
+    "code": "YCF1405",
+    "name": "English Communication for SciEng",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "언어와 표현",
+    "yearLevel": 1,
+    "department": "교양·기초"
+  },
+  {
+    "code": "YCF1407",
+    "name": "English Communication for SciEng",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 1000,
+    "area": "언어와 표현",
+    "yearLevel": 1,
+    "department": "교양·기초"
+  },
+  {
+    "code": "ENG3003",
+    "name": "기술및제품마케팅",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "국가와 사회공동체",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3004",
+    "name": "기술인적자원관리",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "국가와 사회공동체",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3007",
+    "name": "과학기술과사회",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "국가와 사회공동체",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3009",
+    "name": "테크노리더십",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "국가와 사회공동체",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3011",
+    "name": "기술창조와특허",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "국가와 사회공동체",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3013",
+    "name": "기술,지식과공공정책의이해",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "국가와 사회공동체",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG2004",
+    "name": "미래사회와표준",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 2000,
+    "area": "지역사회와 세계",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG2008",
+    "name": "공학투자분석",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 2000,
+    "area": "지역사회와 세계",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG2110",
+    "name": "전지구적기후변화와대응전략",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 2000,
+    "area": "지역사회와 세계",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3002",
+    "name": "경제성공학",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "지역사회와 세계",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3010",
+    "name": "공학시사경제와기술경영",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "지역사회와 세계",
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3012",
+    "name": "21C국제경영",
+    "category": "필수교양",
+    "credits": 3,
+    "level": 3000,
+    "area": "지역사회와 세계",
+    "yearLevel": 3,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3008",
+    "name": "공학회계",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3006",
+    "name": "창의적사고훈련",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG3405",
+    "name": "지역사회를위한창의적문제해결",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "yearLevel": 2,
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "ENG2000",
+    "name": "창업102:기업과기업가정신",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ],
+    "department": "공과대학 공통"
+  },
+  {
+    "code": "UCR1015",
+    "name": "사회참여",
+    "category": "일반선택",
+    "credits": 1,
+    "level": 1000,
+    "department": "학부대학",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "EEE3551",
+    "name": "지능형시스템설계및응용",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "전기전자공학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "EEE4625",
+    "name": "반도체종합설계",
+    "category": "전공선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "전기전자공학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS1100",
+    "name": "컴퓨터프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS1103",
+    "name": "컴퓨팅개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS1102",
+    "name": "객체지향프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS2101",
+    "name": "이산구조",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS2103",
+    "name": "자료구조",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS2106",
+    "name": "컴퓨터과학입문",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS2109",
+    "name": "인터넷프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS2250",
+    "name": "인공지능개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS2105",
+    "name": "컴퓨팅연구개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS2107",
+    "name": "컴퓨터시스템",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS2111",
+    "name": "논리회로설계",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3103",
+    "name": "프로그래밍언어구조론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3101",
+    "name": "운영체제",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS2230",
+    "name": "딥러닝기초수학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS3102",
+    "name": "컴퓨터아키텍쳐",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS3109",
+    "name": "오토마타형식언어",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS3120",
+    "name": "기계학습",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS3205",
+    "name": "컴퓨터그래픽스",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS3208",
+    "name": "인공지능",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS3301",
+    "name": "자연어처리",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS3108",
+    "name": "알고리즘분석",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3105",
+    "name": "데이터베이스",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3106",
+    "name": "소프트웨어공학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3107",
+    "name": "시스템프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3116",
+    "name": "컴퓨터비전",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3135",
+    "name": "클라우드컴퓨팅",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3201",
+    "name": "심층신경망",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3210",
+    "name": "인공지능신호처리",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS3400",
+    "name": "인공지능시스템",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4106",
+    "name": "컴퓨터네트워크",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4108",
+    "name": "데이터프라이버시",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4109",
+    "name": "컴퓨터보안",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4117",
+    "name": "데이터마이닝",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4118",
+    "name": "임베디드컴퓨팅",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4119",
+    "name": "멀티코어및GPU프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4131",
+    "name": "커넥티드플랫폼이론과실제",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4133",
+    "name": "거대언어모델",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4150",
+    "name": "데이터시각화입문",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4160",
+    "name": "강화학습",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4101",
+    "name": "컴퓨터종합설계",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "CAS4102",
+    "name": "인공지능종합설계",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4104",
+    "name": "컴파일러설계",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4107",
+    "name": "사용자인지공학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4121",
+    "name": "빅데이터",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4151",
+    "name": "SW.AI비지니스응용설계",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4201",
+    "name": "멀티모달딥러닝",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4140",
+    "name": "인공지능융합실습",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS2201",
+    "name": "인간-컴퓨터상호작용입문",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4155",
+    "name": "실시간시스템",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4205",
+    "name": "생성형인공지능",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "CAS4401",
+    "name": "분산학습및추론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단컴퓨팅학부",
+    "yearLevel": 4,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SIT1001",
+    "name": "고급프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT2101",
+    "name": "융합수학(1)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT2102",
+    "name": "융합수학(2)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT2103",
+    "name": "융합물리",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT1014",
+    "name": "융합공학개론",
+    "category": "일반선택",
+    "credits": 1,
+    "level": 1000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT3010",
+    "name": "개별연구지도(1)",
+    "category": "일반선택",
+    "credits": 1,
+    "level": 3000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT2001",
+    "name": "고급알고리즘",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SIT3018",
+    "name": "융합공학의이해",
+    "category": "일반선택",
+    "credits": 1,
+    "level": 3000,
+    "department": "첨단융합공학부",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "IIT3104",
+    "name": "객체지향프로그래밍및자료구조",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "IT융합공학전공",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "IIT3016",
+    "name": "센서",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "IT융합공학전공",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "IIT3003",
+    "name": "정보전달이론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "IT융합공학전공",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SIT3020",
+    "name": "개별연구지도(4)",
+    "category": "일반선택",
+    "credits": 1,
+    "level": 3000,
+    "department": "첨단융합공학부",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SIT4202",
+    "name": "통섭연구(1)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단융합공학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT4201",
+    "name": "나노공정프로젝트",
+    "category": "일반선택",
+    "credits": 4,
+    "level": 4000,
+    "department": "첨단융합공학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT2002",
+    "name": "회로",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SIT2005",
+    "name": "신호",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SIT2006",
+    "name": "소자",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SIT3012",
+    "name": "개별연구지도(2)",
+    "category": "일반선택",
+    "credits": 1,
+    "level": 3000,
+    "department": "첨단융합공학부",
+    "yearLevel": 1,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "IIT3017",
+    "name": "신호및시스템실험",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "IT융합공학전공",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "IIT3301",
+    "name": "컴퓨터시스템및시스템프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "IT융합공학전공",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "IIT3004",
+    "name": "디지털시스템",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "IT융합공학전공",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "IIT3302",
+    "name": "전자기및파동",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "IT융합공학전공",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT3015",
+    "name": "개별연구지도(3)",
+    "category": "일반선택",
+    "credits": 1,
+    "level": 3000,
+    "department": "첨단융합공학부",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT4312",
+    "name": "메카트로닉스프로젝트",
+    "category": "일반선택",
+    "credits": 4,
+    "level": 4000,
+    "department": "첨단융합공학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "IIT4316",
+    "name": "딥러닝",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "IT융합공학전공",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "IIT4317",
+    "name": "양자컴퓨팅개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "IT융합공학전공",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT3025",
+    "name": "개별연구지도(5)",
+    "category": "일반선택",
+    "credits": 1,
+    "level": 3000,
+    "department": "첨단융합공학부",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT4308",
+    "name": "통섭연구(2)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "첨단융합공학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SIT4204",
+    "name": "SW프로젝트",
+    "category": "일반선택",
+    "credits": 4,
+    "level": 4000,
+    "department": "첨단융합공학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "IIT4002",
+    "name": "컴퓨터운영체계",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "IT융합공학전공",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "IIT4311",
+    "name": "에너지융합",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "IT융합공학전공",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "IIT4318",
+    "name": "데이터프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "IT융합공학전공",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SCT3001",
+    "name": "지능형반도체개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "지능형반도체전공",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SCT3002",
+    "name": "전자회로",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "지능형반도체전공",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SCT3004",
+    "name": "재료",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "지능형반도체전공",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SCT3307",
+    "name": "반도체",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "지능형반도체전공",
+    "yearLevel": 2,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SCT3303",
+    "name": "나노공정",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "지능형반도체전공",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SCT3003",
+    "name": "양자역학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "지능형반도체전공",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SCT3308",
+    "name": "아날로그집적회로",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "지능형반도체전공",
+    "yearLevel": 2,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SCT4318",
+    "name": "반도체패키징",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "지능형반도체전공",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SCT4317",
+    "name": "광반도체",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "지능형반도체전공",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SCT4001",
+    "name": "반도체산업의이해(1)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "지능형반도체전공",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SCT4002",
+    "name": "반도체제품향소자/공정기술의이해(1)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "지능형반도체전공",
+    "yearLevel": 3,
+    "offered": [
+      "1학기"
+    ]
+  },
+  {
+    "code": "SIT4313",
+    "name": "반도체설계프로젝트",
+    "category": "일반선택",
+    "credits": 4,
+    "level": 4000,
+    "department": "첨단융합공학부",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SCT4314",
+    "name": "디스플레이기술",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "지능형반도체전공",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SCT4315",
+    "name": "반도체산업의이해(2)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "지능형반도체전공",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "SCT4316",
+    "name": "반도체제품향소자/공정기술의이해(2)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "지능형반도체전공",
+    "yearLevel": 3,
+    "offered": [
+      "2학기"
+    ]
+  },
+  {
+    "code": "RUS3127",
+    "name": "러시아문학과젠더",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "노어노문학과"
+  },
+  {
+    "code": "ANT1001",
+    "name": "문화인류학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "문화인류학과"
+  },
+  {
+    "code": "CFS3123",
+    "name": "유아발달",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "아동가족학과"
+  },
+  {
+    "code": "CFS2104",
+    "name": "유아교육론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "아동가족학과"
+  },
+  {
+    "code": "CFS2106",
+    "name": "가족학개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "아동가족학과"
+  },
+  {
+    "code": "PHI1001",
+    "name": "서양철학의이해",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "철학과"
+  },
+  {
+    "code": "PSY2103",
+    "name": "심리학개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "심리학과"
+  },
+  {
+    "code": "PHI1002",
+    "name": "동양의가치와철학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "철학과"
+  },
+  {
+    "code": "EDU2002",
+    "name": "미래를위한교육학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "교육학과"
+  },
+  {
+    "code": "SOC1002",
+    "name": "사회학의이해",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "사회학과"
+  },
+  {
+    "code": "SOC1004",
+    "name": "근대사회사상의흐름",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "사회학과"
+  },
+  {
+    "code": "ANT2105",
+    "name": "지구촌시대의문화인류학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "문화인류학과"
+  },
+  {
+    "code": "ANT2106",
+    "name": "세계화와다문화주의",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "문화인류학과"
+  },
+  {
+    "code": "BIZ1101",
+    "name": "회계원리(1)",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "경영대학"
+  },
+  {
+    "code": "LIS1102",
+    "name": "정보기술론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "문헌정보학과"
+  },
+  {
+    "code": "STA2105",
+    "name": "통계방법론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "응용통계학과"
+  },
+  {
+    "code": "HUM2038",
+    "name": "디지털언어데이터와인문학",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "문과대학"
+  },
+  {
+    "code": "HUM2039",
+    "name": "인문학을위한코딩",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "문과대학"
+  },
+  {
+    "code": "CHE4112",
+    "name": "화학인공지능기초",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "화학과"
+  },
+  {
+    "code": "BTE2703",
+    "name": "생명공학정보처리",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "생명공학과"
+  },
+  {
+    "code": "POL4835",
+    "name": "정치학데이터분석",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "정치외교학과"
+  },
+  {
+    "code": "SOS2002",
+    "name": "데이터기반사회분석",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "사회과학대학"
+  },
+  {
+    "code": "SOS2005",
+    "name": "파이썬을이용한데이터과학입문",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "사회과학대학"
+  },
+  {
+    "code": "HID1105",
+    "name": "BIM&디자인미디어",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 1000,
+    "department": "실내건축학과"
+  },
+  {
+    "code": "HID3131",
+    "name": "디지털디자인스튜디오",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "실내건축학과"
+  },
+  {
+    "code": "AIC2100",
+    "name": "인공지능프로그래밍",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "인공지능융합대학"
+  },
+  {
+    "code": "AIC2110",
+    "name": "데이터사이언스개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "인공지능융합대학"
+  },
+  {
+    "code": "AIC3100",
+    "name": "딥러닝개론및응용",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "인공지능융합대학"
+  },
+  {
+    "code": "AIC2120",
+    "name": "인공지능개론및응용",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "인공지능융합대학"
+  },
+  {
+    "code": "AIC2130",
+    "name": "인공지능알고리즘",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 2000,
+    "department": "인공지능융합대학"
+  },
+  {
+    "code": "AIC3110",
+    "name": "자연어처리와챗지피티",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 3000,
+    "department": "인공지능융합대학"
+  },
+  {
+    "code": "EEE4626",
+    "name": "언어인공지능",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "전기전자공학부"
+  },
+  {
+    "code": "DAA4500",
+    "name": "화공인공지능개론",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 4000,
+    "department": "화공생명공학부"
+  },
+  {
+    "code": "NUR5153",
+    "name": "AI와간호서비스설계",
+    "category": "일반선택",
+    "credits": 3,
+    "level": 5000,
+    "department": "간호대학"
+  }
+]

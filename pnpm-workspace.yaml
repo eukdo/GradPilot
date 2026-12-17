@@ -1,0 +1,7 @@
+allowBuilds:
+  sharp: true
+  esbuild: true
+  tesseract.js: false
+minimumReleaseAge: 600
+minimumReleaseAgeExclude:
+  - 'lucide-react@1.93.0'

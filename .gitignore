@@ -1,0 +1,12 @@
+node_modules/
+.next/
+public/readers/
+.env*
+!.env.example
+tmp/
+*.tsbuildinfo
+playwright-report/
+test-results/
+.vercel/
+next-env.d.ts
+full_course_220916.pdf

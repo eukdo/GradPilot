@@ -1,0 +1,171 @@
+import { test, expect } from "vitest";
+import { emptyData } from "./transcript";
+import { programs, programFor } from "@/lib/programs";
+import { candidates, catalogFor } from "@/lib/program-courses";
+import { evaluate, hasCurriculum, useDetailedEE } from "@/lib/engine";
+import { creditMix, design } from "@/lib/recommender";
+import { planned, sum } from "@/lib/academic";
+import { preferenceFor } from "@/lib/program-model";
+const opts = {
+  start: { year: 2027, term: "1학기" },
+  count: 1,
+  limit: 18,
+  interests: ["경제와 금융"],
+  extend: false,
+  useGrades: false,
+};
+const student = (department: string, year = 2026) => ({
+  ...emptyData,
+  profile: { ...emptyData.profile, department, year, track: "단일전공" },
+});
+test("first-year majors are spread across semesters and chapel and RC do not replace regular liberal courses", () => {
+  for (const dept of ["경영학과", "컴퓨터과학과", "국어국문학과"]) {
+    const draft = design(student(dept), {
+      ...opts,
+      count: 2,
+      interests: ["문학과 창작"],
+    });
+    expect(draft.chosen).toHaveLength(2);
+    for (const s of draft.chosen) {
+      const mix = creditMix(s.courses);
+      expect(mix.majorCredits, dept).toBeGreaterThan(0);
+      expect(mix.liberalCredits, dept).toBeGreaterThanOrEqual(6);
+      expect(
+        s.courses.some((c) =>
+          [
+            "문학과 예술",
+            "인간과 역사",
+            "언어와 표현",
+            "가치와 윤리",
+            "국가와 사회공동체",
+            "지역사회와 세계",
+          ].includes(c.area ?? ""),
+        ),
+      ).toBe(true);
+      expect(
+        creditMix(
+          s.courses.filter(
+            (c) => c.category === "채플" || c.code.startsWith("UCR"),
+          ),
+        ).liberalCredits,
+      ).toBe(0);
+    }
+  }
+});
+test("all annual single-major profiles can preview a plan within the credit limit", () => {
+  const failed: string[] = [],
+    noMajor: string[] = [];
+  const seen = new Set<string>();
+  for (const p of programs) {
+    const key = p.department + p.year;
+    expect(seen.has(key)).toBe(false);
+    seen.add(key);
+    const data = student(p.department, p.year);
+    const results = evaluate(data.profile, []);
+    expect(results.find((r) => r.id === "total")?.required, key).toBe(p.total);
+    if (!useDetailedEE(data.profile)) {
+      expect(results.find((r) => r.id === "review")?.verified).toBe(false);
+      if (p.major)
+        expect(results.find((r) => r.id === "major")?.required).toBe(p.major);
+      if (p.parts)
+        expect(
+          p.parts.reduce((a, b) => a + b, 0),
+          key,
+        ).toBe(p.major);
+    }
+    const available = candidates(p);
+    if (!available.some((c) => c.category.startsWith("전공")))
+      noMajor.push(key);
+    const preview = design(data, opts);
+    const rows = planned(preview.plan);
+    if (!rows.length) failed.push(key);
+
+    expect(sum(rows)).toBeLessThanOrEqual(opts.limit);
+    expect(new Set(rows.map((c) => c.code)).size).toBe(rows.length);
+  }
+  expect(seen.size).toBe(437);
+  expect(failed).toEqual([]);
+  expect(noMajor).toEqual([]);
+}, 90000);
+test("annual rules do not leak across departments, years or tracks", () => {
+  const biz = student("경영학과");
+  expect(
+    catalogFor(biz.profile).find((c) => c.code === "BIZ1101")?.category,
+  ).toBe("전공기초");
+  expect(
+    catalogFor(student("경제학부").profile).find((c) => c.code === "BIZ1101")
+      ?.category,
+  ).not.toBe("전공기초");
+  expect(
+    catalogFor(student("컴퓨터과학과").profile).find(
+      (c) => c.code === "CAS3101",
+    )?.category,
+  ).toBe("전공필수");
+  expect(
+    catalogFor(student("인공지능학과").profile).find(
+      (c) => c.code === "CAS3101",
+    )?.category,
+  ).not.toBe("전공필수");
+  expect(hasCurriculum(student("디스플레이융합공학과", 2022).profile)).toBe(
+    false,
+  );
+  expect(hasCurriculum({ ...biz.profile, transfer: 3 })).toBe(false);
+  expect(hasCurriculum(student("경영학과", 2027).profile)).toBe(false);
+  expect(
+    evaluate({ ...student("경제학부").profile, track: "복수전공" }, []).find(
+      (r) => r.id === "major",
+    )?.required,
+  ).toBe(36);
+});
+test("E5 ranks candidates by topic and designs an extendable multi-semester plan", () => {
+  const data = student("경영학과");
+  const courses = candidates(programFor(data.profile)!);
+  const finance = preferenceFor(data, courses, ["회계와 재무"], false);
+  expect(finance("BIZ1101")).toBeGreaterThan(finance("BIZ1102"));
+  const draft = design(data, { ...opts, count: 8 });
+  const rows = planned(draft.plan);
+  expect(rows.some((c) => c.code === "YCS1001" || c.code === "YCS1002")).toBe(
+    true,
+  );
+  expect(rows.some((c) => c.code === "BIZ1101")).toBe(true);
+  expect(rows.filter((c) => c.category === "채플").length).toBe(4);
+  expect(rows.every((c) => !c.code.startsWith("EEE"))).toBe(true);
+  expect(draft.chosen.every((s) => sum(s.courses) <= 18)).toBe(true);
+});
+
+test("cross-credit fulfills two categories with one entry and never doubles total credits", () => {
+  const data = student("경영학과");
+  const c = catalogFor(data.profile).find((c) => c.code === "BIZ1101")!;
+  const row = { ...c, year: 2026, term: "1학기", grade: "A0", id: "a" };
+  const result = evaluate(data.profile, [row]);
+  for (const id of ["total", "liberal", "major", "core"])
+    expect(result.find((r) => r.id === id)?.current).toBe(3);
+  expect(result.find((r) => r.id === "areas")?.current).toBe(1);
+  expect(
+    evaluate({ ...student("경제학부").profile, track: "복수전공" }, [row]).find(
+      (r) => r.id === "major",
+    )?.current,
+  ).toBe(0);
+  const draft = design({ ...data, courses: [row] }, { ...opts, count: 2 });
+  expect(draft.review.length).toBeGreaterThan(0);
+  expect(
+    planned(draft.plan).some(
+      (c) => c.code === row.code || draft.review.some((s) => s.code === c.code),
+    ),
+  ).toBe(false);
+  expect(draft.results.find((r) => r.id === "total")?.current).toBe(
+    3 + sum(planned(draft.plan)),
+  );
+});
+test("all dual profiles with published first major credits keep their separate review", () => {
+  const dual = programs.filter((p) => p.double);
+  expect(dual).toHaveLength(393);
+  for (const p of dual) {
+    const data = student(p.department, p.year);
+    const results = evaluate({ ...data.profile, track: "복수전공" }, []);
+    expect(results.find((r) => r.id === "major")?.required).toBe(p.double);
+    expect(results.find((r) => r.id === "review")?.description).toContain(
+      "제2전공",
+    );
+  }
+});

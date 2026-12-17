@@ -1,0 +1,198 @@
+.simulator {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sim-top {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 16px;
+}
+.simulator .panel {
+  min-width: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sim-kpis {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 12px;
+}
+.sim-kpis > div,
+.sim-kpis > div > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sim-kpis > div > div {
+  font-size: 26px;
+  font-weight: 550;
+  letter-spacing: -0.04em;
+}
+.sim-kpis svg {
+  color: var(--muted);
+}
+.sim-kpis strong,
+.sim-goal button[type="button"],
+.simulator a,
+.sim-result strong {
+  color: var(--accent);
+}
+.sim-goal button[type="button"],
+.simulator a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sim-history {
+  overflow-x: auto;
+}
+.sim-point {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 13px;
+}
+.sim-point span {
+  position: absolute;
+  top: 120px;
+  left: 0;
+  transform: translateX(-50%);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sim-point strong {
+  position: absolute;
+  left: 0;
+  transform: translate(-50%, -130%);
+}
+.sim-point strong:after {
+  position: absolute;
+  content: "";
+  left: 50%;
+  bottom: -6px;
+  transform: translate(-50%, 50%);
+  border: 2px solid currentColor;
+  background: var(--surface);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.simulator .sim-goal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.sim-goal form,
+.sim-add,
+.sim-course {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+.sim-goal form {
+  flex-wrap: wrap;
+}
+.sim-goal label {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+}
+.sim-goal input {
+  min-width: 82px;
+  width: 115px;
+}
+.sim-goal small {
+  width: 100%;
+}
+.sim-result {
+  display: grid;
+  gap: 4px;
+}
+.sim-result strong {
+  font-size: 19px;
+}
+.sim-balance {
+  display: grid;
+  gap: 8px;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 14px;
+}
+.sim-balance strong,
+.sim-balance summary {
+  color: var(--accent);
+}
+.sim-balance summary {
+  cursor: pointer;
+}
+.sim-add select {
+  min-width: 0;
+  flex: 1;
+  max-width: 350px;
+}
+.sim-course {
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.sim-course > div {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.sim-course select {
+  width: 96px;
+}
+.simulator small {
+  line-height: 1.6;
+  font-size: 13px;
+}
+@media (max-width: 1100px) {
+  .sim-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sim-kpis {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .sim-kpis > div {
+    flex-direction: column;
+  }
+}
+@media (max-width: 620px) {
+  .simulator .panel {
+    padding: 16px;
+  }
+  .sim-kpis > div > div {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .sim-goal input,
+  .sim-goal .btn {
+    width: 100%;
+  }
+  .sim-kpis > div {
+    gap: 4px;
+  }
+  .sim-goal form {
+    width: 100%;
+  }
+  .sim-goal label {
+    min-width: 100px;
+  }
+  .sim-add {
+    gap: 6px;
+  }
+  .sim-add .btn {
+    padding-inline: 10px;
+  }
+}
