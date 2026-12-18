@@ -4,7 +4,7 @@ test("2026 경영학과 학적에서 성적표 분류와 AI 설계가 이어진�
 }) => {
   await page.goto("/");
   await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("입학년도").fill("2026");
+  await page.getByLabel("입학년도").selectOption("2026");
   await page.getByLabel("학과 목록").selectOption("경영학과");
   await expect(page.getByText(/총 126학점 · 전공 48학점/)).toBeVisible();
   await page.getByRole("button", { name: "이수 내역 등록하기" }).click();

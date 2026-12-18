@@ -100,6 +100,14 @@ function Advisor({ data }: { data: Data }) {
     </div>
   );
 }
+const registeredYears = new Set(programs.map((x) => x.year));
+// Newest first: next year (early admits) back 15 years, plus any saved year outside that range.
+function admissionYears(current: number) {
+  const top = new Date().getFullYear() + 1;
+  const years = Array.from({ length: 16 }, (_, i) => top - i);
+  if (current && !years.includes(current)) years.push(current);
+  return years.sort((a, b) => b - a);
+}
 function ProfileForm({
   initial,
   done,
@@ -140,14 +148,20 @@ function ProfileForm({
       </label>
       <label>
         입학년도
-        <input
-          type="number"
+        <select
           required
-          min={1900}
-          max={2200}
           value={p.year || ""}
           onChange={(e) => set({ ...p, year: +e.target.value })}
-        />
+        >
+          <option value="" disabled>
+            입학년도 선택
+          </option>
+          {admissionYears(p.year).map((y) => (
+            <option key={y} value={y}>
+              {y}년{registeredYears.has(y) ? " · 졸업 기준 등록" : ""}
+            </option>
+          ))}
+        </select>
       </label>
       {choices.length > 0 && (
         <label>

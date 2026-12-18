@@ -5,7 +5,7 @@ test("타 학과 신규 학생은 대학요람에서 교양과 전공 과목을 
   await page.goto("/");
   await page.getByText("학적 설정", { exact: true }).click();
   await page.getByLabel("학과 및 전공").fill("경제학부");
-  await page.getByLabel("입학년도").fill("2024");
+  await page.getByLabel("입학년도").selectOption("2024");
   await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
   await expect(page.getByText("총 0과목")).toBeVisible();
   // 과목 탐색은 모든 학과가 같은 화면을 쓰고, 연도별 대학요람은 별도 바로가기로 연다.

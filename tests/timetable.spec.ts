@@ -5,7 +5,7 @@ test("모바일에서 편람 실분반 설계와 저장, 빈 시간 채우기 �
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("입학년도").fill("2026");
+  await page.getByLabel("입학년도").selectOption("2026");
   await page.getByLabel("학과 목록").selectOption("경영학과");
   await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
   await page.goto("/#planner");
@@ -64,7 +64,7 @@ test("기본 설정으로 2026년 2학기 실제 분반과 2027년 1학기 모�
 }) => {
   await page.goto("/");
   await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("입학년도").fill("2026");
+  await page.getByLabel("입학년도").selectOption("2026");
   await page.getByLabel("학과 목록").selectOption("경영학과");
   await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
   await page.goto("/#planner");
@@ -117,7 +117,7 @@ test("미공개 학기에 붙여넣은 분반 목록 안에서만 충돌을 피�
 }) => {
   await page.goto("/");
   await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("입학년도").fill("2026");
+  await page.getByLabel("입학년도").selectOption("2026");
   await page.getByLabel("학과 목록").selectOption("경영학과");
   await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
   await page.goto("/#planner");
