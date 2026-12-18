@@ -1,0 +1,667 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowUpRight,
+  CalendarClock,
+  Clock,
+  ExternalLink,
+  Megaphone,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
+import { Head } from "@/components/ui";
+import { Overview } from "@/components/Dashboard";
+import { useNotices } from "@/lib/use-notices";
+import {
+  TOPICS,
+  NOTICE_PAGE,
+  nextDeadline,
+  seoulToday,
+  upcoming,
+  type Notice,
+} from "@/lib/notices";
+import { YONSEI_LINKS } from "@/lib/yonsei-links";
+import { seoulNow, weekClasses, type ClassBlock } from "@/lib/today";
+import { activePlan, upcoming as upcomingTerms } from "@/lib/academic";
+import {
+  DEFAULT_CAP,
+  DEFAULT_TOTAL,
+  planMileage,
+  type MileageCourse,
+} from "@/lib/mileage";
+import { uid, type Data } from "@/lib/types";
+import "./campus.css";
+
+const DAYS = "월화수목금토일";
+const dday = (left: number) => (left === 0 ? "오늘" : "D-" + left);
+const shortDate = (date: string) => {
+  const [, m, d] = date.split("-").map(Number);
+  const w = DAYS[(new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7];
+  return m + "." + d + " (" + w + ")";
+};
+const hhmm = (h: number) => String(Math.floor(h)).padStart(2, "0") + ":00";
+
+function NoticeError({ error, retry }: { error: string; retry: () => void }) {
+  return (
+    <div className="hint warning row campus-error" role="status">
+      <TriangleAlert size={16} />
+      <span className="flex-1">{error}</span>
+      <button className="btn" onClick={retry}>
+        다시 시도
+      </button>
+    </div>
+  );
+}
+
+function DeadlineList({
+  notices,
+  limit,
+  days = 45,
+}: {
+  notices: Notice[];
+  limit?: number;
+  days?: number;
+}) {
+  const list = upcoming(notices, seoulToday(), days);
+  const shown = limit ? list.slice(0, limit) : list;
+  if (!list.length)
+    return (
+      <p className="muted">공지에서 {days}일 안의 마감일을 찾지 못했어요.</p>
+    );
+  return (
+    <ul className="deadline-list">
+      {shown.map((x) => (
+        <li key={x.notice.id + x.date}>
+          <a href={x.notice.url} target="_blank" rel="noreferrer">
+            <span className={"dday" + (x.left <= 3 ? " soon" : "")}>
+              {dday(x.left)}
+            </span>
+            <span className="deadline-body">
+              <b>{x.notice.title}</b>
+              <small>
+                {shortDate(x.date)} 마감 · {x.notice.publisher}
+              </small>
+            </span>
+            <ArrowUpRight size={15} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function NoticeRow({ n }: { n: Notice }) {
+  const today = seoulToday();
+  const next = nextDeadline(n, today);
+  return (
+    <li>
+      <a href={n.url} target="_blank" rel="noreferrer" className="notice-row">
+        <span className="notice-main">
+          <b>{n.title}</b>
+          <small>
+            {n.publisher} · {n.published.slice(5, 10).replace("-", ".")}
+            {n.topics.slice(0, 2).map((t) => (
+              <i key={t} className="topic">
+                {t}
+              </i>
+            ))}
+          </small>
+        </span>
+        {next && (
+          <span className={"dday" + (next.left <= 3 ? " soon" : "")}>
+            {dday(next.left)}
+          </span>
+        )}
+      </a>
+    </li>
+  );
+}
+
+function WeekGrid({ blocks, today }: { blocks: ClassBlock[]; today: number }) {
+  const lastDay = blocks.some((b) => b.day === 5) ? 6 : 5;
+  const start = Math.min(9, ...blocks.map((b) => b.start));
+  const end = Math.max(18, ...blocks.map((b) => b.end));
+  const hour = 34;
+  return (
+    <div
+      className="mini-week"
+      style={{ gridTemplateColumns: `30px repeat(${lastDay}, 1fr)` }}
+    >
+      <span />
+      {Array.from(DAYS.slice(0, lastDay)).map((d, i) => (
+        <span key={d} className={"mini-day" + (i === today ? " today" : "")}>
+          {d}
+        </span>
+      ))}
+      <div className="mini-hours" style={{ height: (end - start) * hour }}>
+        {Array.from({ length: end - start }, (_, i) => (
+          <small key={i} style={{ top: i * hour }}>
+            {start + i}
+          </small>
+        ))}
+      </div>
+      {Array.from({ length: lastDay }, (_, day) => (
+        <div
+          key={day}
+          className={"mini-col" + (day === today ? " today" : "")}
+          style={{ height: (end - start) * hour }}
+        >
+          {blocks
+            .filter((b) => b.day === day)
+            .map((b) => (
+              <span
+                key={b.code + b.start}
+                className="mini-block"
+                style={{
+                  top: (b.start - start) * hour,
+                  height: (b.end - b.start) * hour - 2,
+                }}
+                title={b.name + " " + hhmm(b.start) + "–" + hhmm(b.end)}
+              >
+                {b.name}
+              </span>
+            ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function TodayClasses({ data, go }: { data: Data; go: (i: number) => void }) {
+  const now = seoulNow();
+  const week = weekClasses(data);
+  const todays = week.live
+    ? week.blocks.filter((b) => b.day === now.weekday)
+    : [];
+  return (
+    <section className="panel today-classes">
+      <Head title={week.live ? "오늘 수업" : "시간표"} action={() => go(3)} />
+      {!week.blocks.length ? (
+        <div className="empty-mini">
+          <p className="muted">시간이 정해진 수업이 아직 없어요.</p>
+          <button className="btn" onClick={() => go(3)}>
+            <Plus size={15} /> 수강 계획에서 분반 고르기
+          </button>
+        </div>
+      ) : (
+        <>
+          {week.live && (
+            <ul className="class-list">
+              {todays.length ? (
+                todays.map((b) => {
+                  const state =
+                    now.hour >= b.end
+                      ? "done"
+                      : now.hour >= b.start
+                        ? "now"
+                        : "";
+                  return (
+                    <li key={b.code + b.start} className={state}>
+                      <span className="class-time">
+                        {hhmm(b.start)}
+                        <small>{hhmm(b.end)}</small>
+                      </span>
+                      <span>
+                        <b>{b.name}</b>
+                        <small>
+                          {b.code} · {b.campus}
+                          {state === "now"
+                            ? " · 수업 중"
+                            : state === "done"
+                              ? " · 끝남"
+                              : ""}
+                        </small>
+                      </span>
+                    </li>
+                  );
+                })
+              ) : (
+                <li className="muted">오늘은 수업이 없어요.</li>
+              )}
+            </ul>
+          )}
+          <p className="muted week-label">{week.label}</p>
+          <WeekGrid blocks={week.blocks} today={week.live ? now.weekday : -1} />
+        </>
+      )}
+    </section>
+  );
+}
+
+export function ServiceGrid({ compact = false }: { compact?: boolean }) {
+  const groups = ["학사", "수업", "생활", "공지"] as const;
+  if (compact)
+    return (
+      <div className="service-grid compact">
+        {YONSEI_LINKS.slice(0, 8).map((l) => (
+          <a key={l.label} href={l.url} target="_blank" rel="noreferrer">
+            {l.label}
+            <ExternalLink size={13} />
+          </a>
+        ))}
+      </div>
+    );
+  return (
+    <div className="stack">
+      {groups.map((g) => (
+        <section className="panel" key={g}>
+          <h2 className="service-head">{g}</h2>
+          <div className="service-grid">
+            {YONSEI_LINKS.filter((l) => l.group === g).map((l) => (
+              <a key={l.label} href={l.url} target="_blank" rel="noreferrer">
+                <span>
+                  <b>{l.label}</b>
+                  <small>{l.hint}</small>
+                </span>
+                <ExternalLink size={15} />
+              </a>
+            ))}
+          </div>
+        </section>
+      ))}
+      <p className="muted small">
+        새 창에서 학교 공식 사이트가 열립니다. 로그인은 학교 화면에서 직접
+        하세요.
+      </p>
+    </div>
+  );
+}
+
+/** Home: today's classes, deadlines from school notices, links, and a short academic summary. */
+export function Today({ data, go }: { data: Data; go: (i: number) => void }) {
+  const { notices, loading, error, refresh } = useNotices();
+  const now = seoulNow();
+  const soon = upcoming(notices, seoulToday(), 7).length;
+  const name = data.profile.nickname?.trim();
+  return (
+    <div className="today">
+      <div className="today-hero panel">
+        <div>
+          <p className="muted">
+            {now.month}월 {now.date}일 {DAYS[now.weekday]}요일
+          </p>
+          <h2>{name ? name + "님, " : ""}오늘도 연세에서 좋은 하루 보내세요</h2>
+        </div>
+        <div className="row hero-stats">
+          <button onClick={() => go(6)}>
+            <CalendarClock size={18} />
+            <span>
+              <b>{loading && !notices.length ? "–" : soon}</b>
+              <small>7일 안 마감</small>
+            </span>
+          </button>
+          <button onClick={() => go(6)}>
+            <Megaphone size={18} />
+            <span>
+              <b>
+                {notices.filter(
+                  (n) => n.published.slice(0, 10) === seoulToday(),
+                ).length || "–"}
+              </b>
+              <small>오늘 새 공지</small>
+            </span>
+          </button>
+        </div>
+      </div>
+      <div className="today-grid">
+        <TodayClasses data={data} go={go} />
+        <section className="panel">
+          <Head title="다가오는 마감" action={() => go(6)} />
+          {error && !notices.length ? (
+            <NoticeError error={error} retry={() => refresh(true)} />
+          ) : loading && !notices.length ? (
+            <div className="skeleton-lines" aria-label="불러오는 중">
+              <div />
+              <div />
+              <div />
+            </div>
+          ) : (
+            <DeadlineList notices={notices} limit={6} days={30} />
+          )}
+        </section>
+        <section className="panel">
+          <Head title="새 공지" action={() => go(6)} />
+          {notices.length ? (
+            <ul className="notice-list">
+              {notices.slice(0, 5).map((n) => (
+                <NoticeRow key={n.id} n={n} />
+              ))}
+            </ul>
+          ) : (
+            !error && <p className="muted">불러오는 중…</p>
+          )}
+        </section>
+        <section className="panel">
+          <Head title="학교 서비스" action={() => go(8)} />
+          <ServiceGrid compact />
+        </section>
+      </div>
+      <section className="today-academic">
+        <Head title="학업 요약" action={() => go(1)} />
+        <div className="dashboard">
+          <Overview data={data} go={go} />
+        </div>
+      </section>
+    </div>
+  );
+}
+
+export function Notices() {
+  const { notices, loading, error, checked, refresh } = useNotices();
+  const [topic, setTopic] = useState(""),
+    [q, setQ] = useState("");
+  const shown = notices.filter(
+    (n) =>
+      (!topic || n.topics.includes(topic)) &&
+      (!q.trim() ||
+        (n.title + n.publisher + n.excerpt)
+          .toLowerCase()
+          .includes(q.trim().toLowerCase())),
+  );
+  return (
+    <div className="notices-page">
+      <section className="panel">
+        <Head title="다가오는 마감">
+          <span className="muted small">
+            공지 본문 앞부분에서 찾은 날짜예요. 원문에서 꼭 확인하세요.
+          </span>
+        </Head>
+        {error && !notices.length ? (
+          <NoticeError error={error} retry={() => refresh(true)} />
+        ) : (
+          <DeadlineList notices={notices} />
+        )}
+      </section>
+      <section className="panel">
+        <div className="split notices-tools">
+          <h2>학교 공지</h2>
+          <div className="row">
+            {checked && (
+              <span className="muted small">
+                {new Date(checked).toLocaleTimeString("ko-KR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}{" "}
+                확인
+              </span>
+            )}
+            <button
+              className="icon-btn"
+              aria-label="새로고침"
+              disabled={loading}
+              onClick={() => refresh(true)}
+            >
+              <RefreshCw size={16} className={loading ? "spin" : ""} />
+            </button>
+          </div>
+        </div>
+        <div className="row wrap notice-filters">
+          <label className="search-field">
+            <Search size={16} />
+            <input
+              aria-label="공지 검색"
+              placeholder="제목·부서 검색"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </label>
+          <div className="chips">
+            {["", ...TOPICS.map(([t]) => t)].map((t) => (
+              <button
+                key={t || "all"}
+                aria-pressed={topic === t}
+                onClick={() => setTopic(t)}
+              >
+                {t || "전체"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {shown.length ? (
+          <ul className="notice-list">
+            {shown.map((n) => (
+              <NoticeRow key={n.id} n={n} />
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">
+            {loading ? "불러오는 중…" : "조건에 맞는 공지가 없어요."}
+          </p>
+        )}
+        <a
+          className="more-link"
+          href={NOTICE_PAGE}
+          target="_blank"
+          rel="noreferrer"
+        >
+          연세대학교 공지사항 전체 보기 <ArrowUpRight size={14} />
+        </a>
+      </section>
+    </div>
+  );
+}
+
+type Row = MileageCourse;
+const KEY = "makhakgi.mileage";
+const blank = (name = ""): Row => ({
+  id: uid(),
+  name,
+  importance: 3,
+  required: false,
+  hasAlternative: true,
+});
+const num = (v: string) =>
+  v.trim() === "" ? undefined : Math.max(0, Math.floor(Number(v)) || 0);
+
+export function Mileage({ data }: { data: Data }) {
+  const [rows, setRows] = useState<Row[]>([]),
+    [total, setTotal] = useState(DEFAULT_TOTAL),
+    [cap, setCap] = useState(DEFAULT_CAP),
+    [ready, setReady] = useState(false);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (saved && Array.isArray(saved.rows)) {
+        setRows(saved.rows);
+        setTotal(saved.total ?? DEFAULT_TOTAL);
+        setCap(saved.cap ?? DEFAULT_CAP);
+      }
+    } catch {}
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ rows, total, cap }));
+    } catch {}
+  }, [rows, total, cap, ready]);
+  const next = upcomingTerms(activePlan(data)).find((s) => s.courses.length);
+  const importPlan = () => {
+    if (!next) return;
+    const have = new Set(rows.map((r) => r.name));
+    setRows([
+      ...rows,
+      ...next.courses
+        .filter((c) => !have.has(c.name))
+        .map((c) => ({
+          ...blank(c.name),
+          required: c.category.includes("필수"),
+        })),
+    ]);
+  };
+  const plan = useMemo(
+    () =>
+      planMileage(
+        rows.filter((r) => r.name.trim()),
+        total,
+        cap,
+      ),
+    [rows, total, cap],
+  );
+  const advice = new Map(plan.advice.map((a) => [a.id, a]));
+  const edit = (id: string, patch: Partial<Row>) =>
+    setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  return (
+    <div className="mileage stack">
+      <section className="panel">
+        <div className="split wrap">
+          <h2>마일리지 배분</h2>
+          <div className="row wrap mileage-budget">
+            <label>
+              총 마일리지
+              <input
+                type="number"
+                min={1}
+                max={500}
+                value={total}
+                onChange={(e) => setTotal(num(e.target.value) ?? 0)}
+              />
+            </label>
+            <label>
+              과목당 최대
+              <input
+                type="number"
+                min={1}
+                max={total}
+                value={cap}
+                onChange={(e) => setCap(num(e.target.value) ?? 0)}
+              />
+            </label>
+          </div>
+        </div>
+        <p className="muted small">
+          정원·신청 인원·지난 커트라인을 넣을수록 정확해져요. 비워 둔 값은
+          추정치로 계산하고 근거에 표시합니다. 결과는 계획용 참고값이며 성공을
+          보장하지 않아요.
+        </p>
+        <div className="mileage-table" role="table" aria-label="마일리지 배분">
+          <div className="mileage-row head" role="row">
+            <span>과목</span>
+            <span>정원</span>
+            <span>신청</span>
+            <span>지난 커트</span>
+            <span>중요도</span>
+            <span>조건</span>
+            <span>추천</span>
+            <span />
+          </div>
+          {rows.map((r) => {
+            const a = advice.get(r.id);
+            return (
+              <div className="mileage-row" role="row" key={r.id}>
+                <input
+                  aria-label="과목명"
+                  placeholder="과목명"
+                  value={r.name}
+                  onChange={(e) => edit(r.id, { name: e.target.value })}
+                />
+                <input
+                  aria-label="정원"
+                  type="number"
+                  min={0}
+                  value={r.capacity ?? ""}
+                  onChange={(e) =>
+                    edit(r.id, { capacity: num(e.target.value) })
+                  }
+                />
+                <input
+                  aria-label="신청 인원"
+                  type="number"
+                  min={0}
+                  value={r.applicants ?? ""}
+                  onChange={(e) =>
+                    edit(r.id, { applicants: num(e.target.value) })
+                  }
+                />
+                <input
+                  aria-label="지난 커트라인"
+                  type="number"
+                  min={0}
+                  value={r.pastCutoff ?? ""}
+                  onChange={(e) =>
+                    edit(r.id, { pastCutoff: num(e.target.value) })
+                  }
+                />
+                <select
+                  aria-label="중요도"
+                  value={r.importance}
+                  onChange={(e) => edit(r.id, { importance: +e.target.value })}
+                >
+                  {[5, 4, 3, 2, 1].map((n) => (
+                    <option key={n} value={n}>
+                      {"★".repeat(n)}
+                    </option>
+                  ))}
+                </select>
+                <span className="mileage-flags">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={r.required}
+                      onChange={(e) =>
+                        edit(r.id, { required: e.target.checked })
+                      }
+                    />
+                    졸업 필수
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={!r.hasAlternative}
+                      onChange={(e) =>
+                        edit(r.id, { hasAlternative: !e.target.checked })
+                      }
+                    />
+                    대체 불가
+                  </label>
+                </span>
+                <span className="mileage-result">
+                  {a ? (
+                    <>
+                      <b>{a.bid}</b>
+                      <small className={"risk " + a.risk}>
+                        {a.risk} {Math.round(a.chance * 100)}%
+                      </small>
+                      <small className="muted" title="예상 커트라인의 근거">
+                        커트 ≈{a.cutoff} · {a.basis}
+                      </small>
+                    </>
+                  ) : (
+                    "–"
+                  )}
+                </span>
+                <button
+                  className="icon-btn"
+                  aria-label="과목 삭제"
+                  onClick={() => setRows(rows.filter((x) => x.id !== r.id))}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <div className="row wrap mileage-actions">
+          <button className="btn" onClick={() => setRows([...rows, blank()])}>
+            <Plus size={15} /> 과목 추가
+          </button>
+          {next && (
+            <button className="btn" onClick={importPlan}>
+              <Clock size={15} /> {next.year}년 {next.term} 계획에서 불러오기
+            </button>
+          )}
+          {!!rows.length && (
+            <span className="muted mileage-sum">
+              {plan.spent} / {plan.total} 사용
+              {plan.total - plan.spent > 0 &&
+                " · " + (plan.total - plan.spent) + " 남음"}
+            </span>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

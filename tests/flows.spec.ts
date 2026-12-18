@@ -45,7 +45,7 @@ test("계획, 과목 이동, 예상 성적과 졸업요건", async ({ page }) =>
   await page.getByLabel("과목명 또는 학정번호 검색").fill("EEE3310");
   await page.getByLabel("제어공학 추가", { exact: true }).click();
   await expect(page.getByText("추가됨")).toBeVisible();
-  await page.getByRole("button", { name: "학기별 계획", exact: true }).click();
+  await page.getByRole("button", { name: "수강·시간표", exact: true }).click();
   await page.getByLabel("제어공학 이동", { exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: /년/ }).click();
   await page.getByText("학점 시뮬레이터", { exact: true }).click();
