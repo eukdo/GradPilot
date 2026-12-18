@@ -98,6 +98,7 @@ describe("subscription rules", () => {
     expect(canUse("compare", "free", true)).toBe(false);
     expect(canUse("compare", "pro", true)).toBe(true);
     expect(canUse("planner", "free", true)).toBe(true);
+    expect(canUse("simulation", "free", true)).toBe(true);
   });
 });
 
