@@ -1,11 +1,12 @@
 import {
   crossCredits,
   designationsFor,
+  uic,
   type Note,
 } from "./program-designations";
 import type { Profile } from "./types";
 import type { RuleSet } from "./engine";
-import { programFor, sourcesFor } from "./programs";
+import { programFor, sourcesFor, type Program } from "./programs";
 import { areas } from "./catalog";
 import { source } from "./history";
 import base from "./yonsei-policy.json";
@@ -19,6 +20,33 @@ const noteTitles: Record<Note["kind"], string> = {
   language: "어학·외국어 요건",
   thesis: "졸업논문·시험·작품",
 };
+/** 의·치·약학 계열의 진급·졸업 조건. 대학요람 원문을 요약한다. */
+function progressNote(p: Program): [string, string] | undefined {
+  if (p.department === "의예과")
+    return [
+      "의학과 진학 요건",
+      "수료 82학점 이상, 평량평균 2.3 이상, 의예과 재학 중 취득한 TOEFL iBT 100·TOEIC 860·TEPS 392점 이상 영어 성적 제출, 의예과 포트폴리오 제출이 필요하고 6학기 안에 충족하지 못하면 제적됩니다." +
+        (p.year >= 2023
+          ? " 2023학번부터 사회봉사 60시간 증빙도 제출합니다."
+          : ""),
+    ];
+  if (p.department === "의학과")
+    return [
+      "의학과 졸업 요건",
+      "학칙에 따른 160학점 이상을 이수하고 의학과 개설 교과목 최종 평가에서 모두 Pass 이상을 받아야 합니다.",
+    ];
+  if (p.department === "치의예과" && p.year >= 2024)
+    return [
+      "치의학과 진급 요건",
+      "재학 중 평량평균 2.0 이상, 치의예과 재학 중 취득한 TOEFL iBT 80·TOEIC 750·New TEPS 355점 이상 영어 성적, 국제캠퍼스 RC 자기주도활동 두 학기, 치의예과 교과과정 학점을 모두 이수해야 하며 6학기 안에 충족하지 못하면 제적됩니다.",
+    ];
+  if (p.department === "간호학과")
+    return [
+      "종합시험",
+      "종합시험(P/NP) 과목에서 P를 받아야 졸업할 수 있습니다." +
+        (p.year < 2024 ? " 전공선택은 3과목 6학점 이상 필수입니다." : ""),
+    ];
+}
 export function programRules(profile: Profile): RuleSet | undefined {
   const p = programFor(profile);
   if (!p) return;
@@ -68,10 +96,17 @@ export function programRules(profile: Profile): RuleSet | undefined {
     { categories: majors },
   );
   // 학과 교과과정표에서 추출한 지정 과목. 모든 학과가 같은 규칙으로 판정한다.
-  const slots = [...designated.core, ...designated.required];
+  const slots = [
+    ...designated.core,
+    ...designated.required,
+    ...designated.elective,
+  ];
+  const underwood = p.college === "언더우드국제대학";
   if (slots.length && (!double || p.department === "경영학과")) {
     const kinds = [
-      designated.core.length ? "전공기초 " + designated.core.length + "과목" : "",
+      designated.core.length
+        ? "전공기초 " + designated.core.length + "과목"
+        : "",
       designated.required.length
         ? "전공필수 " + designated.required.length + "과목"
         : "",
@@ -80,9 +115,15 @@ export function programRules(profile: Profile): RuleSet | undefined {
       "specified",
       "전공 지정 과목",
       slots.length,
-      "교과과정표에서 학점 합계가 학과 기준과 일치하는 " +
-        kinds.join(", ") +
-        "입니다. 한 칸에 여러 과목이 있으면 그중 하나를 셉니다. 예외와 대체 이수는 학과에서 확인하세요." +
+      (underwood
+        ? "대학요람 UIC 전공의 Major Requirements에 적힌 필수 과목(" +
+          uic[p.year].majors[p.prefixes[0]].credits +
+          "학점)입니다."
+        : "교과과정표에서 학점 합계가 학과 기준과 일치하는 " +
+          kinds.join(", ") +
+          (designated.elective.length ? "과 전선필수 과목" : "") +
+          "입니다.") +
+        " 한 칸에 여러 과목이 있으면 그중 하나를 셉니다. 예외와 대체 이수는 학과에서 확인하세요." +
         (designated.remarks.length ? " " + designated.remarks.join(" ") : ""),
       { slots, unit: "과목" },
     );
@@ -96,9 +137,7 @@ export function programRules(profile: Profile): RuleSet | undefined {
       "교과과정표 주석의 실험 과목 중 " +
         (courses ? courses + "과목" : credits + "학점") +
         " 이상입니다. 대학원 실험의 대체 인정은 학과에 확인하세요.",
-      courses
-        ? { codes, minCourses: courses, unit: "과목" }
-        : { codes },
+      courses ? { codes, minCourses: courses, unit: "과목" } : { codes },
     );
   }
   if (!double && p.parts) {
@@ -114,6 +153,7 @@ export function programRules(profile: Profile): RuleSet | undefined {
       ),
     );
   }
+  if (underwood) addUic(p);
   if (p.department === "경영학과")
     add(
       "economics",
@@ -220,6 +260,148 @@ export function programRules(profile: Profile): RuleSet | undefined {
       },
     );
   }
+  /** UIC Common Curriculum. 소속(인문사회·이공)에 따라 과목 수가 다르다. */
+  function addUic(p: Program) {
+    const year = uic[p.year];
+    const prefix = p.prefixes[0];
+    const stem = ["BIO", "NSE", "UBC", "ESE"].includes(prefix);
+    const underwoodHss = ["CLC", "ECO", "ISM", "POL"].includes(prefix);
+    const cc =
+      "UIC Common Curriculum(" +
+      p.year +
+      " 대학요람 PDF " +
+      year.cc.page +
+      "쪽)";
+    const literacy = [
+      ...new Set(Object.values(uic).flatMap((y) => y.cc.literacy)),
+    ];
+    add("chapel", "채플", 4, "통과한 채플을 학기별로 한 번씩 셉니다.", {
+      unit: "회",
+      any: [
+        { categories: ["채플"] },
+        { codes: Array.from({ length: 8 }, (_, i) => "YCA100" + (i + 1)) },
+      ],
+    });
+    add(
+      "religion",
+      "Understanding Christianity",
+      3,
+      cc + "의 기독교 과목 중 한 과목입니다.",
+      {
+        any: [
+          { areas: ["기독교의 이해"] },
+          { codes: ["YCA1101", "YCA1102", "YCA1103"] },
+        ],
+      },
+    );
+    add("rc", "Yonsei RC101", 1, "RC 필수 과목입니다.", { codes: ["UCR1007"] });
+    add(
+      "writing",
+      "Freshman Writing Intensive Seminar",
+      1,
+      cc + " 필수 과목입니다.",
+      {
+        slots: [["UIC1101"]],
+        unit: "과목",
+      },
+    );
+    add(
+      "civilization",
+      stem
+        ? "Western 또는 Eastern Civilization"
+        : "Western·Eastern Civilization",
+      stem ? 1 : 2,
+      stem ? "두 과목 중 한 과목입니다." : "두 과목을 모두 이수합니다.",
+      {
+        slots: stem ? [["UIC1561", "UIC1581"]] : [["UIC1561"], ["UIC1581"]],
+        unit: "과목",
+      },
+    );
+    add(
+      "lhp",
+      "CC L-H-P Series",
+      stem ? 3 : 6,
+      "World Literature·History·Philosophy 과목입니다.",
+      { codes: year.cc.lhp },
+    );
+    if (stem)
+      add(
+        "reasoning",
+        "Critical Reasoning 또는 RDQM",
+        1,
+        "Critical Reasoning과 Research Design and Quantitative Methods 중 한 과목입니다.",
+        { slots: [["UIC2101", "UIC2151"]], unit: "과목" },
+      );
+    else {
+      add("reasoning", "Critical Reasoning", 1, cc + " 필수 과목입니다.", {
+        slots: [["UIC2101"]],
+        unit: "과목",
+      });
+      add(
+        "literacy",
+        "Science Literacy·Research Design",
+        3,
+        "대학요람 목록의 과학 소양 과목 또는 RDQM 한 과목입니다. 다른 요건과 중복 인정되지 않으며, 목록은 학교가 추가할 수 있습니다.",
+        { codes: literacy.filter((c) => c !== "UIC2101") },
+      );
+    }
+    const seminars = underwoodHss ? 4 : 2;
+    add(
+      "seminar",
+      "UIC Seminar",
+      seminars,
+      "UIC35XX·UIC36XX 과목입니다." +
+        (underwoodHss
+          ? " 교환학생으로 한 학기 나가면 3과목, 두 학기면 2과목으로 줄어듭니다."
+          : ""),
+      { codes: year.cc.seminar, minCourses: seminars, unit: "과목" },
+    );
+    if (stem)
+      add(
+        "science",
+        "Basic Science",
+        6,
+        "Calculus·Physics·Chemistry·Biology Ⅰ·Ⅱ 여덟 과목 중 여섯 과목(18학점)입니다. 전공 학점에는 들어가지 않습니다.",
+        {
+          codes: ["MAT", "PHY", "CHE", "BIO"].flatMap((x) => [
+            x + "1001",
+            x + "1002",
+          ]),
+          minCourses: 6,
+          unit: "과목",
+        },
+      );
+    const major = year.majors[prefix];
+    if (prefix === "ASP" && major?.lhp) {
+      add(
+        "as-lhp",
+        "AS LHP Series",
+        12,
+        "Asian Studies 전공 필수 AS LHP 과목입니다.",
+        {
+          codes: major.lhp,
+        },
+      );
+      add(
+        "language",
+        "UIC 언어 과목",
+        6,
+        "한 언어를 2학기 이수합니다. UIC 언어 과목만 인정합니다.",
+        {
+          codes: year.cc.language,
+        },
+      );
+    } else if (!stem)
+      add(
+        "language",
+        "외국어 요건",
+        0,
+        "UIC Language and Arts 과목 또는 UIC 외 외국어 과목 중 3학점입니다. 공인 어학 성적으로 면제될 수 있습니다. 대학요람 " +
+          cc +
+          "을 확인하세요.",
+        { verified: false },
+      );
+  }
   const liberal = ["필수교양", "선택교양"];
   const groups = areas.slice(1, -1);
   if (p.general) {
@@ -309,10 +491,51 @@ export function programRules(profile: Profile): RuleSet | undefined {
       add("dent-english", "치의예과 영어", 3, "English for Dentistry", {
         codes: ["YCF1415"],
       });
+  }
+  // 의예과 이수 요건: 2024학번부터 고급 화학·생물 및 실험을 각각 필수로, 통계학입문을 논리와 수리에서 필수로 이수한다.
+  if ((med && p.year >= 2024) || (dent && p.year === 2026))
     add("dent-basic", "고급 생물·화학 및 실험", 6, "전공기초 두 과목입니다.", {
       slots: [["BIO1102"], ["CHE1102"]],
     });
-  }
+  if (med && p.year >= 2024)
+    add(
+      "med-statistics",
+      "통계학입문",
+      3,
+      "의예과 이수 요건상 논리와 수리 영역에서 필수로 이수합니다.",
+      { codes: ["STA1001"] },
+    );
+  if (p.department === "약학과")
+    add(
+      "pharmacy-science",
+      "대학교양 필수이수",
+      5,
+      "미분적분학과벡터해석(1), 일반물리학및실험(1), 일반화학및실험(1)·(2), 일반생물학및실험(1)입니다(약학과 졸업이수요건, 총 15학점).",
+      {
+        slots: [
+          ["MAT1001"],
+          ["PHY1001"],
+          ["CHE1001"],
+          ["CHE1002"],
+          ["BIO1001"],
+        ],
+        unit: "과목",
+      },
+    );
+  const progress = progressNote(p);
+  if (progress)
+    add(
+      "progress",
+      progress[0],
+      0,
+      progress[1] +
+        " (" +
+        p.year +
+        " 대학요람 PDF " +
+        (p.page ?? "") +
+        "쪽 부근) 성적표만으로는 판정하지 않습니다.",
+      { verified: false },
+    );
   if (p.upper) {
     const local = p.college === "생활과학대학" && !double;
     add(
@@ -334,7 +557,10 @@ export function programRules(profile: Profile): RuleSet | undefined {
       0,
       notes
         .slice(0, 2)
-        .map((n) => "“" + n.text + "” (" + p.year + " 대학요람 PDF " + n.page + "쪽)")
+        .map(
+          (n) =>
+            "“" + n.text + "” (" + p.year + " 대학요람 PDF " + n.page + "쪽)",
+        )
         .join(" ") + " 원문에서 해당 학번 적용 여부를 확인하세요.",
       { verified: false },
     );
