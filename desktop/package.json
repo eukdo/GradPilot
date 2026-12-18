@@ -1,0 +1,32 @@
+{
+  "name": "makhakgi-desktop",
+  "productName": "막학기",
+  "version": "0.1.0",
+  "description": "막학기 데스크톱 앱: 연세 포털 로그인을 이어 쓰는 개인용 학교생활 앱",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "cross-env MAKHAKGI_URL=http://localhost:3000/ electron .",
+    "test": "node --test test/*.test.js",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:mac": "electron-builder --mac dmg",
+    "dist:linux": "electron-builder --linux AppImage"
+  },
+  "build": {
+    "appId": "kr.makhakgi.desktop",
+    "productName": "막학기",
+    "artifactName": "makhakgi-${version}-${os}-${arch}.${ext}",
+    "files": ["main.js", "preload.js", "services.js", "capture.js", "school.js", "build/icon.png"],
+    "directories": { "buildResources": "build", "output": "dist" },
+    "win": { "icon": "build/icon.png" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "mac": { "icon": "build/icon.png", "category": "public.app-category.education" },
+    "linux": { "icon": "build/icon.png", "category": "Education" }
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

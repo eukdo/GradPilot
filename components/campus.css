@@ -450,3 +450,11 @@ nav .nav-group:first-child {
 [data-theme="dark"] .mini-block {
   color: #101217;
 }
+.topic.notice-mark {
+  margin: 0 6px 0 0;
+  font-style: normal;
+}
+.topic.notice-mark.new {
+  background: var(--primary);
+  color: white;
+}

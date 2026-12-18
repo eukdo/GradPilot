@@ -35,7 +35,10 @@ import {
   type Data,
   displayParts,
 } from "@/lib/types";
-import { defaultSchool, schoolLabel, schoolOf } from "@/lib/schools";
+import { programFor } from "@/lib/schools";
+import { ME, meLabel } from "@/lib/me";
+import { useDesktopCaptures } from "@/lib/desktop";
+import { useDesktopAlerts } from "@/lib/use-desktop-alerts";
 import History from "@/components/History";
 import Start from "@/components/Start";
 
@@ -150,41 +153,36 @@ function Advisor({ data }: { data: Data }) {
     </div>
   );
 }
-// Newest first: next year (early admits) back 15 years, plus any saved year outside that range.
-function admissionYears(current: number) {
-  const top = new Date().getFullYear() + 1;
-  const years = Array.from({ length: 16 }, (_, i) => top - i);
-  if (current && !years.includes(current)) years.push(current);
-  return years.sort((a, b) => b - a);
-}
+// Only what the owner can change: nickname and grade scale. School,
+// department, 학번 and track are fixed in lib/me.ts.
 function ProfileForm({
   initial,
   done,
-  start,
 }: {
   initial: Profile;
   done: (p: Profile) => void;
-  start: boolean;
 }) {
   const [p, set] = useState(initial);
-  // 학교 → 입학년도 → 학과 순서로 고른다. 등록되지 않은 학교면 학과는 직접 입력한다.
-  const school = schoolOf(p);
-  const registeredYears = new Set(school?.programs.map((x) => x.year));
-  const choices = school?.programs.filter((x) => x.year === p.year) ?? [];
-  const selected = school?.programFor(p);
-  const colleges = [...new Set(choices.map((x) => x.college))];
+  const program = programFor(p);
   return (
     <form
       className="stack"
       onSubmit={(e) => {
         e.preventDefault();
-        done({
-          ...p,
-          department: p.department.trim() || "학과 미설정",
-          nickname: p.nickname?.trim() || undefined,
-        });
+        done({ ...p, nickname: p.nickname?.trim() || undefined });
       }}
     >
+      <div className="hint">
+        <b>{ME.school}</b>
+        <br />
+        {meLabel}
+        {program && (
+          <>
+            <br />
+            {program.college} · 총 {program.total}학점 · 전공 {program.major}학점
+          </>
+        )}
+      </div>
       <label>
         닉네임 (선택)
         <input
@@ -196,137 +194,17 @@ function ProfileForm({
         />
       </label>
       <label>
-        입학년도
+        평점 체계
         <select
-          required
-          value={p.year || ""}
-          onChange={(e) => set({ ...p, year: +e.target.value })}
+          value={p.scale}
+          onChange={(e) => set({ ...p, scale: +e.target.value as 4.3 | 4.5 })}
         >
-          <option value="" disabled>
-            입학년도 선택
-          </option>
-          {admissionYears(p.year).map((y) => (
-            <option key={y} value={y}>
-              {y}년{registeredYears.has(y) ? " · 졸업 기준 등록" : ""}
-            </option>
-          ))}
+          <option value={4.3}>4.3</option>
+          <option value={4.5}>4.5</option>
         </select>
       </label>
-      {choices.length > 0 && (
-        <label>
-          학과 목록
-          <select
-            value={
-              choices.some((x) => x.department === p.department)
-                ? p.department
-                : ""
-            }
-            onChange={(e) =>
-              set({
-                ...p,
-                department: e.target.value,
-                track:
-                  p.track === "전공 미정" || p.track.includes("ABEEK")
-                    ? "단일전공"
-                    : p.track,
-              })
-            }
-          >
-            <option value="">
-              단과대학별로 선택 · {choices.length}개 과정
-            </option>
-            {colleges.map((college) => (
-              <optgroup key={college} label={college}>
-                {choices
-                  .filter((x) => x.college === college)
-                  .map((x) => (
-                    <option key={x.department}>{x.department}</option>
-                  ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-      )}
-      <label>
-        학과 및 전공
-        <input
-          list="departments"
-          placeholder="학과명 직접 입력"
-          maxLength={80}
-          value={p.department === "학과 미설정" ? "" : p.department}
-          onChange={(e) => set({ ...p, department: e.target.value })}
-        />
-        <datalist id="departments">
-          {choices
-            .map((x) => x.department)
-            .map((name) => (
-              <option key={name} value={name} />
-            ))}
-        </datalist>
-      </label>
-      <label>
-        전공 유형
-        <select
-          value={p.track}
-          onChange={(e) => set({ ...p, track: e.target.value })}
-        >
-          {(school ?? defaultSchool).tracks.map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
-      </label>
-      <div className="grid grid-cols-2 gap-4">
-        <label>
-          입학 구분
-          <select
-            value={p.transfer || 0}
-            onChange={(e) =>
-              set({ ...p, transfer: +e.target.value || undefined })
-            }
-          >
-            <option value={0}>신입학</option>
-            <option value={2}>2학년 편입</option>
-            <option value={3}>3학년 편입</option>
-          </select>
-        </label>
-        <label>
-          평점 만점
-          <select
-            value={p.scale}
-            onChange={(e) =>
-              set({ ...p, scale: +e.target.value as Profile["scale"] })
-            }
-          >
-            <option>4.3</option>
-            <option>4.5</option>
-          </select>
-        </label>
-      </div>
-      <p className="hint">
-        {selected ? (
-          <>
-            {selected.college} · {p.year}학번 · 총 {selected.total}학점
-            {selected.major > 0 &&
-              " · " +
-                (p.track === "복수전공"
-                  ? "제1전공 " + selected.double
-                  : "전공 " + selected.major) +
-                "학점"}
-            <br />
-            AI 수강 설계를 이용할 수 있습니다.{" "}
-            {p.track === "복수전공"
-              ? "제2전공과 중복 인정은 따로 확인하세요."
-              : selected.note ||
-                "지정 과목과 졸업시험 등은 학과별로 확인하세요."}
-          </>
-        ) : choices.length ? (
-          "단일전공 기준은 학과 목록에서 선택하세요. 기준이 없으면 성적 관리와 수동 계획만 쓸 수 있습니다."
-        ) : (
-          "졸업 기준은 2022~2026학번만 제공합니다. 다른 학번은 성적 관리와 수동 계획을 쓸 수 있습니다."
-        )}{" "}
-        {p.scale === 4.5 && "4.5 환산은 모의 계산입니다."}
-      </p>
-      <Button>{start ? "이수 내역 등록하기" : "변경사항 저장"}</Button>
+      {p.scale === 4.5 && <p className="hint">4.5 환산은 모의 계산입니다.</p>}
+      <Button>저장</Button>
     </form>
   );
 }
@@ -360,18 +238,8 @@ function Shell({ w }: { w: Workspace }) {
           paths.indexOf(where === "explore/history" ? "explore" : where),
         ),
       );
-      // "시작하기" links (/#start) only ask for school details when they are
-      // still missing; a returning user just lands on the dashboard.
-      const profileSet = p.department !== "학과 미설정";
-      show(
-        where === "start"
-          ? profileSet
-            ? ""
-            : "school"
-          : where === "login"
-            ? "account"
-            : "",
-      );
+      // The school record is fixed, so /#start just lands on the dashboard.
+      show(where === "login" ? "account" : "");
       if (where === "start" || where === "login") {
         // Keep the deep link available to a repeated mount effect.
         queueMicrotask(() => {
@@ -399,6 +267,9 @@ function Shell({ w }: { w: Workspace }) {
     if (location.hash !== "#" + path) location.hash = path;
     window.scrollTo(0, 0);
   };
+  // Desktop app: a page sent from a school window opens 학교 서비스.
+  useDesktopCaptures(() => go(8));
+  useDesktopAlerts();
   const save = (value: Data, msg: string) => {
     if (w.save(value)) notify({ msg, previous: d });
     else notify({ msg: "저장하지 못했습니다. 계정 상태를 확인하세요." });
@@ -436,7 +307,7 @@ function Shell({ w }: { w: Workspace }) {
       <div className="aside-bottom">
         <button onClick={() => show("school")}>
           <School />
-          학교 및 학과 정보
+          내 정보
         </button>
         <button onClick={() => show("settings")}>
           <Settings />
@@ -521,7 +392,6 @@ function Shell({ w }: { w: Workspace }) {
           {page === 0 && empty && w.mode !== "account" ? (
             <Start
               profile={p}
-              setup={() => show("school")}
               go={go}
               account={() => show("account")}
             />
@@ -530,14 +400,7 @@ function Shell({ w }: { w: Workspace }) {
               <div className="page-title split">
                 <div>
                   <h1>{title}</h1>
-                  {page === 0 && (
-                    <button className="sub" onClick={() => show("school")}>
-                      {schoolLabel(p)} <i /> {p.department} <i />{" "}
-                      {p.department === "학과 미설정"
-                        ? "학적 설정"
-                        : p.year + "학번"}
-                    </button>
-                  )}
+                  {page === 0 && <p className="sub">{meLabel}</p>}
                 </div>
                 {page === 0 ? (
                   <div className="row actions">
@@ -622,13 +485,11 @@ function Shell({ w }: { w: Workspace }) {
         </Modal>
       )}
       {modal === "school" && (
-        <Modal title="학교 및 학과 정보" close={close}>
+        <Modal title="내 정보" close={close}>
           <ProfileForm
-            start={empty}
             initial={p}
             done={(profile) => {
-              if (empty) location.hash = "courses";
-              save({ ...d, profile }, "학적 정보를 저장했습니다.");
+              save({ ...d, profile }, "내 정보를 저장했습니다.");
               close();
             }}
           />
@@ -641,7 +502,7 @@ function Shell({ w }: { w: Workspace }) {
               {dark ? "라이트" : "다크"} 모드로 변경 {dark ? <Sun /> : <Moon />}
             </button>
             <button className="btn" onClick={() => show("school")}>
-              학적 및 평점 체계
+              닉네임 및 평점 체계
             </button>
             <button className="btn" onClick={() => show("account")}>
               계정 · 백업 및 복원
@@ -698,7 +559,9 @@ function SignInScreen({ w }: { w: Workspace }) {
         <Logo />
         <p className="muted row">
           <LogIn size={16} />
-          로그인하면 동기화된 기록으로 바로 시작합니다.
+          {typeof window !== "undefined" && window.yonseiDesktop
+            ? "이 PC에서 처음 한 번만 로그인하면 웹의 기록을 이어받고, 다음부터는 묻지 않아요."
+            : "로그인하면 동기화된 기록으로 바로 시작합니다."}
         </p>
         <SignIn w={w} />
       </div>
