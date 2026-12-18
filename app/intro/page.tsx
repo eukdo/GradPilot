@@ -72,6 +72,9 @@ export default function Intro() {
           </a>
         </footer>
       </main>
+      <p className="intro-legal">
+        <a href="/privacy">개인정보처리방침</a>
+      </p>
     </div>
   );
 }

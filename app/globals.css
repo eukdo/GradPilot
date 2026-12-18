@@ -408,6 +408,13 @@ nav button[aria-current="page"] {
   margin-top: 4px;
   flex: none;
 }
+.gp-policy {
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .gp-credentials .muted {
   font-size: 13px;
 }
