@@ -48,33 +48,29 @@ export function PlanPanel() {
       <div className="split">
         <h3 id="pro-plan-title">요금제</h3>
         <span className={"pro-tag" + (pro ? "" : " free")}>
-          {pro ? "Pro" : "Free"}
+          {!pro
+            ? "Free"
+            : sub?.status === "past_due"
+              ? "Pro · 결제 실패"
+              : sub?.cancel_at_period_end
+                ? "Pro · 해지 예정"
+                : "Pro"}
         </span>
       </div>
       {pro && sub ? (
         <>
           <p className="muted">
             {sub.status === "past_due"
-              ? "결제가 실패했습니다. 카드를 다시 등록하지 않으면 3일 뒤 Free로 전환됩니다."
+              ? "이번 달 결제가 실패했어요. 3일 안에 카드를 다시 등록하지 않으면 Free로 바뀌어요."
               : sub.cancel_at_period_end
-                ? date(sub.current_period_end) +
-                  "까지 이용 후 Free로 전환됩니다."
-                : "다음 결제일 " + date(sub.current_period_end)}
+                ? "구독을 해지했어요. " +
+                  date(sub.current_period_end) +
+                  "까지는 Pro 기능을 그대로 쓸 수 있고, 그 뒤 Free로 바뀌며 더 이상 결제되지 않아요."
+                : "다음 결제일 " +
+                  date(sub.current_period_end) +
+                  (price ? ` · 월 ${price.toLocaleString("ko-KR")}원` : "")}
           </p>
           <div className="row wrap">
-            {sub.cancel_at_period_end ? (
-              <button
-                className="btn primary"
-                disabled={a.busy}
-                onClick={a.resume}
-              >
-                자동 갱신 다시 켜기
-              </button>
-            ) : (
-              <button className="btn" disabled={a.busy} onClick={a.cancel}>
-                구독 해지
-              </button>
-            )}
             {sub.status === "past_due" && (
               <button
                 className="btn primary"
@@ -82,6 +78,28 @@ export function PlanPanel() {
                 onClick={a.subscribe}
               >
                 카드 다시 등록
+              </button>
+            )}
+            {sub.cancel_at_period_end ? (
+              <button className="btn" disabled={a.busy} onClick={a.resume}>
+                해지 취소하고 계속 이용
+              </button>
+            ) : (
+              <button
+                className="btn"
+                disabled={a.busy}
+                onClick={() => {
+                  if (
+                    confirm(
+                      "Pro 구독을 해지할까요? " +
+                        date(sub.current_period_end) +
+                        "까지는 계속 쓸 수 있어요.",
+                    )
+                  )
+                    void a.cancel();
+                }}
+              >
+                구독 해지
               </button>
             )}
           </div>

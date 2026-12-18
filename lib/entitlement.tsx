@@ -229,13 +229,13 @@ export function useEntitlement(w: Workspace) {
       run(async () => {
         await billingAction(db!, "cancel");
         await refresh();
-        setMessage("현재 기간이 끝나면 Free로 전환됩니다.");
+        setMessage("구독을 해지했어요. 남은 기간에는 Pro를 계속 쓸 수 있어요.");
       }),
     resume: () =>
       run(async () => {
         await billingAction(db!, "resume");
         await refresh();
-        setMessage("자동 갱신을 다시 켰습니다.");
+        setMessage("해지를 취소했어요. 다음 결제일에 자동으로 갱신돼요.");
       }),
   };
 }
