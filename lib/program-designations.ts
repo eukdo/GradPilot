@@ -62,12 +62,32 @@ export type Note = {
   text: string;
   page: number;
 };
+/** program-overrides.json에 사람이 확인해 넣는 추가 규칙. RuleSet 요건과 같은 모양이다. */
+export type ExtraRule = {
+  id: string;
+  title: string;
+  required: number;
+  unit: string;
+  description: string;
+  verified: boolean;
+  codes?: string[];
+  areas?: string[];
+  categories?: string[];
+  slots?: string[][];
+  all?: string[];
+  minCourses?: number;
+};
 type Override = {
   core?: string[][] | "computing";
   required?: string[][];
   /** 전공선택이지만 학과가 필수로 정한 과목(전선필수). 지정 과목 칸에는 넣고 이수 구분은 바꾸지 않는다. */
   elective?: string[][];
   note?: string;
+  /** 지정하면 rules·equivalents는 이 학적 과정에만 적용한다. */
+  tracks?: string[];
+  /** 같은 id의 공통 규칙을 바꾸고, 없는 id는 추가한다. */
+  rules?: ExtraRule[];
+  equivalents?: Record<string, string>;
 };
 /** UIC 공통교육과정 과목 묶음과 전공별 Major Requirements (scripts/uic-requirements.py). */
 export type UicYear = {
@@ -177,6 +197,20 @@ function resolve(
   }
 }
 
+function overrideFor(p: Program): Override | undefined {
+  return (
+    overrides[p.year + "/" + p.department] ?? overrides["*/" + p.department]
+  );
+}
+
+/** 학적 과정(track)에 맞는 사람이 확인한 추가 규칙과 대체 학정번호. */
+export function extraRulesFor(p: Program, track: string) {
+  const fix = overrideFor(p);
+  if (!fix || (fix.tracks && !fix.tracks.includes(track)))
+    return { rules: [], equivalents: {} };
+  return { rules: fix.rules ?? [], equivalents: fix.equivalents ?? {} };
+}
+
 const cache = new Map<string, Designations>();
 export function designationsFor(p: Program): Designations {
   const id = p.year + "/" + p.department;
@@ -197,7 +231,7 @@ export function designationsFor(p: Program): Designations {
     return result;
   }
   const s = sectionFor(p);
-  const fix = overrides[id] ?? overrides["*/" + p.department];
+  const fix = overrideFor(p);
   const computing =
     fix?.core === "computing" ? overrides.$computing : undefined;
   const core =
@@ -218,7 +252,7 @@ export function designationsFor(p: Program): Designations {
     notes: s?.extras ?? [],
     remarks: [computing?.note, fix?.note].filter(Boolean) as string[],
     pages: s?.pages ?? [],
-    corrected: !!fix,
+    corrected: !!(fix?.core || fix?.required),
   };
   cache.set(id, result);
   return result;

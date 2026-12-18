@@ -157,12 +157,93 @@ test("all departments share one judgement path, including the former EE special 
   const ee = programs.find(
     (p) => p.department === "전기전자공학부" && p.year === 2022,
   )!;
-  // 이전 NON-ABEEK 전용 표를 쓰던 학적도 같은 공과대학 규칙과 요람 추출 결과로 판정한다.
-  expect(ids(ee, "단일전공 (NON-ABEEK)")).toEqual(ids(ee));
+  // NON-ABEEK 학적도 같은 경로를 쓰고, program-overrides.json의 확인된 규칙만 더한다.
+  const nonAbeek = ids(ee, "단일전공 (NON-ABEEK)");
+  expect(nonAbeek.filter((id) => !extraIds.includes(id))).toEqual(
+    ids(ee).filter((id) => !extraIds.includes(id)),
+  );
+  expect(nonAbeek.at(-1)).toBe("review");
   const results = evaluate(profileOf(ee), []);
   expect(results.find((r) => r.id === "specified")?.required).toBe(10);
   expect(results.find((r) => r.id === "lab")?.required).toBe(1);
   expect(results.find((r) => r.id === "note-design")?.verified).toBe(false);
+});
+
+const extraIds = ["physics", "science", "choices"];
+const ee2022 = () =>
+  programs.find((p) => p.department === "전기전자공학부" && p.year === 2022)!;
+const row = (code: string, credits = 3, grade = "A0"): Course => ({
+  code,
+  name: code,
+  category: code.startsWith("EEE") ? "전공선택" : "필수교양",
+  credits,
+  level: Number(code[3]) * 1000,
+  id: code,
+  grade,
+  year: 2024,
+  term: "1학기",
+});
+
+test("EE 2022 NON-ABEEK restores the engineering math, science and elective list rules", () => {
+  const ee = ee2022();
+  const find = (track: string, id: string, courses: Course[] = []) =>
+    evaluate(profileOf(ee, track), courses).find((r) => r.id === id);
+  const nonAbeek = "단일전공 (NON-ABEEK)";
+  // 일반 단일전공은 공과대학 공통 규칙 그대로다.
+  expect(find("단일전공", "math")?.required).toBe(6);
+  for (const id of extraIds) expect(find("단일전공", id)).toBeUndefined();
+
+  expect(find(nonAbeek, "math")?.required).toBe(15);
+  expect(find(nonAbeek, "math")?.missing).toEqual([
+    "MAT1011",
+    "MAT1012",
+    "MAT2016",
+    "MAT2017",
+    "ENG1108",
+  ]);
+  const math = ["MAT1013", "MAT1014", "MAT2016", "MAT2017", "ENG1108"].map(
+    (c) => row(c),
+  );
+  expect(find(nonAbeek, "math", math)?.status).toBe("충족");
+  expect(find(nonAbeek, "math", math.slice(0, 4))?.status).toBe("미충족");
+
+  const physics = [row("PHY1016"), row("PHY1012")];
+  expect(find(nonAbeek, "physics", physics)?.status).toBe("충족");
+  expect(find(nonAbeek, "physics", physics.slice(0, 1))?.status).toBe("미충족");
+
+  // 화학·생물은 서로 다른 두 칸이어야 한다. 기본과 심화는 한 칸이다.
+  expect(
+    find(nonAbeek, "science", [row("CHE1011"), row("BIO1012")])?.status,
+  ).toBe("충족");
+  expect(
+    find(nonAbeek, "science", [row("CHE1011"), row("CHE1014")])?.status,
+  ).toBe("미충족");
+
+  // 전공선택 지정 목록 9과목(27학점). 지정 실험은 세지 않는다.
+  const list = [
+    "EEE2112",
+    "EEE3543",
+    "EEE3547",
+    "EEE3410",
+    "EEE3430",
+    "EEE3450",
+    "EEE3510",
+    "EEE3530",
+    "EEE3210",
+  ].map((c) => row(c));
+  const lab = row("EEE4549");
+  expect(find(nonAbeek, "choices", list)?.status).toBe("충족");
+  expect(find(nonAbeek, "choices", [...list.slice(0, 8), lab])?.status).toBe(
+    "미충족",
+  );
+  // 옛 학정번호는 새 번호로 인정한다(EEE2110 → EEE3543).
+  expect(
+    find(nonAbeek, "choices", [
+      ...list.slice(0, 1),
+      row("EEE2110"),
+      ...list.slice(2),
+    ])?.status,
+  ).toBe("충족");
 });
 
 test("footnoted substitutions count in place of the designated course", () => {

@@ -6,7 +6,7 @@
   min-width: 0;
   background: var(--soft);
   padding: 14px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   font-size: 14px;
 }
 .ai-form .schedule-input {
@@ -38,7 +38,7 @@
   resize: vertical;
   padding: 8px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
 }
 .schedule-sources {
   display: flex;

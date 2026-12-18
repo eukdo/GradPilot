@@ -1,7 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowUpFromLine,
   Download,
   FileUp,
   ClipboardPaste,
@@ -335,7 +334,7 @@ export default function Courses({
     <div className="stack cr-page">
       <div className="split cr-wrap">
         <div className="row cr-wrap">
-          <label className="cr-search">
+          <label className="search-field cr-search">
             <Search size={16} />
             <input
               aria-label="이수 과목 검색"
@@ -432,7 +431,7 @@ export default function Courses({
                 )
               }
             >
-              <ArrowUpFromLine size={15} />
+              <Download size={15} />
               {selected.length ? "선택 내보내기" : "내보내기"}
             </button>
           </div>

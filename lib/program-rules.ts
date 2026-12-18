@@ -1,6 +1,7 @@
 import {
   crossCredits,
   designationsFor,
+  extraRulesFor,
   uic,
   type Note,
 } from "./program-designations";
@@ -57,6 +58,7 @@ export function programRules(profile: Profile): RuleSet | undefined {
   const requirements: Rule[] = [];
   const cross = crossCredits(p);
   const designated = designationsFor(p);
+  const extra = extraRulesFor(p, profile.track);
   function add(
     id: string,
     title: string,
@@ -536,6 +538,12 @@ export function programRules(profile: Profile): RuleSet | undefined {
         "쪽 부근) 성적표만으로는 판정하지 않습니다.",
       { verified: false },
     );
+  // program-overrides.json의 확인된 학과 규칙: 같은 id는 바꾸고 새 id는 추가한다.
+  for (const rule of extra.rules) {
+    const at = requirements.findIndex((r) => r.id === rule.id);
+    if (at >= 0) requirements[at] = rule;
+    else requirements.push(rule);
+  }
   if (p.upper) {
     const local = p.college === "생활과학대학" && !double;
     add(
@@ -603,7 +611,7 @@ export function programRules(profile: Profile): RuleSet | undefined {
       ...sourcesFor(p),
       ...designated.pages.slice(0, 1).map((page) => source(p.year, page)),
     ],
-    equivalents: { YCB1101: "UCA1203" },
+    equivalents: { YCB1101: "UCA1203", ...extra.equivalents },
     areaAliases: base.areaAliases,
     gradePolicy: base.gradePolicy,
     requirements,

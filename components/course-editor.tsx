@@ -912,7 +912,11 @@ export default function Editor({
                 )}
                 {fields.map((field, j) => (
                   <Fragment key={columns[j]}>
-                    <label className={j > 8 ? "cr-check" : ""}>
+                    <label
+                      className={
+                        j > 8 ? "cr-check" : !multi && j === 8 ? "cr-wide" : ""
+                      }
+                    >
                       <span className={multi ? "sr-only" : ""}>
                         {columns[j]}
                       </span>
