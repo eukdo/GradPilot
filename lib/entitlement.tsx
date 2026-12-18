@@ -228,6 +228,8 @@ export function useEntitlement(w: Workspace) {
   return {
     enabled: billingEnabled,
     available: billingEnabled && !!tossClientKey && !!url,
+    /** Toss test keys: cards are registered but never actually charged. */
+    testMode: !!tossClientKey?.startsWith("test_"),
     account,
     tier,
     sub,
@@ -277,6 +279,7 @@ export type Entitlement = ReturnType<typeof useEntitlement>;
 const open: Entitlement = {
   enabled: false,
   available: false,
+  testMode: false,
   account: false,
   tier: "free",
   sub: null,
