@@ -46,7 +46,7 @@ import {
 import Account from "@/components/Account";
 import Courses from "@/components/Courses";
 import Simulator from "@/components/Simulator";
-import { BillingResultDialog, ProLocked, ProTag } from "@/components/Pro";
+import { BillingResultDialog, ProTag } from "@/components/Pro";
 import { EntitlementProvider, useAccess, useEntitlement } from "@/lib/entitlement";
 import { Planner, Explore } from "@/components/Planner";
 const links = [
@@ -590,11 +590,7 @@ function Shell({ w }: { w: Workspace }) {
                 ) : page === 3 ? (
                   <Planner {...view} go={go} startAI={task === "ai"} />
                 ) : page === 4 ? (
-                  access.can("simulation") ? (
-                    <Simulator {...view} />
-                  ) : (
-                    <ProLocked feature="simulation" />
-                  )
+                  <Simulator {...view} />
                 ) : archive ? (
                   <History {...view} />
                 ) : (
