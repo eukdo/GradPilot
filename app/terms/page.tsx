@@ -4,8 +4,8 @@ import { businessInfo, legal, won } from "@/lib/legal";
 import "../privacy/privacy.css";
 
 export const metadata = {
-  title: "이용약관 | GradPilot",
-  description: "GradPilot 이용 조건과 Pro 정기결제, 해지, 환불 규정을 안내합니다.",
+  title: "이용약관 | 막학기",
+  description: "막학기 이용 조건과 Pro 정기결제, 해지, 환불 규정을 안내합니다.",
 };
 
 const S = legal.service;
