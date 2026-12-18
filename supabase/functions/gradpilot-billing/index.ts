@@ -1,0 +1,298 @@
+import {
+  createClient,
+  type SupabaseClient,
+} from "npm:@supabase/supabase-js@2.120.1";
+import {
+  addMonth,
+  orderId,
+  price,
+  renewal,
+  tierOf,
+  type Subscription,
+} from "../_shared/billing.ts";
+
+// Toss Payments card auto-billing (빌링키). Secrets:
+//   TOSS_SECRET_KEY      test_sk_… / live_sk_… (server only)
+//   PRO_PRICE_KRW        monthly price, e.g. 4900
+//   BILLING_CRON_SECRET  shared secret for the daily renewal call
+const toss = "https://api.tosspayments.com/v1";
+const orderName = "GradPilot Pro 1개월";
+const origins = [
+  "https://gradpilot-yonsei.vercel.app",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+];
+
+// deno-lint-ignore no-explicit-any
+type Admin = SupabaseClient<any>;
+
+function tossHeaders(secret: string, idempotency?: string) {
+  return {
+    Authorization: "Basic " + btoa(secret.replace(/^\uFEFF/, "") + ":"),
+    "Content-Type": "application/json",
+    ...(idempotency ? { "Idempotency-Key": idempotency } : {}),
+  };
+}
+
+async function tossPost(path: string, body: unknown, idempotency?: string) {
+  const secret = Deno.env.get("TOSS_SECRET_KEY");
+  if (!secret) throw new Error("billing disabled");
+  const response = await fetch(toss + path, {
+    method: "POST",
+    headers: tossHeaders(secret, idempotency),
+    body: JSON.stringify(body),
+  });
+  const json = await response.json().catch(() => ({}));
+  return { ok: response.ok, json };
+}
+
+/** Charge one month and record the result. Returns true when paid. */
+async function charge(
+  admin: Admin,
+  userId: string,
+  customerKey: string,
+  billingKey: string,
+  periodEnd: Date,
+  amount: number,
+) {
+  const { count } = await admin
+    .from("billing_payments")
+    .select("order_id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .eq("period_end", periodEnd.toISOString());
+  const id = orderId(userId, periodEnd, (count ?? 0) + 1);
+  // The primary key stops two concurrent runs from charging the same attempt.
+  const claim = await admin.from("billing_payments").insert({
+    order_id: id,
+    user_id: userId,
+    period_end: periodEnd.toISOString(),
+    amount,
+  });
+  if (claim.error) return false;
+  const paid = await tossPost(
+    "/billing/" + encodeURIComponent(billingKey),
+    { customerKey, amount, orderId: id, orderName },
+    id,
+  );
+  const done = paid.ok && paid.json.status === "DONE";
+  await admin
+    .from("billing_payments")
+    .update(
+      done
+        ? { status: "done", payment_key: paid.json.paymentKey }
+        : { status: "failed", failure: String(paid.json.code ?? "UNKNOWN") },
+    )
+    .eq("order_id", id);
+  if (done)
+    await admin.from("subscriptions").upsert({
+      user_id: userId,
+      status: "active",
+      current_period_end: periodEnd.toISOString(),
+      cancel_at_period_end: false,
+      updated_at: new Date().toISOString(),
+    });
+  return done;
+}
+
+async function renewAll(admin: Admin, amount: number) {
+  const { data, error } = await admin
+    .from("subscriptions")
+    .select("user_id,status,current_period_end,cancel_at_period_end")
+    .neq("status", "canceled");
+  if (error) throw error;
+  const result = { charged: 0, failed: 0, expired: 0 };
+  for (const sub of data ?? []) {
+    const action = renewal(sub as Subscription);
+    if (action === "skip") continue;
+    if (action === "expire") {
+      await admin
+        .from("subscriptions")
+        .update({ status: "canceled", updated_at: new Date().toISOString() })
+        .eq("user_id", sub.user_id);
+      result.expired++;
+      continue;
+    }
+    const { data: customer } = await admin
+      .from("billing_customers")
+      .select("customer_key,billing_key")
+      .eq("user_id", sub.user_id)
+      .maybeSingle();
+    const next = addMonth(new Date(sub.current_period_end));
+    const ok =
+      !!customer?.billing_key &&
+      (await charge(
+        admin,
+        sub.user_id,
+        customer.customer_key,
+        customer.billing_key,
+        next,
+        amount,
+      ));
+    if (ok) result.charged++;
+    else {
+      result.failed++;
+      await admin
+        .from("subscriptions")
+        .update({ status: "past_due", updated_at: new Date().toISOString() })
+        .eq("user_id", sub.user_id);
+    }
+  }
+  return result;
+}
+
+Deno.serve(async (req) => {
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const key =
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
+    JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default;
+  const admin = createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+  const amount = price(Deno.env.get("PRO_PRICE_KRW"));
+  const enabled = !!Deno.env.get("TOSS_SECRET_KEY") && amount !== null;
+
+  // Daily renewal, called by pg_cron/pg_net or any scheduler (no browser).
+  const cron = Deno.env.get("BILLING_CRON_SECRET");
+  const sent = req.headers.get("x-cron-secret");
+  if (sent !== null) {
+    if (!cron || sent !== cron || req.method !== "POST")
+      return new Response(null, { status: 401 });
+    if (!enabled) return new Response(null, { status: 503 });
+    return Response.json(await renewAll(admin, amount!));
+  }
+
+  const origin = req.headers.get("origin") || "";
+  if (!origins.includes(origin)) return new Response(null, { status: 403 });
+  const headers = {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Headers":
+      "authorization,apikey,content-type,x-client-info",
+    "Access-Control-Allow-Methods": "POST,OPTIONS",
+    "Cache-Control": "no-store",
+    Vary: "Origin",
+  };
+  const reply = (status: number, body: Record<string, unknown> = {}) =>
+    Response.json({ ok: status === 200, ...body }, { status, headers });
+  if (req.method === "OPTIONS") return reply(200);
+  if (
+    req.method !== "POST" ||
+    !req.headers.get("content-type")?.startsWith("application/json")
+  )
+    return reply(400);
+  if (!enabled) return reply(503);
+
+  try {
+    const token = req.headers
+      .get("authorization")
+      ?.match(/^Bearer (\S+)$/i)?.[1];
+    if (!token) return reply(401);
+    const {
+      data: { user },
+    } = await admin.auth.getUser(token);
+    if (!user) return reply(401);
+    const body = await req.json();
+    const { data: sub } = await admin
+      .from("subscriptions")
+      .select("status,current_period_end,cancel_at_period_end")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    const pro = tierOf(sub as Subscription | null) === "pro";
+
+    if (body.action === "checkout") {
+      if (pro && !sub?.cancel_at_period_end) return reply(409);
+      await admin
+        .from("billing_customers")
+        .upsert(
+          { user_id: user.id },
+          { onConflict: "user_id", ignoreDuplicates: true },
+        );
+      const { data: customer } = await admin
+        .from("billing_customers")
+        .select("customer_key")
+        .eq("user_id", user.id)
+        .single();
+      return reply(200, {
+        customerKey: customer?.customer_key,
+        amount,
+        orderName,
+      });
+    }
+
+    if (body.action === "confirm") {
+      if (
+        typeof body.authKey !== "string" ||
+        typeof body.customerKey !== "string"
+      )
+        return reply(400);
+      const { data: customer } = await admin
+        .from("billing_customers")
+        .select("customer_key")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      // The customerKey in the redirect must be this user's own.
+      if (customer?.customer_key !== body.customerKey) return reply(403);
+      const issued = await tossPost("/billing/authorizations/issue", {
+        authKey: body.authKey,
+        customerKey: body.customerKey,
+      });
+      if (!issued.ok || typeof issued.json.billingKey !== "string")
+        return reply(402, { code: issued.json.code });
+      const card = [issued.json.cardCompany, issued.json.card?.number]
+        .filter(Boolean)
+        .join(" ");
+      await admin
+        .from("billing_customers")
+        .update({
+          billing_key: issued.json.billingKey,
+          card_label: card || null,
+        })
+        .eq("user_id", user.id);
+      if (pro) {
+        // Already paid through this period: new card, resume auto-renewal.
+        await admin
+          .from("subscriptions")
+          .update({ cancel_at_period_end: false, status: "active" })
+          .eq("user_id", user.id);
+        return reply(200);
+      }
+      const paid = await charge(
+        admin,
+        user.id,
+        body.customerKey,
+        issued.json.billingKey,
+        addMonth(new Date()),
+        amount!,
+      );
+      return paid ? reply(200) : reply(402);
+    }
+
+    if (body.action === "cancel" || body.action === "resume") {
+      if (!sub || !pro) return reply(409);
+      await admin
+        .from("subscriptions")
+        .update({
+          cancel_at_period_end: body.action === "cancel",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", user.id);
+      return reply(200);
+    }
+
+    if (body.action === "card") {
+      const { data: customer } = await admin
+        .from("billing_customers")
+        .select("card_label")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      return reply(200, { card: customer?.card_label ?? null });
+    }
+
+    return reply(400);
+  } catch {
+    return reply(500);
+  }
+});

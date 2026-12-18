@@ -1,0 +1,117 @@
+"use client";
+
+import { Lock, Sparkles } from "lucide-react";
+import { featureNames, features, type Feature } from "@/lib/access";
+import { useAccess } from "@/lib/entitlement";
+
+const proFeatures = (Object.keys(features) as Feature[]).filter(
+  (f) => features[f] === "pro",
+);
+const price = Number(process.env.NEXT_PUBLIC_PRO_PRICE_KRW) || 0;
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString("ko-KR", { dateStyle: "long" });
+
+export function ProTag() {
+  return (
+    <span className="pro-tag" aria-label="Pro 기능">
+      Pro
+    </span>
+  );
+}
+
+export function ProLocked({ feature }: { feature: Feature }) {
+  const access = useAccess();
+  return (
+    <section className="panel pro-locked stack">
+      <Lock size={20} aria-hidden />
+      <h2>{featureNames[feature]}은 Pro 기능입니다</h2>
+      <p className="muted">
+        Pro를 구독하면 {proFeatures.map((f) => featureNames[f]).join(", ")}을
+        사용할 수 있습니다.
+      </p>
+      <button className="btn primary" onClick={access.upsell}>
+        요금제 보기
+      </button>
+    </section>
+  );
+}
+
+/** Plan section of the account dialog. */
+export function PlanPanel() {
+  const a = useAccess();
+  if (!a.enabled) return null;
+  const sub = a.sub;
+  const pro = a.tier === "pro";
+  return (
+    <section className="stack pro-plan" aria-labelledby="pro-plan-title">
+      <div className="split">
+        <h3 id="pro-plan-title">요금제</h3>
+        <span className={"pro-tag" + (pro ? "" : " free")}>
+          {pro ? "Pro" : "Free"}
+        </span>
+      </div>
+      {pro && sub ? (
+        <>
+          <p className="muted">
+            {sub.status === "past_due"
+              ? "결제가 실패했습니다. 카드를 다시 등록하지 않으면 3일 뒤 Free로 전환됩니다."
+              : sub.cancel_at_period_end
+                ? date(sub.current_period_end) +
+                  "까지 이용 후 Free로 전환됩니다."
+                : "다음 결제일 " + date(sub.current_period_end)}
+          </p>
+          <div className="row wrap">
+            {sub.cancel_at_period_end ? (
+              <button
+                className="btn primary"
+                disabled={a.busy}
+                onClick={a.resume}
+              >
+                자동 갱신 다시 켜기
+              </button>
+            ) : (
+              <button className="btn" disabled={a.busy} onClick={a.cancel}>
+                구독 해지
+              </button>
+            )}
+            {sub.status === "past_due" && (
+              <button
+                className="btn primary"
+                disabled={a.busy}
+                onClick={a.subscribe}
+              >
+                카드 다시 등록
+              </button>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="muted">
+            Pro: {proFeatures.map((f) => featureNames[f]).join(", ")}
+            {price
+              ? ` · 월 ${price.toLocaleString("ko-KR")}원, 언제든 해지`
+              : ""}
+          </p>
+          {a.account ? (
+            <button
+              className="btn primary"
+              disabled={a.busy || !a.available}
+              onClick={a.subscribe}
+            >
+              <Sparkles size={16} aria-hidden />
+              {a.available ? "Pro 구독하기" : "결제 준비 중"}
+            </button>
+          ) : (
+            <p className="muted">로그인한 계정에서 구독할 수 있습니다.</p>
+          )}
+        </>
+      )}
+      {a.message && (
+        <p className="muted" role="status">
+          {a.message}
+        </p>
+      )}
+    </section>
+  );
+}

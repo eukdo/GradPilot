@@ -309,6 +309,7 @@ export function useWorkspace() {
     clear,
     logout,
     cloud: !!db,
+    client: db,
     idAccounts,
     async signIn(id: string, password: string, create: boolean) {
       if (

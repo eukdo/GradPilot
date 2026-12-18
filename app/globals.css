@@ -1347,3 +1347,40 @@ main {
     grid-template-columns: minmax(72px, auto) 1fr 52px 34px;
   }
 }
+
+/* Free/Pro plan */
+.pro-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 18px;
+}
+.pro-tag.free {
+  background: var(--track);
+  color: var(--muted);
+}
+.pro-locked {
+  justify-items: start;
+  max-width: 560px;
+}
+.pro-locked h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.pro-plan > * {
+  max-width: 100%;
+}
+.pro-plan > .split {
+  justify-self: stretch;
+}
+.pro-plan {
+  justify-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
