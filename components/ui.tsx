@@ -86,7 +86,7 @@ export function Logo() {
   return (
     <span className="brand">
       <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden>
-        <rect width="36" height="36" rx="9" fill="#121521" />
+        <rect width="36" height="36" rx="9" fill="#1f2747" />
         <g fill="#3d6af0">
           <rect x="4.0" y="19.0" width="2.4" height="9.0" rx="1.2" />
           <rect x="7.4" y="17.4" width="2.4" height="10.6" rx="1.2" />
