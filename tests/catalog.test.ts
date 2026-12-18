@@ -4,19 +4,11 @@ import {
   reference,
   sourceLink,
   matchesCourse,
-  beforeFirst,
 } from "@/lib/catalog";
 import { design } from "@/lib/recommender";
 import { emptyData } from "./transcript";
-import {
-  planned,
-  warnings,
-  assign,
-  nextSemester,
-  activePlan,
-} from "@/lib/academic";
+import { planned } from "@/lib/academic";
 import { parseDelimited } from "@/lib/import";
-import { evaluate } from "@/lib/engine";
 import refs from "@/lib/yonsei-sources.json";
 const course = (code: string) => catalog.find((c) => c.code === code)!;
 test("sources and curriculum records match, with no area placeholders", () => {
@@ -46,29 +38,7 @@ test("renames preserve printed transcript names and known codes", () => {
   expect(rows[0].notes).not.toContain("과목명");
   expect(rows[1].notes).toContain("과목명");
 });
-test("first offering is not a recurring timetable or an approved elective", () => {
-  const upcoming = catalog.filter((c) => reference(c.code)?.first);
-  expect(upcoming.map((c) => c.code).sort()).toEqual([
-    "DAA4500",
-    "EEE4626",
-    "NUR5153",
-  ]);
-  for (const c of upcoming) {
-    expect(beforeFirst(c.code, 2026)).toBe(true);
-    expect(beforeFirst(c.code, 2027)).toBe(false);
-    expect(c.offered).toBeUndefined();
-  }
-  const term = { ...nextSemester(emptyData), year: 2026 };
-  term.courses.push(
-    assign(course("EEE4626"), term),
-    assign(course("PSY2103"), term),
-  );
-  expect(warnings(term, emptyData, activePlan(emptyData)).join(" ")).toContain(
-    "최초 개설 예정일 이전",
-  );
-  const r = evaluate(emptyData.profile, [], term.courses);
-  for (const req of ["elective", "humanities"])
-    expect(r.find((x) => x.id === req)?.current).toBe(0);
+test("review-only courses are never planned automatically", () => {
   const proposal = design(emptyData, {
     start: { year: 2027, term: "1학기" },
     count: 8,
@@ -80,4 +50,5 @@ test("first offering is not a recurring timetable or an approved elective", () =
   expect(planned(proposal.plan).some((c) => reference(c.code)?.review)).toBe(
     false,
   );
+  expect(catalog.some((c) => ["EEE4626", "DAA4500", "NUR5153"].includes(c.code))).toBe(false);
 });

@@ -320,7 +320,6 @@ function Shell({ w }: { w: Workspace }) {
     [dark, theme] = useState(false),
     [task, open] = useState(""),
     [archive, setArchive] = useState(false),
-    [newCourses, setNewCourses] = useState(false),
     [notice, notify] = useState<{ msg: string; previous?: Data } | null>(null);
   const close = () => show("");
   const access = useAccess();
@@ -334,14 +333,11 @@ function Shell({ w }: { w: Workspace }) {
     function hash() {
       const where = location.hash.slice(1);
       setArchive(where === "explore/history");
-      setNewCourses(where === "explore/2027");
       setPage(
         Math.max(
           0,
           paths.indexOf(
-            where === "explore/history" || where === "explore/2027"
-              ? "explore"
-              : where,
+            where === "explore/history" ? "explore" : where,
           ),
         ),
       );
@@ -594,12 +590,7 @@ function Shell({ w }: { w: Workspace }) {
                 ) : archive ? (
                   <History {...view} />
                 ) : (
-                  <Explore
-                    key={String(newCourses)}
-                    {...view}
-                    go={go}
-                    upcomingOnly={newCourses}
-                  />
+                  <Explore {...view} go={go} />
                 )}
               </motion.div>
             </>

@@ -2615,29 +2615,5 @@
     "credits": 3,
     "level": 3000,
     "department": "인공지능융합대학"
-  },
-  {
-    "code": "EEE4626",
-    "name": "언어인공지능",
-    "category": "일반선택",
-    "credits": 3,
-    "level": 4000,
-    "department": "전기전자공학부"
-  },
-  {
-    "code": "DAA4500",
-    "name": "화공인공지능개론",
-    "category": "일반선택",
-    "credits": 3,
-    "level": 4000,
-    "department": "화공생명공학부"
-  },
-  {
-    "code": "NUR5153",
-    "name": "AI와간호서비스설계",
-    "category": "일반선택",
-    "credits": 3,
-    "level": 5000,
-    "department": "간호대학"
   }
 ]

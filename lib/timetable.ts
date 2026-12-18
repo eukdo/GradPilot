@@ -444,3 +444,18 @@ export function offerings(code: string, notices: SectionRow[] = []) {
     o.sections.sort((a, b) => a.section.localeCompare(b.section));
   return [...terms.values()].sort((a, b) => b.term.localeCompare(a.term));
 }
+
+let termIndex: Map<string, Map<string, number>> | undefined;
+/** 보유한 편람에서 이 과목이 열린 학기와 분반 수. 예: { "2026-1학기": 3 }. */
+export function offeredTerms(code: string) {
+  if (!termIndex) {
+    termIndex = new Map();
+    for (const [term, section] of bundled as SectionRow[]) {
+      const key = section.split("-")[0];
+      if (!termIndex.has(key)) termIndex.set(key, new Map());
+      const m = termIndex.get(key)!;
+      m.set(term, (m.get(term) ?? 0) + 1);
+    }
+  }
+  return termIndex.get(code.trim().toUpperCase()) ?? new Map<string, number>();
+}

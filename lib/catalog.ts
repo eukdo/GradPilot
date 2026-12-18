@@ -10,7 +10,6 @@ type Reference = {
   page: number | null;
   former?: string[];
   cross?: string;
-  first?: number;
   review?: boolean;
   passOnly?: boolean;
   aiName?: boolean;
@@ -21,7 +20,6 @@ export const aiSource = "https://computing.yonsei.ac.kr/sub3_1.php";
 // 과목 출처는 학정번호가 실린 대학요람 쪽으로 연결한다. 특정 학과 자료로 대신하지 않는다.
 export function sourceLink(code: string, year = 2026) {
   const ref = reference(code);
-  if (ref?.first) return [aiSource, "최초 개설 안내"];
   if (ref?.page)
     return [
       "https://www.yonsei.ac.kr/bbs/sc/61/1013218/download.do#page=" + ref.page,
@@ -46,12 +44,7 @@ export function reviewNote(code: string) {
   const ref = reference(code);
   if (!ref?.review) return "";
   if (ref.cross) return ref.cross + " 교차인정 후보 · 소속 및 인정 한도 확인";
-  if (code === "NUR5153") return "간호대학 5000단위 · 학부 수강 자격 확인";
   return "수강 자격 및 이수 구분 확인";
-}
-export function beforeFirst(code: string, year: number) {
-  const first = reference(code)?.first;
-  return first !== undefined && year < first;
 }
 
 export const catalog: Subject[] = subjects;
