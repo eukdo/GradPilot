@@ -1,11 +1,11 @@
 import { beforeAll, describe, it, expect } from "vitest";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { proGate } from "@/lib/server/gate";
+import { serverGate } from "@/lib/server/gate";
 import { runPro } from "@/lib/server/pro";
 import { sample } from "./transcript";
 
-// Pro computations must never ship to the browser: the browser bundle is
+// Server computations must never ship to the browser: the browser bundle is
 // everything reachable from these entries through value (non-type) imports.
 const root = resolve(".");
 const entries = [
@@ -78,17 +78,16 @@ describe("Pro boundary", () => {
     });
   const token = "a".repeat(40);
 
-  it("opens everything when billing is off", async () => {
-    expect(await proGate(request(), false)).toBeNull();
+  it("opens everything when there are no accounts", async () => {
+    expect(await serverGate(request(), false)).toBeNull();
   });
 
-  it("asks the server, not the browser, whether the member has Pro", async () => {
-    expect(await proGate(request(), true, async () => true)).toBe(401);
-    expect(await proGate(request("short"), true, async () => true)).toBe(401);
-    expect(await proGate(request(token), true, async () => true)).toBeNull();
-    expect(await proGate(request(token), true, async () => false)).toBe(402);
-    expect(await proGate(request(token), true, async () => null)).toBe(401);
-    expect(await proGate(request(token), true, async () => undefined)).toBe(
+  it("asks the server, not the browser, whether the member is signed in", async () => {
+    expect(await serverGate(request(), true, async () => true)).toBe(401);
+    expect(await serverGate(request("short"), true, async () => true)).toBe(401);
+    expect(await serverGate(request(token), true, async () => true)).toBeNull();
+    expect(await serverGate(request(token), true, async () => false)).toBe(401);
+    expect(await serverGate(request(token), true, async () => undefined)).toBe(
       503,
     );
   });

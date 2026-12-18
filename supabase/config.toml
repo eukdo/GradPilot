@@ -1,6 +1,2 @@
 [functions.makhakgi-account]
 verify_jwt = true
-
-# The function checks the user's token itself (admin.auth.getUser).
-[functions.makhakgi-billing]
-verify_jwt = false

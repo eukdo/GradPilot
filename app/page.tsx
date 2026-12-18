@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MotionConfig, motion } from "motion/react";
 import {
   House,
@@ -45,12 +45,8 @@ import {
 import Account from "@/components/Account";
 import Courses from "@/components/Courses";
 import Simulator from "@/components/Simulator";
-import { BillingResultDialog, ProTag } from "@/components/Pro";
-import {
-  EntitlementProvider,
-  useAccess,
-  useEntitlement,
-} from "@/lib/entitlement";
+import { LoginTag } from "@/components/LoginTag";
+import { AccessProvider, accessFor, useAccess } from "@/lib/access-context";
 import { Planner, Explore } from "@/components/Planner";
 const links = [
   "홈",
@@ -574,12 +570,12 @@ function Shell({ w }: { w: Workspace }) {
                       onClick={() =>
                         access.can("advisor")
                           ? show("advisor")
-                          : access.upsell()
+                          : access.signIn()
                       }
                     >
                       <MessagesSquare />
                       학업 상담
-                      {!access.can("advisor") && <ProTag />}
+                      {!access.can("advisor") && <LoginTag />}
                     </Button>
                   )
                 )}
@@ -710,21 +706,13 @@ function Shell({ w }: { w: Workspace }) {
 }
 export default function App() {
   const w = useWorkspace();
-  const entitlement = useEntitlement(w);
+  const access = useMemo(() => accessFor(w), [w]);
   return (
     <MotionConfig reducedMotion="user">
       {w.ready ? (
-        <EntitlementProvider value={entitlement}>
+        <AccessProvider value={access}>
           <Shell key={w.scope} w={w} />
-          {entitlement.result && <BillingResultDialog e={entitlement} />}
-          {entitlement.message && (
-            // Lives outside Shell so a workspace reload cannot hide it.
-            <div className="toast row" role="status">
-              {entitlement.message}
-              <button onClick={entitlement.dismiss}>닫기</button>
-            </div>
-          )}
-        </EntitlementProvider>
+        </AccessProvider>
       ) : (
         <div className="skeleton" aria-label="불러오는 중">
           <div />
