@@ -61,11 +61,14 @@ async function billingAction(
     body: JSON.stringify({ action, ...extra }),
   });
   const json = await response.json().catch(() => ({}));
-  if (!response.ok)
+  if (!response.ok) {
+    const code =
+      typeof json.code === "string" ? " (" + json.code.slice(0, 60) + ")" : "";
     throw new Error(
-      failures[response.status] ??
-        "결제 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.",
+      (failures[response.status] ??
+        "결제 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.") + code,
     );
+  }
   return json as Record<string, unknown>;
 }
 
@@ -122,7 +125,16 @@ export function useEntitlement(w: Workspace) {
     confirming.current = true;
     history.replaceState(null, "", "/" + location.hash);
     if (state !== "success") {
-      setMessage("카드 등록을 취소했거나 실패했습니다.");
+      // Toss appends code and message to failUrl.
+      const code = query.get("code");
+      const reason = query.get("message");
+      setMessage(
+        code === "PAY_PROCESS_CANCELED" || code === "USER_CANCEL"
+          ? "카드 등록을 취소했습니다."
+          : "카드 등록에 실패했습니다." +
+              (reason ? " " + reason.slice(0, 200) : "") +
+              (code ? " (" + code.slice(0, 60) + ")" : ""),
+      );
       return;
     }
     setBusy(true);
