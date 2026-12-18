@@ -99,3 +99,52 @@
 .review-status {
   color: var(--muted);
 }
+.review-trial {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 16px 18px;
+  border-color: color-mix(in srgb, var(--violet) 35%, var(--line));
+  background: color-mix(in srgb, var(--violet) 6%, var(--surface));
+}
+.review-trial > svg {
+  margin-top: 2px;
+  color: var(--violet);
+}
+.review-trial p {
+  margin: 0;
+  font-size: 13px;
+}
+.review-trial-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--track);
+}
+.review-trial-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--violet);
+  transition: width 0.3s;
+}
+.review-trial-left {
+  gap: 6px;
+}
+.review-trial-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 13px;
+}
+.review-trial-chip:hover {
+  border-color: var(--violet);
+}
+.review-trial-chip svg {
+  color: var(--warning);
+}
