@@ -6,16 +6,18 @@ import type { Data, Result } from "../types";
 import { activePlan, estimate } from "../academic";
 import { earned, gpa } from "../engine";
 // Server only: the PDF is built in app/api/pro and sent back as bytes.
-const fontDir = "node_modules/pretendard/dist/public/static/alternative/";
+// scripts/prepare-import.mjs copies these as plain files at build time.
+// Do not read them from node_modules: pnpm links it, and Vercel rejects
+// functions that carry symlinked directories.
 const fontFiles = {
-  Regular: "Pretendard-Regular.ttf",
-  Bold: "Pretendard-Bold.ttf",
+  Regular: () => readFile(join(process.cwd(), "public/readers/Regular.ttf")),
+  Bold: () => readFile(join(process.cwd(), "public/readers/Bold.ttf")),
 };
 const fonts = new Map<string, Promise<Uint8Array>>();
 function font(weight: keyof typeof fontFiles) {
   let file = fonts.get(weight);
   if (!file) {
-    file = readFile(join(process.cwd(), fontDir, fontFiles[weight]));
+    file = fontFiles[weight]();
     fonts.set(weight, file);
   }
   return file;
