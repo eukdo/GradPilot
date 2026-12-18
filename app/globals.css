@@ -1450,3 +1450,37 @@ main {
   font-size: 13px;
   font-weight: 550;
 }
+.pro-options {
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+.pro-option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 12px);
+  cursor: pointer;
+}
+.pro-option.on {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.pro-option input {
+  margin: 0;
+}
+.pro-option-name {
+  font-weight: 600;
+}
+.pro-option b {
+  font-weight: 650;
+}
+.pro-option .muted {
+  grid-column: 2 / -1;
+  font-size: 13px;
+}

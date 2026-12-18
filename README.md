@@ -61,4 +61,4 @@ pnpm start -p 3100
 - [인증과 데이터](docs/cloud.md)에서 Supabase RLS, Google 및 이메일 로그인, 동기화와 회원 탈퇴 설정을 설명합니다.
 - [Vercel 배포](docs/deploy.md)에 빌드, 환경 변수, 배포 전 검증 절차가 있습니다.
 - [AI 수강 설계](docs/model.md)는 다국어 E5 임베딩과 브라우저에서 학습한 선호도 모델을 사용합니다. 학업 상담의 질문 분류는 규칙 기반이며, 졸업요건 판정은 lib/engine.ts가 담당합니다.
-- lib/access.ts는 Free와 Pro의 기능 구분 및 결제 제공자 인터페이스입니다. 현재 모든 기능이 체험용으로 열려 있습니다. 유료화를 위해서는 서버 권한 검사, 구독 저장, 결제사 연동이 필요합니다. 결제 및 유료 API 호출은 없습니다.
+- lib/access.ts는 Free와 Pro의 기능 구분입니다. `NEXT_PUBLIC_BILLING=1`일 때만 Pro 기능을 잠그며, 학기·평생 이용권 결제는 [요금제 가이드](docs/billing.md)를 따릅니다.
