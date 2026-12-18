@@ -45,6 +45,7 @@ import {
   openRequirements,
   type Options,
 } from "../recommender";
+import { badgesFor, reviewBonus, type ReviewSummary } from "../review-badges";
 
 // Leave room for remaining requirements when an elective would only add total credits.
 function electiveRoom(open: Result[]) {
@@ -63,15 +64,32 @@ function electiveRoom(open: Result[]) {
     gap("liberal")
   );
 }
-export function design(d: Data, opt: Options) {
+export type DesignExtra = {
+  /** Course review totals by code, fetched by the caller. */
+  reviews?: Record<string, ReviewSummary>;
+  /** Optional picks of an earlier draft, left out to offer another mix. */
+  avoid?: Set<string>;
+};
+export function design(d: Data, opt: Options, extra: DesignExtra = {}) {
   // Every department designs from the same annual program rules and candidate list.
   const program = programFor(d.profile);
   const rules = program && programRules(d.profile);
   if (!program || !rules) throw new Error("학과 졸업 기준을 먼저 선택하세요.");
   const cohort = program;
   const available = candidates(cohort);
-  const generalPref = preferenceFor(d, available, opt.interests, opt.useGrades);
-  const pref = generalPref;
+  // 전공 and 교양 interests rank their own kind of course.
+  const pref = preferenceFor(d, available, opt.interests, opt.useGrades);
+  const generalPref = opt.liberalInterests
+    ? preferenceFor(d, available, opt.liberalInterests, opt.useGrades)
+    : pref;
+  const reviews = extra.reviews ?? {};
+  const avoid = extra.avoid ?? new Set<string>();
+  const bonus = (code: string) =>
+    reviewBonus(reviews[code], opt.reviewPreference);
+  const rank = (c: Subject) =>
+    (liberal(c) ? generalPref : pref)(c.code) * 32 + bonus(c.code);
+  // Courses this draft picked without a requirement naming them.
+  const optional: string[] = [];
   const target = liberalGoal(opt.limit, opt.liberalTarget);
   const plan: Plan = {
     id: uid(),
@@ -236,7 +254,7 @@ export function design(d: Data, opt: Options) {
         (program || !reference(c.code)?.review) &&
         (schedule || !c.offered?.length || c.offered.includes(s.term)),
     );
-    if (program) pool.sort((a, b) => pref(b.code) - pref(a.code));
+    if (program) pool.sort((a, b) => rank(b) - rank(a));
     // If the next term has the same year-level restrictions, share a small
     // pool of flexible introductory majors instead of exhausting it in one term.
     const spread = i + 1 < opt.count && terms % 2 === 0 && standing < 4;
@@ -278,6 +296,7 @@ export function design(d: Data, opt: Options) {
             score: number;
             why: string;
             meetings?: Meeting[];
+            essential: boolean;
           }
         | undefined;
       for (const c of pool) {
@@ -337,6 +356,7 @@ export function design(d: Data, opt: Options) {
                 c.yearLevel,
                 c.offered?.length,
               ].join("/");
+          if (!fixed && avoid.has(c.code)) continue;
           if (seen.has(bucket)) continue;
           seen.add(bucket);
         }
@@ -435,6 +455,7 @@ export function design(d: Data, opt: Options) {
           (meaningful.length ? 40 : 0) +
           Number(gains.some((r) => r.id === "upper")) * 8 +
           similarity * 32 +
+          bonus(c.code) +
           (c.offered?.length === 1 ? 2 : 0) -
           // Prefer courses that keep the week compact and humane, and avoid
           // stacking several long lab sections into one semester.
@@ -445,9 +466,13 @@ export function design(d: Data, opt: Options) {
           c.category,
           c.area,
           optionalLiberal ? "남은 총학점 보충" : specific.title,
-          (major(c) || liberal(c)) && similarity > 0.17 && opt.interests.length
+          (major(c) || liberal(c)) &&
+          similarity > 0.17 &&
+          (liberal(c) ? (opt.liberalInterests ?? opt.interests) : opt.interests)
+            .length
             ? "관심 분야 연관"
             : null,
+          badgesFor(reviews[c.code]).join("·") || null,
           !schedule && !c.offered?.length ? "개설 확인 필요" : null,
         ]
           .filter(Boolean)
@@ -457,10 +482,11 @@ export function design(d: Data, opt: Options) {
           priority > best.priority ||
           (priority === best.priority && score > best.score)
         )
-          best = { row, priority, score, why, meetings };
+          best = { row, priority, score, why, meetings, essential };
       }
       if (!best) break;
       reasons[best.row.id] = best.why;
+      if (!best.essential) optional.push(best.row.code);
       s.courses.push(best.row);
       best.meetings?.forEach((meeting, index) => {
         s.courses[index].meeting = meeting;
@@ -574,8 +600,51 @@ export function design(d: Data, opt: Options) {
     review,
     scheduleNotes,
     alternatives,
+    optional,
   };
 }
+const labels = ["추천 시안", "다른 과목 시안", "세 번째 시안"];
+/**
+ * Up to three whole-plan drafts. The first follows the settings as given; each
+ * later one leaves out the optional courses (electives and 교양 that no rule
+ * names) of the drafts before it, so required courses stay and the rest of
+ * the mix changes. Drafts with the same courses as an earlier one are dropped.
+ */
+export function designDrafts(d: Data, opt: Options, extra: DesignExtra = {}) {
+  const drafts: (Design & { label: string; changed: number })[] = [];
+  const avoid = new Set<string>();
+  const codes = (x: Design) =>
+    new Set(planned({ ...x.plan, semesters: x.chosen }).map((c) => c.code));
+  for (let n = 0; n < 3; n++) {
+    let next: Design;
+    try {
+      next = design(d, opt, { ...extra, avoid: new Set(avoid) });
+    } catch (e) {
+      if (!n) throw e;
+      break;
+    }
+    if (!next.chosen.length) break;
+    const mine = codes(next);
+    if (
+      drafts.some((x) => {
+        const other = codes(x);
+        return other.size === mine.size && [...mine].every((c) => other.has(c));
+      })
+    )
+      break;
+    const first = drafts[0] ? codes(drafts[0]) : mine;
+    next.plan.name += n ? " · " + labels[n] : "";
+    drafts.push({
+      ...next,
+      label: labels[n],
+      changed: [...mine].filter((c) => !first.has(c)).length,
+    });
+    for (const c of next.optional) avoid.add(c);
+    if (!next.optional.length) break;
+  }
+  return drafts;
+}
+export type Draft = ReturnType<typeof designDrafts>[number];
 export function generate(d: Data) {
   return design(d, {
     start: firstTerm(d, false),

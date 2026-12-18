@@ -16,7 +16,48 @@ import "./auto.css";
 import { TimePlan, useNoticeFeed, Week, weekSummary } from "./TimePlan";
 import { meetingText } from "@/lib/timetable";
 import { useAccess } from "@/lib/entitlement";
-import type { Design } from "@/lib/server/design";
+import type { Draft } from "@/lib/server/design";
+import type { ReviewPreference } from "@/lib/review-badges";
+
+function InterestPicker({
+  legend,
+  hint,
+  value,
+  onChange,
+}: {
+  legend: string;
+  hint: string;
+  value: string[];
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <fieldset>
+      <legend>
+        {legend} <small className="muted">최대 3개 · {hint}</small>
+      </legend>
+      <div className="row wrap ai-interests">
+        {programFields.map((f) => {
+          const on = value.includes(f);
+          return (
+            <button
+              key={f}
+              type="button"
+              className="btn"
+              aria-pressed={on}
+              disabled={!on && value.length === 3}
+              onClick={() =>
+                onChange(on ? value.filter((x) => x !== f) : [...value, f])
+              }
+            >
+              {on && <Check />}
+              {f}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 export function SemesterMix({ courses }: { courses: Subject[] }) {
   const { majorCredits, liberalCredits, other } = creditMix(courses);
@@ -50,12 +91,20 @@ export function AutoPlan({
     limit: 18,
     count: 2,
     interests: [],
+    liberalInterests: [],
+    reviewPreference: "none",
     extend,
     useGrades: false,
     timetable: { mode: "practice", campus: "auto", style: "balanced" },
   });
   const [, redraw] = useState(0);
-  const [preview, show] = useState<Design>();
+  const [drafts, showDrafts] = useState<Draft[]>();
+  const [pick, choose] = useState(0);
+  const preview = drafts?.[pick];
+  const show = (next?: Draft[]) => {
+    choose(0);
+    showDrafts(next);
+  };
   const [err, fail] = useState("");
   const [busy, loading] = useState(false);
   const change = (patch: Partial<Options>) => {
@@ -68,7 +117,7 @@ export function AutoPlan({
     fail("");
     try {
       // Designed on the server, which checks the pass itself.
-      const result = await access.pro<Design>({
+      const { drafts: list } = await access.pro<{ drafts: Draft[] }>({
         action: "design",
         data,
         options: {
@@ -78,17 +127,19 @@ export function AutoPlan({
       });
       // JSON drops shared references: the shown semesters must be the plan's
       // own objects so a chosen timetable option is saved with the plan.
-      result.chosen = result.chosen.map(
-        (s) => result.plan.semesters.find((x) => x.id === s.id) ?? s,
-      );
-      if (!result.chosen.length)
+      for (const d of list)
+        d.chosen = d.chosen.map(
+          (s) => d.plan.semesters.find((x) => x.id === s.id) ?? s,
+        );
+      const result = list[0];
+      if (!result?.chosen.length)
         fail(
           openRequirements(result.results).length
             ? result.scheduleNotes.join(" / ") ||
                 "해당 학기에 조건을 만족하는 과목이 없습니다. 학기 수 또는 학점 한도를 조정하세요."
             : "현재 기록과 계획으로 검증된 요건을 모두 채웠습니다. 확인 필요 항목을 따로 검토하세요.",
         );
-      else show(result);
+      else show(list);
     } catch (e) {
       fail(e instanceof Error ? e.message : "추천을 계산할 수 없습니다.");
     } finally {
@@ -251,35 +302,38 @@ export function AutoPlan({
             feed={feed}
             onChange={(timetable) => change({ timetable })}
           />
-          <fieldset>
-            <legend>
-              관심 분야 <small className="muted">최대 3개</small>
-            </legend>
-            <div className="row wrap ai-interests">
-              {programFields.map((f) => {
-                const on = config.interests.includes(f);
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    className="btn"
-                    aria-pressed={on}
-                    disabled={!on && config.interests.length === 3}
-                    onClick={() =>
-                      change({
-                        interests: on
-                          ? config.interests.filter((x) => x !== f)
-                          : [...config.interests, f],
-                      })
-                    }
-                  >
-                    {on && <Check />}
-                    {f}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
+          <InterestPicker
+            legend="전공 관심 분야"
+            hint="전공선택 순서에 반영"
+            value={config.interests}
+            onChange={(interests) => change({ interests })}
+          />
+          <InterestPicker
+            legend="교양 관심 분야"
+            hint="교양 과목 순서에 반영"
+            value={config.liberalInterests ?? []}
+            onChange={(liberalInterests) => change({ liberalInterests })}
+          />
+          <label>
+            강의평 선호
+            <select
+              value={config.reviewPreference ?? "none"}
+              onChange={(e) =>
+                change({
+                  reviewPreference: e.target.value as ReviewPreference,
+                })
+              }
+            >
+              <option value="none">반영하지 않음</option>
+              <option value="easy">꿀강 우선 · 성적 받기 수월한 수업</option>
+              <option value="great">명강 우선 · 잘 가르치는 수업</option>
+              <option value="both">꿀강·명강 모두</option>
+            </select>
+          </label>
+          <small className="muted block">
+            GradPilot 강의평이 3개 이상인 과목만 반영합니다. 졸업요건과 시간
+            조건을 채우는 과목 안에서 순서만 바꿉니다.
+          </small>
           {data.courses.length > 0 && (
             <label className="row">
               <input
@@ -291,7 +345,8 @@ export function AutoPlan({
             </label>
           )}
           <small className="muted">
-            학점이 확인된 과목만 사용하며, 추천은 이 브라우저 안에서 계산합니다.
+            학점이 확인된 과목만 사용합니다. 필수 과목은 그대로 두고 나머지
+            과목을 바꾼 시안을 최대 3개까지 함께 보여 줍니다.
           </small>
           {err && (
             <p role="alert" className="warning">
@@ -305,6 +360,23 @@ export function AutoPlan({
         </form>
       ) : (
         <div className="stack">
+          {drafts!.length > 1 && (
+            <div className="draft-tabs" role="tablist" aria-label="계획 시안">
+              {drafts!.map((d, n) => (
+                <button
+                  key={d.plan.id}
+                  type="button"
+                  role="tab"
+                  className="btn"
+                  aria-selected={n === pick}
+                  onClick={() => choose(n)}
+                >
+                  {d.label}
+                  {n > 0 && <small>{d.changed}과목 다름</small>}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="hint">
             <small>
               {data.profile.year}학번 · {data.profile.department} ·{" "}
