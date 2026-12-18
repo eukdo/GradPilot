@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { beforeAll, describe, it, expect } from "vitest";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { proGate } from "@/lib/server/gate";
@@ -95,6 +95,9 @@ describe("Pro boundary", () => {
 });
 
 describe("Pro computations", () => {
+  // The report reads fonts that this script copies (pnpm build runs it too).
+  beforeAll(() => import("../scripts/prepare-import.mjs"));
+
   it("answers the advisor", async () => {
     const out = await runPro({
       action: "advisor",

@@ -5,8 +5,8 @@ const config: NextConfig = {
   // lib/server/report.ts reads these fonts from disk to build the PDF.
   outputFileTracingIncludes: {
     "/api/pro": [
-      "./node_modules/pretendard/dist/public/static/alternative/Pretendard-Regular.ttf",
-      "./node_modules/pretendard/dist/public/static/alternative/Pretendard-Bold.ttf",
+      "./public/readers/Regular.ttf",
+      "./public/readers/Bold.ttf",
     ],
   },
   async headers() {
