@@ -182,3 +182,30 @@ export function meetingText(c: Course) {
     m.sourceTerm === c.year + "-" + c.term ? m.source : m.sourceTerm + " 모의",
   ].join(" · ");
 }
+export type Offering = {
+  term: string;
+  source: Meeting["source"];
+  sections: { section: string; credits: number; campus: string; time: string }[];
+};
+// Every term in which the bundled handbook or the live notices list a section
+// of this course, newest first. Live notices replace the bundled copy of a term.
+export function offerings(code: string, notices: SectionRow[] = []) {
+  const prefix = code.trim().toUpperCase() + "-";
+  const terms = new Map<string, Offering>();
+  const add = (rows: SectionRow[], source: Meeting["source"]) => {
+    const fresh = new Set<string>();
+    for (const [term, section, credits, campus, time] of rows) {
+      if (!section.startsWith(prefix)) continue;
+      if (!fresh.has(term)) {
+        fresh.add(term);
+        terms.set(term, { term, source, sections: [] });
+      }
+      terms.get(term)!.sections.push({ section, credits, campus, time });
+    }
+  };
+  add(bundled as SectionRow[], "편람");
+  add(notices, "교양 공지");
+  for (const o of terms.values())
+    o.sections.sort((a, b) => a.section.localeCompare(b.section));
+  return [...terms.values()].sort((a, b) => b.term.localeCompare(a.term));
+}

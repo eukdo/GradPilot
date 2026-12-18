@@ -35,6 +35,7 @@ import { evaluate, useDetailedEE, hasCurriculum } from "@/lib/engine";
 import { AutoPlan, SemesterMix } from "./AutoPlan";
 import { arrange, meetingText, scheduleFor, sectionChoices } from "@/lib/timetable";
 import {ChangeSection,SectionSelect,useSections} from "./SectionSelect";
+import { LiveCourseInfo, SyllabusButton } from "./Syllabus";
 import { Week } from "./TimePlan";
 import { programFor } from "@/lib/programs";
 import { searchSubjects, type Hit } from "@/lib/subject-search";
@@ -98,6 +99,8 @@ export function Planner({
   const [editingSection,editSection]=useState("");
   const sectionTerm=p.semesters.find(s=>s.courses.some(c=>c.id===editingSection));
   const sectionCourse=sectionTerm?.courses.find(c=>c.id===editingSection);
+  const [infoId, showInfo] = useState("");
+  const infoCourse = p.semesters.flatMap((s) => s.courses).find((c) => c.id === infoId);
   const [draft, edit] = useState<Semester | null>(null),
     [mode, set] = useState(startAI && hasCurriculum(d.profile) ? "auto" : ""),
     [moving, move] = useState<Course | null>(null),
@@ -105,6 +108,7 @@ export function Planner({
     [error, fail] = useState("");
   function close() {
     editSection("");
+    showInfo("");
     edit(null);
     set("");
     move(null);
@@ -345,9 +349,16 @@ export function Planner({
                         ) : (
                           <small className="block muted">분반 미배정</small>
                         )}
+                        <span className="plan-course-actions">
                         <button type="button" className="catalog-link" aria-label={c.name+" 분반 변경"} onClick={()=>editSection(c.id)}>
                           {c.meeting ? "분반 변경" : "분반 선택"}
                         </button>
+                        {c.code && (
+                          <button type="button" className="catalog-link" aria-label={c.name + " 강의 정보"} onClick={() => showInfo(c.id)}>
+                            강의 정보
+                          </button>
+                        )}
+                        </span>
                       </span>
                       <button
                         className="icon-btn"
@@ -526,6 +537,11 @@ export function Planner({
             {upcoming(p).length < 2 && "이동할 학기를 먼저 추가해 주세요."}
             {error && <p className="danger">{error}</p>}
           </div>
+        </Modal>
+      )}
+      {infoCourse && (
+        <Modal title="강의 정보" close={close}>
+          <LiveCourseInfo code={infoCourse.code} name={infoCourse.name} />
         </Modal>
       )}
       {sectionTerm && sectionCourse && (
@@ -1164,6 +1180,7 @@ export function Explore({
                   >
                     {source} <ExternalLink />
                   </a>
+                  {c.code && <SyllabusButton code={c.code} />}
                   {ref?.aiName && (
                     <a
                       className="catalog-link"
