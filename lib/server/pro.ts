@@ -9,6 +9,8 @@ import type { Options } from "../recommender";
 import { advise } from "./advisor";
 import { designDrafts } from "./design";
 import { buildReport } from "./report";
+import { aiAvailable, tagReviews } from "./review-ai";
+import { tagPreferences } from "../course-tags";
 
 const year = z.number().int().min(2000).max(2200);
 const term = z.enum([
@@ -34,6 +36,7 @@ const options = z.object({
   extend: z.boolean(),
   liberalTarget: z.union([z.literal(3), z.literal(6), z.literal(9)]).optional(),
   fillLast: z.boolean().optional(),
+  tagPreferences: z.array(z.enum(tagPreferences)).max(5).optional(),
   timetable: z
     .object({
       mode: z.enum(["auto", "only", "practice"]),
@@ -59,6 +62,13 @@ const request = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("design"), data: z.unknown(), options }),
   z.object({ action: z.literal("compare"), data: z.unknown() }),
+  z.object({
+    action: z.literal("reviewTags"),
+    text: z.string().min(1).max(30000),
+    code: z.string().regex(/^[A-Z]{2,5}\d{4}$/),
+    name: z.string().min(1).max(120),
+  }),
+  z.object({ action: z.literal("reviewStatus") }),
   z.object({
     action: z.literal("report"),
     data: z.unknown(),
@@ -88,6 +98,10 @@ export async function runPro(
   body: unknown,
 ): Promise<{ json: unknown } | { pdf: Uint8Array }> {
   const r = request.parse(body);
+  // Review tagging needs no academic record.
+  if (r.action === "reviewTags")
+    return { json: { tags: await tagReviews(r.text, r) } };
+  if (r.action === "reviewStatus") return { json: { ai: aiAvailable() } };
   const data = normalize(r.data);
   switch (r.action) {
     case "advisor":

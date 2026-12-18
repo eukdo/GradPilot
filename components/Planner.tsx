@@ -43,6 +43,8 @@ import {
 import {ChangeSection,SectionSelect,useSections} from "./SectionSelect";
 import { LiveCourseInfo, SyllabusButton } from "./Syllabus";
 import { Week } from "./TimePlan";
+import { PasteButton, ReviewPaste, TagChips } from "./ReviewTags";
+import { videoInfo } from "@/lib/course-tags";
 import { departmentOf, programFor } from "@/lib/schools/yonsei/programs";
 import { crossCredits } from "@/lib/schools/yonsei/program-designations";
 import { schoolOf } from "@/lib/schools";
@@ -403,7 +405,7 @@ export function Planner({
                     >
                       <GripVertical className="muted" size={15} />
                       <span>
-                        {c.name}
+                        {c.name} <TagChips code={c.code} tags={d.reviewTags?.[c.code]} />
                         <small className="muted block">
                           {c.code} · {c.category} · {c.credits}학점
                         </small>
@@ -749,6 +751,22 @@ export function Explore({
   const [group, setGroup] = useState("전체");
   const [field, setField] = useState("");
   const [hide, setHide] = useState(false);
+  // 강의평 태그·동강 필터, and the paste dialog (null: no course chosen yet).
+  const [style, setStyle] = useState("");
+  const [paste, setPaste] = useState<Subject | null>();
+  const tagged = d.reviewTags ?? {};
+  const styles: Record<string, (code: string) => boolean> = {
+    꿀강: (code) => !!tagged[code]?.honey,
+    명강: (code) => !!tagged[code]?.great,
+    동강: (code) => videoInfo(code).full,
+    "동강 포함": (code) => {
+      const v = videoInfo(code);
+      return v.full || v.blended || !!tagged[code]?.video;
+    },
+    "출석 체크 없음": (code) => tagged[code]?.attendance === "반영안함",
+    "과제 없음": (code) => tagged[code]?.homework === "없음",
+    "강의평 태그 있음": (code) => !!tagged[code],
+  };
   const rank = useMemo(
     () =>
       field
@@ -835,7 +853,8 @@ export function Explore({
       (!term ||
         c.offered?.includes(term) ||
         offeredTerms(c.code).has("2026-" + term)) &&
-      (!dept || disciplines(c) === dept),
+      (!dept || disciplines(c) === dept) &&
+      (!style || (!!c.code && styles[style]?.(c.code))),
   );
   if (q.trim() || rank)
     rows.sort((a, b) => {
@@ -871,15 +890,26 @@ export function Explore({
     setArea("");
     setField("");
     setHide(false);
+    setStyle("");
   };
   const next = useMemo(() => nextSemester(d, p), [d, p]);
   if (browse) return <History data={d} save={save} picker={pickSubject} />;
   return (
     <div className="stack">
+      {paste !== undefined && (
+        <ReviewPaste
+          data={d}
+          subjects={subjects}
+          initial={paste ?? undefined}
+          save={save}
+          close={() => setPaste(undefined)}
+        />
+      )}
       <section className="catalog-tools stack">
         <div className="split wrap">
           <h3>{program && program.department + " · "}과목 찾기</h3>
           <div className="row wrap catalog-actions">
+            <PasteButton onClick={() => setPaste(null)} />
             {s ? (
               <button className="btn" onClick={() => setBrowse(true)}>
                 대학요람에서 과목 선택
@@ -971,6 +1001,21 @@ export function Explore({
             {(program ? programFields : fields).map((f) => (
               <option key={f} value={f}>
                 {f} 관련순
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="수업 스타일"
+            value={style}
+            onChange={(e) => {
+              showMore(40);
+              setStyle(e.target.value);
+            }}
+          >
+            <option value="">수업 스타일 전체</option>
+            {Object.keys(styles).map((k) => (
+              <option key={k} value={k}>
+                {k}
               </option>
             ))}
           </select>
@@ -1215,8 +1260,12 @@ export function Explore({
               <div>
                 <h3>
                   {c.name}{" "}
-                  <small className="muted">{c.code || "학정번호 확인"}</small>
+                  <small className="muted">{c.code || "학정번호 확인"}</small>{" "}
+                  {c.code && <TagChips code={c.code} tags={tagged[c.code]} />}
                 </h3>
+                {c.code && tagged[c.code]?.summary && (
+                  <small className="block muted">{tagged[c.code].summary}</small>
+                )}
                 <div className="muted">
                   {hit && !c.department && hit.group
                     ? hit.group
@@ -1249,6 +1298,15 @@ export function Explore({
                   </a>
                   {c.code && school?.features.syllabus && (
                     <SyllabusButton code={c.code} />
+                  )}
+                  {c.code && (
+                    <button
+                      type="button"
+                      className="catalog-link"
+                      onClick={() => setPaste(c)}
+                    >
+                      {tagged[c.code] ? "강의평 태그 수정" : "강의평 붙여넣기"}
+                    </button>
                   )}
                   {ref?.aiName && (
                     <a
