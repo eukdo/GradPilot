@@ -175,6 +175,7 @@ export function useEntitlement(w: Workspace) {
     busy,
     message,
     can: (feature: Feature) => canUse(feature, tier),
+    dismiss: () => setMessage(""),
     subscribe: () =>
       run(async () => {
         if (!account || !tossClientKey) throw new Error(failures[503]);
@@ -214,6 +215,7 @@ const open: Entitlement = {
   busy: false,
   message: "",
   can: () => true,
+  dismiss: () => {},
   subscribe: async () => {},
   cancel: async () => {},
   resume: async () => {},
