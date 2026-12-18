@@ -24,7 +24,12 @@ import {
   Check,
 } from "lucide-react";
 import { useWorkspace, type Workspace } from "@/lib/storage";
-import { type Profile, type Result, type Data } from "@/lib/types";
+import {
+  type Profile,
+  type Result,
+  type Data,
+  displayParts,
+} from "@/lib/types";
 import { programs, programFor } from "@/lib/programs";
 import History from "@/components/History";
 import Start from "@/components/Start";
@@ -126,9 +131,23 @@ function ProfileForm({
       className="stack"
       onSubmit={(e) => {
         e.preventDefault();
-        done({ ...p, department: p.department.trim() || "학과 미설정" });
+        done({
+          ...p,
+          department: p.department.trim() || "학과 미설정",
+          nickname: p.nickname?.trim() || undefined,
+        });
       }}
     >
+      <label>
+        닉네임 (선택)
+        <input
+          placeholder="비워 두면 학과와 학번으로 표시"
+          maxLength={20}
+          autoComplete="nickname"
+          value={p.nickname ?? ""}
+          onChange={(e) => set({ ...p, nickname: e.target.value })}
+        />
+      </label>
       <label>
         대학교
         <select
@@ -305,6 +324,11 @@ function Shell({ w }: { w: Workspace }) {
     [notice, notify] = useState<{ msg: string; previous?: Data } | null>(null);
   const close = () => show("");
   const access = useAccess();
+  // Nickname, or department with the admission year on the status line.
+  const [name, year] = displayParts(
+    p,
+    w.mode === "account" ? "내 계정" : "게스트",
+  );
   useEffect(() => {
     theme(document.documentElement.dataset.theme === "dark");
     function hash() {
@@ -401,8 +425,8 @@ function Shell({ w }: { w: Workspace }) {
               <UserRound size={18} />
             </span>
             <span className="truncate">
-              {w.email || "게스트"}
-              <small>{w.status}</small>
+              {name}
+              <small>{[year, w.status].filter(Boolean).join(" · ")}</small>
             </span>
             <ChevronsUpDown size={16} />
           </button>
