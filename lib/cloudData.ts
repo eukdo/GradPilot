@@ -35,6 +35,7 @@ const courses = z
       grade: z.enum(grades),
       retake: z.boolean().optional(),
       accepted: z.boolean().optional(),
+      countsAsMajor: z.boolean().optional(),
     }),
   )
   .max(5000)

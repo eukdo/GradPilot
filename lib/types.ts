@@ -50,6 +50,8 @@ export type Course = Subject & {
   grade: string;
   retake?: boolean;
   accepted?: boolean;
+  /** 현재 학과 전공 인정을 직접 지정. 비우면 학과 교과과정과 교차인정 규정으로 판단한다. */
+  countsAsMajor?: boolean;
 };
 export type Profile = {
   school: string;

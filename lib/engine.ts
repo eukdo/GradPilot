@@ -365,13 +365,14 @@ export function evaluate(
   // 학과를 바꾼 뒤 남은 이전 학과 전공 과목은 현재 학과 전공으로 세지 않는다.
   const originals = new Map<Course, Course>();
   if (rules && !sets) {
-    const scope = (rows: Course[]) =>
-      forProgram(profile, rows).map((c, i) => {
-        if (c !== rows[i]) originals.set(c, rows[i]);
-        return c;
-      });
-    courses = scope(courses);
-    if (planned) planned = scope(planned);
+    // 교차인정 한도는 이수한 과목과 계획한 과목을 합쳐 이수 순서대로 센다.
+    const rows = courses.concat(planned ?? []);
+    const scoped = forProgram(profile, rows).map((c, i) => {
+      if (c !== rows[i]) originals.set(c, rows[i]);
+      return c;
+    });
+    courses = scoped.slice(0, courses.length);
+    if (planned) planned = scoped.slice(courses.length);
   }
   // Simulate successful completion without displaying an invented grade as evidence.
   const projectedPass = (c: Course) => {

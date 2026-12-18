@@ -24,6 +24,7 @@ import { areas, sameName } from "@/lib/catalog";
 import { normalCode, keyOf, validCourse, type Entry } from "@/lib/import";
 import { consolidate, type ImportInfo } from "@/lib/import-batch";
 import { CourseSection } from "./SectionSelect";
+import { majorNote } from "@/lib/major-scope";
 import { Modal } from "./ui";
 
 type Props = {
@@ -926,8 +927,14 @@ export default function Editor({
                   </Fragment>
                 ))}
                 {!multi && (
-                  <CourseSection c={c} others={all} change={change} />
+                  <MajorChoice
+                    profile={profile}
+                    c={c}
+                    all={all}
+                    change={change}
+                  />
                 )}
+                {!multi && <CourseSection c={c} others={all} change={change} />}
                 {multi && matches}
                 {multi && (
                   <button
@@ -1035,5 +1042,49 @@ export default function Editor({
         </div>
       </div>
     </Modal>
+  );
+}
+
+/** 현재 학과 전공 인정 여부. 학과를 바꿨거나 교차인정을 받은 과목을 사용자가 바로잡는다. */
+function MajorChoice({
+  profile,
+  c,
+  all,
+  change,
+}: {
+  profile: Profile;
+  c: Course;
+  all: Course[];
+  change: (patch: Partial<Course>) => void;
+}) {
+  const note = majorNote(
+    profile,
+    all.map((x) => (x.id === c.id ? { ...x, countsAsMajor: undefined } : x)),
+    c.id,
+  );
+  const value =
+    c.countsAsMajor === undefined ? "" : c.countsAsMajor ? "yes" : "no";
+  return (
+    <label className="cr-wide">
+      <span>{profile.department} 전공 인정</span>
+      <select
+        value={value}
+        onChange={(e) =>
+          change({
+            countsAsMajor:
+              e.target.value === "" ? undefined : e.target.value === "yes",
+          })
+        }
+      >
+        <option value="">자동 (학과 교과과정·교차인정 규정)</option>
+        <option value="yes">전공으로 인정받음</option>
+        <option value="no">전공으로 세지 않음</option>
+      </select>
+      <small className="muted">
+        {note && note.kind !== "manual"
+          ? "자동 판단: " + note.text
+          : "자동 판단: 입력한 이수 구분을 그대로 씁니다."}
+      </small>
+    </label>
   );
 }

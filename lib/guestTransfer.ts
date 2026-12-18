@@ -36,6 +36,7 @@ export function guestTransfer(account: Data, local: Data, fresh: boolean) {
         previous.name !== c.name ||
         previous.area !== c.area ||
         !!previous.retake !== !!c.retake ||
+        previous.countsAsMajor !== c.countsAsMajor ||
         (previous.accepted !== false) !== (c.accepted !== false)
       )
         conflicts++;
