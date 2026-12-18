@@ -5,7 +5,7 @@ import {
   gpa,
   needed,
   retakeBalance,
-  ruleSets,
+  basePolicy,
 } from "@/lib/engine";
 import { catalog } from "@/lib/catalog";
 import { sample, emptyData } from "./transcript";
@@ -62,7 +62,7 @@ test("총학점만 채우면 세부 미충족이 남고 별도 확인 사항은 
   const state = diagnosis(evaluate(profile, rows), 2)!;
   expect(state.remaining).toBe(0);
   expect(state.pending.some((r) => r.id === "required")).toBe(true);
-  expect(state.manual.some((r) => r.id === "general")).toBe(true);
+  expect(state.manual.some((r) => r.id === "review")).toBe(true);
   expect(
     diagnosis(evaluate({ ...profile, department: "미등록" }, rows), 2),
   ).toBeUndefined();
@@ -91,24 +91,24 @@ test("계획에서 휴학은 제외하고 한도 초과는 다른 학기 여유�
 test("원본 성적과 계획 분리", () => {
   const now = evaluate(profile, demo);
   expect(earned(demo)).toBe(93);
-  expect(now.find((r) => r.id === "required")?.missing).toEqual(
+  expect(now.find((r) => r.id === "specified")?.missing).toEqual(
     expect.arrayContaining(["EEE3313", "EEE4610"]),
   );
   const future = evaluate(profile, demo, planned(activePlan(sample)));
-  expect(future.find((r) => r.id === "required")?.status).toBe(
+  expect(future.find((r) => r.id === "specified")?.status).toBe(
     "계획 반영 시 충족",
   );
   expect(estimate(sample)).toBe("2028년 1학기");
   expect(now.find((r) => r.id === "liberal")?.status).toBe("충족");
-  expect(now.find((r) => r.id === "general")?.status).toBe("확인 필요");
-  expect(now.find((r) => r.id === "social")?.status).toBe("해당 없음");
+  expect(now.find((r) => r.id === "review")?.status).toBe("확인 필요");
+  expect(now.find((r) => r.id === "note-design")?.status).toBe("확인 필요");
 });
 test("교과목 중복, 상위단위 동시 인정", () => {
   const c = row("EEE4610");
   const rows = evaluate(profile, [c, { ...c, code: "EEE4610-01" }]);
   for (const id of ["required", "upper", "total"])
     expect(rows.find((r) => r.id === id)?.current).toBe(3);
-  expect(rows.find((r) => r.id === "project")?.status).toBe("충족");
+  expect(rows.find((r) => r.id === "specified")?.current).toBe(1);
 });
 test("채플 반복은 학기별 한 번, P 인정, NP 및 불인정 제외", () => {
   const c = row("UCA1101", "P");
@@ -150,13 +150,16 @@ test("다른 학번과 다전공은 검증한 규칙이 없으면 유보", () =>
     ).toBe(true);
 });
 test("선택 조건, 인정학점, 재학 상태", () => {
-  const rows = [row("CHE1011", "인정"), row("BIO1012", "이수 중")];
-  expect(evaluate(profile, rows).find((r) => r.id === "science")?.status).toBe(
+  const rows = [row("CHE1011", "인정"), row("EEE4549", "이수 중")];
+  expect(evaluate(profile, rows).find((r) => r.id === "lab")?.status).toBe(
     "이수 중",
   );
-  expect(
-    evaluate(profile, rows, []).find((r) => r.id === "science")?.current,
-  ).toBe(6);
+  expect(evaluate(profile, rows, []).find((r) => r.id === "total")?.current).toBe(
+    6,
+  );
+  expect(evaluate(profile, rows, []).find((r) => r.id === "lab")?.status).toBe(
+    "계획 반영 시 충족",
+  );
 });
 test("계획 추천과 과부하", () => {
   const plan = generate(emptyData),
@@ -165,15 +168,19 @@ test("계획 추천과 과부하", () => {
   expect(warnings({ ...s, limit: 1 }, emptyData, plan)).toContain(
     "최대 학점을 초과했습니다.",
   );
-  expect(ruleSets[0].sources.length).toBeGreaterThan(0);
+  expect(
+    evaluate(profile, []).find((r) => r.id === "total")?.sources?.length,
+  ).toBeGreaterThan(0);
 });
 test("학정번호 분반, 대체 과목과 편입 기준", () => {
   const transfer = evaluate({ ...profile, transfer: 3 }, [
     row("UCA1101", "P"),
     row("UCA1101", "P", 2024),
   ]);
-  expect(transfer.find((r) => r.id === "chapel")?.status).toBe("충족");
-  expect(transfer.find((r) => r.id === "rc")?.status).toBe("해당 없음");
+  // 편입 기준은 학과마다 달라 공통 판정에서 유보하고 취득 학점만 보여 준다.
+  expect(transfer).toHaveLength(1);
+  expect(transfer[0].verified).toBe(false);
+  expect(transfer[0].status).toBe("확인 필요");
   const writing = row("UCA1203");
   expect(earned([writing, { ...writing, code: "YCB1101-01-00" }])).toBe(3);
   expect(
@@ -197,7 +204,10 @@ test("F 재수강 기회 사용 여부와 성적 하락", () => {
 test("학교별 규칙 추가 시 복수전공 필수 과목 및 면제", () => {
   const extra = { ...profile, track: "복수전공" };
   const custom = {
-    ...ruleSets[0],
+    ...basePolicy,
+    revision: "테스트",
+    source: "테스트",
+    sources: [],
     profile: extra,
     requirements: [
       {

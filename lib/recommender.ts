@@ -20,7 +20,7 @@ import { candidates } from "./program-courses";
 import { programFor } from "./programs";
 import { programRules } from "./program-rules";
 import { normalizeTitle, history, historicSubject } from "./history";
-import { evaluate, ruleSets, useDetailedEE } from "./engine";
+import { evaluate } from "./engine";
 import {
   termKey,
   uid,
@@ -150,23 +150,15 @@ export function openRequirements(rows: Result[]) {
   );
 }
 export function design(d: Data, opt: Options) {
-  const program = useDetailedEE(d.profile) ? undefined : programFor(d.profile);
-  const rules = program ? programRules(d.profile)! : ruleSets[0];
-  const cohort = program ?? programFor(d.profile);
-  const annual = cohort ? candidates(cohort) : [];
-  // The detailed engineering table omits university-wide humanities electives.
-  const available = program
-    ? annual
-    : [
-        ...catalog,
-        ...annual.filter(
-          (c) => humanities(c) && !catalog.some((x) => x.code === c.code),
-        ),
-      ];
+  // Every department designs from the same annual program rules and candidate list.
+  const program = programFor(d.profile);
+  const rules = program && programRules(d.profile);
+  if (!program || !rules)
+    throw new Error("학과 졸업 기준을 먼저 선택하세요.");
+  const cohort = program;
+  const available = candidates(cohort);
   const generalPref = preferenceFor(d, available, opt.interests, opt.useGrades);
-  const pref = program
-    ? generalPref
-    : fitPreferences(d, opt.interests, opt.useGrades);
+  const pref = generalPref;
   const target = liberalGoal(opt.limit, opt.liberalTarget);
   const plan: Plan = {
     id: uid(),

@@ -7,7 +7,7 @@ test("과목 추가에서 다른 학과와 학점 미확인 교양을 검색하�
   await page.getByText("과목 추가", { exact: true }).click();
   const modal = page.getByRole("dialog");
   const name = modal.getByPlaceholder("과목명", { exact: true });
-  const code = modal.getByPlaceholder("EEE2010");
+  const code = modal.locator('input[data-field="code"]');
   await name.fill("한국어 문학");
   await modal
     .getByRole("option", { name: /한국어문학의이해.*KOR1001/ })

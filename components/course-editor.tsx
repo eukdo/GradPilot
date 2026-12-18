@@ -12,6 +12,7 @@ import {
   type Profile,
 } from "@/lib/types";
 import { evaluate } from "@/lib/engine";
+import { examplesFor } from "@/lib/program-courses";
 import {
   byTitle,
   historicSubject,
@@ -83,6 +84,7 @@ export default function Editor({
   scale,
 }: Props) {
   const [rows, setRows] = useState(initial);
+  const example = useMemo(() => examplesFor(profile).code, [profile]);
   const [lookup, search] = useState<{
     id: string;
     field: string;
@@ -716,7 +718,8 @@ export default function Editor({
                 {...inputProps("code")}
                 value={c.code}
                 maxLength={30}
-                placeholder="EEE2010"
+                data-field="code"
+                placeholder={example}
               />,
               <input
                 key="name"
@@ -968,7 +971,7 @@ export default function Editor({
                 requestAnimationFrame(() =>
                   document
                     .querySelector<HTMLInputElement>(
-                      '.cr-grid:last-child input[placeholder="EEE2010"]',
+                      '.cr-grid:last-child input[data-field="code"]',
                     )
                     ?.focus(),
                 );

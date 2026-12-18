@@ -2,6 +2,8 @@ import type { Subject } from "./types";
 import subjects from "./yonsei-catalog.json";
 
 import entries from "./yonsei-sources.json";
+import { source } from "./history";
+import { bulletinPage } from "./program-designations";
 
 // Keep source metadata outside student records so backups cannot override it.
 type Reference = {
@@ -16,7 +18,8 @@ type Reference = {
 const references = new Map<string, Reference>(Object.entries(entries));
 export const reference = (code: string) => references.get(code);
 export const aiSource = "https://computing.yonsei.ac.kr/sub3_1.php";
-export function sourceLink(code: string) {
+// 과목 출처는 학정번호가 실린 대학요람 쪽으로 연결한다. 특정 학과 자료로 대신하지 않는다.
+export function sourceLink(code: string, year = 2026) {
   const ref = reference(code);
   if (ref?.first) return [aiSource, "최초 개설 안내"];
   if (ref?.page)
@@ -24,10 +27,9 @@ export function sourceLink(code: string) {
       "https://www.yonsei.ac.kr/bbs/sc/61/1013218/download.do#page=" + ref.page,
       "2026 대학요람 " + (ref.page - 2) + "쪽",
     ];
-  return [
-    "https://ee.yonsei.ac.kr/_res/ee/etc/full_course_220916.pdf",
-    "2022 교과과정표",
-  ];
+  const hit = bulletinPage(code, year);
+  if (hit) return [hit.url, hit.year + " 대학요람 PDF " + hit.page + "쪽"];
+  return [source(2026, 1), "2026 대학요람"];
 }
 export function courseNames(c: Subject) {
   return [c.name, ...(reference(c.code)?.former ?? [])];
@@ -45,7 +47,6 @@ export function reviewNote(code: string) {
   if (!ref?.review) return "";
   if (ref.cross) return ref.cross + " 교차인정 후보 · 소속 및 인정 한도 확인";
   if (code === "NUR5153") return "간호대학 5000단위 · 학부 수강 자격 확인";
-  if (code.startsWith("EEE")) return "2022학번 전공선택 인정 여부 확인";
   return "수강 자격 및 이수 구분 확인";
 }
 export function beforeFirst(code: string, year: number) {

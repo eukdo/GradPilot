@@ -1,6 +1,7 @@
-import type { Program } from "./programs";
-import { history } from "./history";
-import classification from "./program-index.json";
+import { programs, type Program } from "./programs";
+import { history, source } from "./history";
+import extracted from "./program-requirements.json";
+import overrideTable from "./program-overrides.json";
 
 // 대학요람 학부대학의 전공-교양 교차인정표. 각 학과 소속 학생만 적용한다.
 const shared: Record<string, string> = {
@@ -34,50 +35,157 @@ export function crossCredits(p: Program) {
     ),
   );
 }
-export function requiredGroups(p: Program) {
-  if (p.department === "경제학부" && p.year === 2026)
-    return [
-      ["STA1002"],
-      ["STA2105"],
-      ["ECO1003", "ECO1105"],
-      ["ECO1103"],
-      ["ECO1104"],
-      ["ECO1101"],
-      ["ECO2101"],
-      ["ECO2102"],
-    ];
-  if (p.department === "응용통계학과" && p.year === 2026)
-    return [
-      "STA1002",
-      "STA2102",
-      "ECO1003",
-      "ECO1105",
-      "STA2105",
-      "STA3109",
-      "STA3126",
-    ].map((x) => [x]);
-  if (
-    p.department.startsWith("사학과") ||
-    !p.parts ||
-    p.prefixes.length !== 1 ||
-    ["ARC", "BSP", "CAS", "CHM", "MED", "DEN", "PHM"].includes(p.prefixes[0])
-  )
-    return [];
-  const tags = (
-    classification as Record<number, { tags: Record<string, number> }>
-  )[p.year].tags;
-  const records = history[p.year].records;
-  // Only show an entire block when the listed credits add up to the departmental subtotal.
-  return [1, 2].flatMap((tag) => {
-    const codes = Object.keys(tags).filter(
-      (c) => c.startsWith(p.prefixes[0]) && tags[c] === tag,
-    );
-    if (
-      !codes.length ||
-      !codes.every((c) => records[c]?.[1]) ||
-      codes.reduce((s, c) => s + records[c][1]!, 0) !== p.parts![tag - 1]
-    )
-      return [];
-    return codes.map((c) => [c]);
-  });
+
+/** One department curriculum table, as scripts/program-requirements.py extracted it. */
+export type Section = {
+  header: string | null;
+  prefix: string;
+  prefixes: string[];
+  pages: number[];
+  core: string[];
+  required: string[];
+  credits: Record<string, number>;
+  choice: string[][];
+  alternatives: Record<string, string[]>;
+  lab: { codes: string[]; courses?: number; credits?: number; page: number } | null;
+  design: { credits: number; abeek: boolean; page: number } | null;
+  extras: { kind: Note["kind"]; text: string; page: number }[];
+};
+export type Note = {
+  kind: "design" | "lab" | "language" | "thesis";
+  text: string;
+  page: number;
+};
+type Override = {
+  core?: string[][] | "computing";
+  required?: string[][];
+  note?: string;
+};
+export type Designations = {
+  /** 전공기초 지정 슬롯. 한 슬롯 안의 과목은 서로 대체한다. */
+  core: string[][];
+  /** 전공필수 지정 슬롯. */
+  required: string[][];
+  lab?: { codes: string[]; courses?: number; credits?: number };
+  notes: Note[];
+  remarks: string[];
+  pages: number[];
+  /** 학정번호가 없는 표를 사람이 보정했는지 여부 */
+  corrected: boolean;
+};
+
+const sections = extracted as unknown as Record<string, Section[]>;
+const overrides = overrideTable as unknown as Record<string, Override> & {
+  $computing: { core: string[][]; note: string };
+};
+const key = (s: string) =>
+  s
+    .normalize("NFKC")
+    .replace(/\d년제|년제|\(\d\)|[\s().·․ㆍ,\d]/g, "")
+    .replace(/(전공|학과|학부|과)+$/, "");
+
+/** The department table for a program, or nothing when the match is ambiguous. */
+export function sectionFor(p: Program): Section | undefined {
+  if (p.department.startsWith("UIC ")) return;
+  const mine = (sections[p.year] ?? []).filter((s) =>
+    p.prefixes.includes(s.prefix),
+  );
+  const named = mine.filter(
+    (s) => s.header && key(s.header) === key(p.department),
+  );
+  if (named.length === 1) return named[0];
+  // Drop tables that another program of the same year claims by name, then prefer the main prefix.
+  const others = new Set(
+    programs
+      .filter((q) => q.year === p.year && q.department !== p.department)
+      .map((q) => key(q.department)),
+  );
+  if (mine.length > 1) {
+    let left = mine.filter((s) => !s.header || !others.has(key(s.header)));
+    if (left.length > 1) left = left.filter((s) => s.prefix === p.prefixes[0]);
+    return left.length === 1 ? left[0] : undefined;
+  }
+  if (!mine.length) return;
+  // Several programs share one table (음악 세부전공, 의예·의학, 사학 세부 분야): never guess.
+  const rivals = programs.filter(
+    (q) =>
+      q.year === p.year &&
+      q.department !== p.department &&
+      q.parts &&
+      q.prefixes.includes(mine[0].prefix),
+  );
+  return rivals.length ? undefined : mine[0];
+}
+
+/**
+ * Resolve a list of designated codes against the published subtotal. The list is
+ * accepted only when its credits add up to the department's 전공기초/전공필수
+ * credits, possibly after collapsing a footnoted 택1 group into one slot.
+ */
+function resolve(
+  codes: string[],
+  s: Section,
+  part: number | undefined,
+): string[][] | undefined {
+  if (!part || !codes.length || codes.some((c) => !s.credits[c])) return;
+  const slot = (c: string) => [c, ...(s.alternatives[c] ?? [])];
+  const total = codes.reduce((n, c) => n + s.credits[c], 0);
+  if (total === part) return codes.map(slot);
+  if (total < part) return;
+  for (const group of s.choice) {
+    const members = group.filter((c) => codes.includes(c));
+    if (members.length < 2) continue;
+    const kept = codes.filter((c) => !members.includes(c));
+    const collapsed =
+      kept.reduce((n, c) => n + s.credits[c], 0) +
+      Math.max(...members.map((c) => s.credits[c]));
+    if (collapsed === part)
+      return [...kept.map(slot), members.flatMap(slot)];
+  }
+}
+
+const cache = new Map<string, Designations>();
+export function designationsFor(p: Program): Designations {
+  const id = p.year + "/" + p.department;
+  const hit = cache.get(id);
+  if (hit) return hit;
+  const s = sectionFor(p);
+  const fix = overrides[id] ?? overrides["*/" + p.department];
+  const computing = fix?.core === "computing" ? overrides.$computing : undefined;
+  const core =
+    computing?.core ??
+    (Array.isArray(fix?.core) ? fix.core : undefined) ??
+    (s && resolve(s.core, s, p.parts?.[0])) ??
+    [];
+  const required =
+    fix?.required ?? (s && resolve(s.required, s, p.parts?.[1])) ?? [];
+  const lab = s?.lab
+    ? { codes: s.lab.codes, courses: s.lab.courses, credits: s.lab.credits }
+    : undefined;
+  const result: Designations = {
+    core,
+    required,
+    lab,
+    notes: s?.extras ?? [],
+    remarks: [computing?.note, fix?.note].filter(Boolean) as string[],
+    pages: s?.pages ?? [],
+    corrected: !!fix,
+  };
+  cache.set(id, result);
+  return result;
+}
+
+/** 지정 과목의 이수 구분. 과목 분류와 판정이 같은 표를 쓰도록 한다. */
+export function designatedCategory(p: Program, code: string) {
+  const d = designationsFor(p);
+  if (d.core.some((slot) => slot.includes(code))) return "전공기초";
+  if (d.required.some((slot) => slot.includes(code))) return "전공필수";
+}
+
+/** 학정번호가 수록된 대학요람 쪽. 같은 학번 요람을 먼저 찾고 없으면 최신판을 쓴다. */
+export function bulletinPage(code: string, year: number) {
+  for (const y of [year, 2026, 2025, 2024, 2023, 2022]) {
+    const record = history[y]?.records[code];
+    if (record) return { year: y, page: record[2], url: source(y, record[2]) };
+  }
 }
