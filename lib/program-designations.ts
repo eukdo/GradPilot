@@ -47,7 +47,12 @@ export type Section = {
   credits: Record<string, number>;
   choice: string[][];
   alternatives: Record<string, string[]>;
-  lab: { codes: string[]; courses?: number; credits?: number; page: number } | null;
+  lab: {
+    codes: string[];
+    courses?: number;
+    credits?: number;
+    page: number;
+  } | null;
   design: { credits: number; abeek: boolean; page: number } | null;
   extras: { kind: Note["kind"]; text: string; page: number }[];
 };
@@ -56,10 +61,30 @@ export type Note = {
   text: string;
   page: number;
 };
+/** program-overrides.json에 사람이 확인해 넣는 추가 규칙. RuleSet 요건과 같은 모양이다. */
+export type ExtraRule = {
+  id: string;
+  title: string;
+  required: number;
+  unit: string;
+  description: string;
+  verified: boolean;
+  codes?: string[];
+  areas?: string[];
+  categories?: string[];
+  slots?: string[][];
+  all?: string[];
+  minCourses?: number;
+};
 type Override = {
   core?: string[][] | "computing";
   required?: string[][];
   note?: string;
+  /** 지정하면 rules·equivalents는 이 학적 과정에만 적용한다. */
+  tracks?: string[];
+  /** 같은 id의 공통 규칙을 바꾸고, 없는 id는 추가한다. */
+  rules?: ExtraRule[];
+  equivalents?: Record<string, string>;
 };
 export type Designations = {
   /** 전공기초 지정 슬롯. 한 슬롯 안의 과목은 서로 대체한다. */
@@ -139,9 +164,22 @@ function resolve(
     const collapsed =
       kept.reduce((n, c) => n + s.credits[c], 0) +
       Math.max(...members.map((c) => s.credits[c]));
-    if (collapsed === part)
-      return [...kept.map(slot), members.flatMap(slot)];
+    if (collapsed === part) return [...kept.map(slot), members.flatMap(slot)];
   }
+}
+
+function overrideFor(p: Program): Override | undefined {
+  return (
+    overrides[p.year + "/" + p.department] ?? overrides["*/" + p.department]
+  );
+}
+
+/** 학적 과정(track)에 맞는 사람이 확인한 추가 규칙과 대체 학정번호. */
+export function extraRulesFor(p: Program, track: string) {
+  const fix = overrideFor(p);
+  if (!fix || (fix.tracks && !fix.tracks.includes(track)))
+    return { rules: [], equivalents: {} };
+  return { rules: fix.rules ?? [], equivalents: fix.equivalents ?? {} };
 }
 
 const cache = new Map<string, Designations>();
@@ -150,8 +188,9 @@ export function designationsFor(p: Program): Designations {
   const hit = cache.get(id);
   if (hit) return hit;
   const s = sectionFor(p);
-  const fix = overrides[id] ?? overrides["*/" + p.department];
-  const computing = fix?.core === "computing" ? overrides.$computing : undefined;
+  const fix = overrideFor(p);
+  const computing =
+    fix?.core === "computing" ? overrides.$computing : undefined;
   const core =
     computing?.core ??
     (Array.isArray(fix?.core) ? fix.core : undefined) ??
@@ -169,7 +208,7 @@ export function designationsFor(p: Program): Designations {
     notes: s?.extras ?? [],
     remarks: [computing?.note, fix?.note].filter(Boolean) as string[],
     pages: s?.pages ?? [],
-    corrected: !!fix,
+    corrected: !!(fix?.core || fix?.required),
   };
   cache.set(id, result);
   return result;

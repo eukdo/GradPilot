@@ -1,6 +1,7 @@
 import {
   crossCredits,
   designationsFor,
+  extraRulesFor,
   type Note,
 } from "./program-designations";
 import type { Profile } from "./types";
@@ -29,6 +30,7 @@ export function programRules(profile: Profile): RuleSet | undefined {
   const requirements: Rule[] = [];
   const cross = crossCredits(p);
   const designated = designationsFor(p);
+  const extra = extraRulesFor(p, profile.track);
   function add(
     id: string,
     title: string,
@@ -71,7 +73,9 @@ export function programRules(profile: Profile): RuleSet | undefined {
   const slots = [...designated.core, ...designated.required];
   if (slots.length && (!double || p.department === "경영학과")) {
     const kinds = [
-      designated.core.length ? "전공기초 " + designated.core.length + "과목" : "",
+      designated.core.length
+        ? "전공기초 " + designated.core.length + "과목"
+        : "",
       designated.required.length
         ? "전공필수 " + designated.required.length + "과목"
         : "",
@@ -96,9 +100,7 @@ export function programRules(profile: Profile): RuleSet | undefined {
       "교과과정표 주석의 실험 과목 중 " +
         (courses ? courses + "과목" : credits + "학점") +
         " 이상입니다. 대학원 실험의 대체 인정은 학과에 확인하세요.",
-      courses
-        ? { codes, minCourses: courses, unit: "과목" }
-        : { codes },
+      courses ? { codes, minCourses: courses, unit: "과목" } : { codes },
     );
   }
   if (!double && p.parts) {
@@ -313,6 +315,12 @@ export function programRules(profile: Profile): RuleSet | undefined {
       slots: [["BIO1102"], ["CHE1102"]],
     });
   }
+  // program-overrides.json의 확인된 학과 규칙: 같은 id는 바꾸고 새 id는 추가한다.
+  for (const rule of extra.rules) {
+    const at = requirements.findIndex((r) => r.id === rule.id);
+    if (at >= 0) requirements[at] = rule;
+    else requirements.push(rule);
+  }
   if (p.upper) {
     const local = p.college === "생활과학대학" && !double;
     add(
@@ -334,7 +342,10 @@ export function programRules(profile: Profile): RuleSet | undefined {
       0,
       notes
         .slice(0, 2)
-        .map((n) => "“" + n.text + "” (" + p.year + " 대학요람 PDF " + n.page + "쪽)")
+        .map(
+          (n) =>
+            "“" + n.text + "” (" + p.year + " 대학요람 PDF " + n.page + "쪽)",
+        )
         .join(" ") + " 원문에서 해당 학번 적용 여부를 확인하세요.",
       { verified: false },
     );
@@ -377,7 +388,7 @@ export function programRules(profile: Profile): RuleSet | undefined {
       ...sourcesFor(p),
       ...designated.pages.slice(0, 1).map((page) => source(p.year, page)),
     ],
-    equivalents: { YCB1101: "UCA1203" },
+    equivalents: { YCB1101: "UCA1203", ...extra.equivalents },
     areaAliases: base.areaAliases,
     gradePolicy: base.gradePolicy,
     requirements,
