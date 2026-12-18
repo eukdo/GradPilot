@@ -50,9 +50,12 @@ test("학기별 과목 추가 검색에서 전 학과 요람을 바로 사용한
   await expect(dlg.getByText("검색 결과 0개")).toBeVisible();
   const emptyBox = await dlg.boundingBox();
   expect(emptyBox).toEqual(initialBox);
+  // 2026년에 열리지 않은 옛 과목은 계획 목록에 나오지 않는다.
   await input.fill("HUM2046");
+  await expect(dlg.getByText("검색 결과 0개")).toBeVisible();
+  await input.fill("ECO1001");
   await expect(
-    dlg.getByRole("heading", { name: /인문학도를위한코딩/ }),
+    dlg.getByRole("heading", { name: /경제학입문/ }),
   ).toBeVisible();
   const narrowedBox = await dlg.boundingBox();
   expect(narrowedBox).toEqual(initialBox);

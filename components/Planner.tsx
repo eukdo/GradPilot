@@ -683,8 +683,6 @@ export function Explore({
     [term, season] = useState(""),
     [dept, department] = useState(""),
     [area, setArea] = useState(""),
-    [past, showPast] = useState(false),
-    [offeredOnly, setOfferedOnly] = useState(false),
     [dest, select] = useState(destination || upcoming(p)[0]?.id || "");
   // 모든 학과가 선택한 학적의 연도별 후보를 같은 방식으로 탐색한다.
   const program = programFor(d.profile);
@@ -737,28 +735,17 @@ export function Explore({
     () => searchSubjects("", selectedYear, catalogFor(d.profile)),
     [d.profile, selectedYear],
   );
-  // 2026 요람에도, 2026 편람에도 없는 과목은 폐지됐을 수 있어 기본으로 숨긴다.
-  const stale = (hit: Hit) =>
-    hit.year !== undefined &&
-    hit.year < 2026 &&
-    !(hit.c.code && offeredTerms(hit.c.code).size);
-  // 학정번호로 직접 찾으면 옛 과목도 보여 준다.
-  const typedCode = /^[A-Z]{3}\d/.test(normalCode(q)) ? normalCode(q) : "";
-  const visible = (c: Subject, hit?: Hit) =>
-    (past ||
-      !hit ||
-      !stale(hit) ||
-      (!!typedCode && c.code.startsWith(typedCode))) &&
-    (!offeredOnly || offeredTerms(c.code).size > 0) &&
-    (!area || c.area === area);
+  // 수강 계획용 목록이므로 2026년 편람에 분반이 있는 과목만 보여 준다.
+  const visible = (c: Subject) =>
+    offeredTerms(c.code).size > 0 && (!area || c.area === area);
   const subjects = useMemo(() => {
     const codes = new Set(catalog.map((c) => c.code));
     return catalog.filter((c) => visible(c)).concat(
       directory
-        .filter((hit) => !codes.has(hit.c.code) && visible(hit.c, hit))
+        .filter((hit) => !codes.has(hit.c.code) && visible(hit.c))
         .map((hit) => hit.c),
     );
-  }, [catalog, directory, past, offeredOnly, area]);
+  }, [catalog, directory, area]);
   const hits = useMemo(
     () =>
       q.trim()
@@ -780,7 +767,7 @@ export function Explore({
     ({ c }) => (matched.has(c.code) || matchesCourse(c, q)) && visible(c),
   );
   for (const hit of hits) {
-    if (regular.has(hit.c.code) || !visible(hit.c, hit)) continue;
+    if (regular.has(hit.c.code) || !visible(hit.c)) continue;
     all.push({
       c: hit.c,
       hit,
@@ -831,8 +818,6 @@ export function Explore({
     season("");
     department("");
     setArea("");
-    showPast(false);
-    setOfferedOnly(false);
     setField("");
     setHide(false);
   };
@@ -944,22 +929,6 @@ export function Explore({
             />
             이수·계획 과목 숨기기
           </label>
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={offeredOnly}
-              onChange={(e) => setOfferedOnly(e.target.checked)}
-            />
-            2026년 개설 과목만
-          </label>
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={past}
-              onChange={(e) => showPast(e.target.checked)}
-            />
-            2026 요람에 없는 옛 과목 포함
-          </label>
           <button type="button" onClick={clear} className="catalog-link">
             필터 초기화
           </button>
@@ -1008,7 +977,7 @@ export function Explore({
         {s && schedule && (schedule.simulation ? schedule.sourceTerm+" 분반으로 만든 모의 시간표입니다. " : "선택한 학기의 분반을 표시합니다. ")}
         {group === "교양 교차인정"
           ? "2026 대학요람 기준 최대 2과목(6학점)까지 인정됩니다. 소속·학번별 인정 여부를 확인하세요."
-          : "개설 학기는 2026년 수강편람 기준입니다. 2027년 개설은 연세포탈에서 확인하세요."}
+          : "2026년 수강편람에 분반이 있는 과목만 보여 줍니다. 2027년 개설은 연세포탈에서 확인하고, 목록에 없는 과목은 직접 입력하세요."}
         {group === "전체" &&
           " 요람에서 찾은 과목은 추가 전에 학점과 이수 구분을 확인하세요."}
         {field && " 관심 분야 관련도순으로 정렬합니다."}
@@ -1167,9 +1136,7 @@ export function Explore({
             [url, source] = hit?.url
               ? [
                   hit.url,
-                  hit.year +
-                    " 대학요람" +
-                    (stale(hit) ? " · 2026 요람 미수록" : ""),
+                  hit.year + " 대학요람",
                 ]
               : ref?.page
                 ? sourceLink(c.code)
