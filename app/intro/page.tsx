@@ -1,6 +1,7 @@
 "use client";
 import { Logo } from "@/components/ui";
 import { ArrowRight } from "lucide-react";
+import { LegalFooter } from "@/components/LegalFooter";
 import "./intro.css";
 export default function Intro() {
   return (
@@ -72,9 +73,7 @@ export default function Intro() {
           </a>
         </footer>
       </main>
-      <p className="intro-legal">
-        <a href="/privacy">개인정보처리방침</a>
-      </p>
+      <LegalFooter className="intro-legal" />
     </div>
   );
 }

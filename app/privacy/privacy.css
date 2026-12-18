@@ -69,3 +69,22 @@
     overflow-x: auto;
   }
 }
+.privacy-footer {
+  padding: 0 24px 40px;
+}
+.privacy ol {
+  padding-left: 20px;
+  list-style: decimal;
+}
+.privacy ol li + li {
+  margin-top: 4px;
+}
+.privacy dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  font-size: 14px;
+}
+.privacy dt {
+  color: var(--muted);
+}

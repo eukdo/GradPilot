@@ -408,10 +408,30 @@ nav button[aria-current="page"] {
   margin-top: 4px;
   flex: none;
 }
+.legal-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.legal-footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal-footer strong {
+  font-weight: 600;
+}
+.legal-footer span + span::before {
+  content: " | ";
+}
 .gp-policy {
   align-self: flex-start;
   color: var(--muted);
   font-size: 13px;
+}
+.gp-policy a {
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
 }

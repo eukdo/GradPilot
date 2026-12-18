@@ -1,17 +1,14 @@
 import { Logo } from "@/components/ui";
 import "./privacy.css";
+import { LegalFooter } from "@/components/LegalFooter";
+import { legal } from "@/lib/legal";
 
 export const metadata = {
   title: "개인정보처리방침 | GradPilot",
   description: "GradPilot이 처리하는 개인정보와 이용자의 권리를 안내합니다.",
 };
 
-// TODO(운영자): 아래 값을 실제 정보로 바꾼 뒤 공개하세요.
-const OPERATOR = "[운영자 이름 또는 상호]";
-const CONTACT = "[문의 이메일]";
-const EFFECTIVE = "2026년 12월 [일]";
-// 서비스 이름은 가칭입니다. 확정되면 여기만 바꾸세요.
-const SERVICE = "GradPilot";
+const { service: SERVICE, operator: OPERATOR, contact: CONTACT, effective: EFFECTIVE } = legal;
 
 export default function Privacy() {
   return (
@@ -88,10 +85,15 @@ export default function Privacy() {
               <tr>
                 <td>결제 (Pro 구독 시)</td>
                 <td>
-                  결제 고객 식별값, 빌링키, 카드사·마스킹된 카드번호 일부,
-                  결제 금액·일시·결과
+                  결제 고객 식별값(무작위 값), 빌링키(결제대행사가 발급한
+                  자동결제용 키), 카드사 이름과 카드번호 끝자리 일부, 정기결제
+                  동의 일시와 동의 금액, 주문번호, 결제 금액·일시·결과, 실패
+                  사유 코드, 결제 당시 아이디
                 </td>
-                <td>정기결제, 구독 상태 관리, 환불 등 분쟁 처리</td>
+                <td>
+                  정기결제, 구독 상태 관리, 환불·청약철회 처리, 법령에 따른
+                  거래 기록 보존
+                </td>
               </tr>
             </tbody>
           </table>
@@ -110,9 +112,15 @@ export default function Privacy() {
               계정과 학업 기록: 회원 탈퇴 시까지. 탈퇴하면 지체 없이 삭제합니다.
             </li>
             <li>
+              빌링키와 구독 정보: 해지 후에도 다시 구독할 수 있도록 회원 탈퇴
+              시까지 보관하며, 탈퇴하면 즉시 삭제합니다.
+            </li>
+            <li>
               결제 기록: 「전자상거래 등에서의 소비자보호에 관한 법률」에 따라
-              대금결제 및 재화 공급에 관한 기록은 5년, 소비자 불만·분쟁 처리
-              기록은 3년 보관합니다. 탈퇴 후에는 계정과의 연결을 끊고 보관합니다.
+              계약·청약철회 및 대금결제에 관한 기록은 5년, 소비자 불만·분쟁
+              처리에 관한 기록은 3년 보관합니다. 탈퇴하면 계정과 분리해 결제
+              당시 아이디와 함께 서버에서만 접근할 수 있게 보관하고, 기간이
+              지나면 파기합니다.
             </li>
             <li>
               서비스 이용 기록(접속 로그): 수탁사 정책에 따라 단기간 보관 후
@@ -125,7 +133,8 @@ export default function Privacy() {
           <h2>4. 개인정보의 파기</h2>
           <p>
             보유 기간이 끝났거나 처리 목적을 달성한 개인정보는 지체 없이
-            파기합니다. 전자적 파일은 복구할 수 없는 방법으로 데이터베이스에서
+            파기합니다. 법령에 따라 계속 보관하는 결제 기록은 다른 개인정보와
+            분리해 저장하고, 해당 목적 외에는 이용하지 않습니다. 전자적 파일은 복구할 수 없는 방법으로 데이터베이스에서
             삭제하며, 종이 문서로 출력해 보관하는 개인정보는 없습니다.
           </p>
         </section>
@@ -163,7 +172,7 @@ export default function Privacy() {
               </tr>
               <tr>
                 <td>(주)비바리퍼블리카(토스페이먼츠)</td>
-                <td>정기결제 처리 (결제 기능 제공 시)</td>
+                <td>카드 등록(빌링키 발급)과 정기결제 처리 (Pro 구독 시)</td>
                 <td>대한민국</td>
               </tr>
             </tbody>
@@ -245,7 +254,7 @@ export default function Privacy() {
             주세요.
           </p>
           <ul>
-            <li>개인정보 보호책임자: {OPERATOR}</li>
+            <li>개인정보 보호책임자: {legal.representative}</li>
             <li>연락처: {CONTACT}</li>
           </ul>
         </section>
@@ -273,6 +282,7 @@ export default function Privacy() {
           <p className="muted">시행일: {EFFECTIVE}</p>
         </section>
       </main>
+      <LegalFooter className="privacy-footer" />
     </div>
   );
 }

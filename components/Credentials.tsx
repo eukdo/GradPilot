@@ -189,9 +189,15 @@ export function Credentials({ w, close }: { w: Workspace; close: () => void }) {
                   사용할 수 있습니다.
                 </span>
               </label>
-              <a className="gp-policy" href="/privacy" target="_blank">
-                개인정보처리방침 보기
-              </a>
+              <p className="gp-policy">
+                <a href="/terms" target="_blank">
+                  이용약관
+                </a>{" "}
+                ·{" "}
+                <a href="/privacy" target="_blank">
+                  개인정보처리방침
+                </a>
+              </p>
             </>
           )}
           {deleting && (
