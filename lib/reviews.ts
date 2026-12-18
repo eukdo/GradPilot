@@ -3,31 +3,16 @@
 import { useEffect, useState } from "react";
 import { cloudClient } from "./storage";
 
-/** Per-course totals from course_review_summaries(). */
-export type ReviewSummary = {
-  reviews: number;
-  rating: number;
-  easy: number;
-  great: number;
-};
+import type { ReviewSummary } from "./review-badges";
+export {
+  badgesFor,
+  minReviews,
+  reviewCode,
+  type Badge,
+  type ReviewSummary,
+} from "./review-badges";
+import { reviewCode } from "./review-badges";
 export type MyReview = { rating: number; easy: boolean; great: boolean };
-export type Badge = "꿀강" | "명강";
-
-/** Fewer reviews than this show no average and no badge. */
-export const minReviews = 3;
-export const reviewCode = /^[A-Z]{2,5}\d{4}$/;
-
-/**
- * 꿀강: at least half of the reviewers tagged it easy to do well.
- * 명강: at least half tagged it well taught and the average is 4.0 or more.
- */
-export function badgesFor(s: ReviewSummary | undefined): Badge[] {
-  if (!s || s.reviews < minReviews) return [];
-  const out: Badge[] = [];
-  if (s.easy * 2 >= s.reviews) out.push("꿀강");
-  if (s.great * 2 >= s.reviews && s.rating >= 4) out.push("명강");
-  return out;
-}
 
 // Totals change slowly; keep them for the page's lifetime, refetch on save.
 const cache = new Map<string, ReviewSummary | null>();
@@ -48,8 +33,7 @@ function schedule() {
 
 function request(codes: string[]) {
   for (const c of codes)
-    if (reviewCode.test(c) && !cache.has(c) && !inflight.has(c))
-      waiting.add(c);
+    if (reviewCode.test(c) && !cache.has(c) && !inflight.has(c)) waiting.add(c);
   schedule();
 }
 

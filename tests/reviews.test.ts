@@ -28,7 +28,10 @@ it("stores one review per completed course and shares only totals", async () => 
   const b = "11ba0afe-d1da-4350-b0e0-7b452c42b111";
   const c = "11ba0afe-d1da-4350-b0e0-7b452c42c222";
   const read = (f: string) =>
-    readFileSync(new URL("../supabase/migrations/" + f, import.meta.url), "utf8");
+    readFileSync(
+      new URL("../supabase/migrations/" + f, import.meta.url),
+      "utf8",
+    );
   const payload = (codes: string[]) =>
     JSON.stringify({
       profile: {},
@@ -58,20 +61,33 @@ it("stores one review per completed course and shares only totals", async () => 
         ('${c}', '${payload(["CSI2100"])}');
     `);
 
-    await db.exec(as(a) + `
+    await db.exec(
+      as(a) +
+        `
       select public.save_course_review('CSI2100', 5::smallint, true, true);
       select public.save_course_review('MAT1011', 2::smallint, false, false);
-      select public.save_course_review('CSI2100', 4::smallint, true, false);`);
-    await db.exec(as(b) + `select public.save_course_review('CSI2100', 3::smallint, false, true);`);
-    await db.exec(as(c) + `select public.save_course_review('CSI2100', 5::smallint, true, true);`);
+      select public.save_course_review('CSI2100', 4::smallint, true, false);`,
+    );
+    await db.exec(
+      as(b) +
+        `select public.save_course_review('CSI2100', 3::smallint, false, true);`,
+    );
+    await db.exec(
+      as(c) +
+        `select public.save_course_review('CSI2100', 5::smallint, true, true);`,
+    );
 
     // Not completed → refused.
     await db.exec(as(b));
     await expect(
-      db.exec(`select public.save_course_review('MAT1011', 5::smallint, true, true);`),
+      db.exec(
+        `select public.save_course_review('MAT1011', 5::smallint, true, true);`,
+      ),
     ).rejects.toThrow(/course not completed/);
     await expect(
-      db.exec(`insert into public.course_reviews(user_id,course_code,rating) values ('${b}','MAT1011',5)`),
+      db.exec(
+        `insert into public.course_reviews(user_id,course_code,rating) values ('${b}','MAT1011',5)`,
+      ),
     ).rejects.toThrow(/permission denied/);
 
     // Each member sees only their own rows; the update replaced A's first review.
@@ -81,7 +97,11 @@ it("stores one review per completed course and shares only totals", async () => 
     expect(own.rows).toEqual([{ course_code: "CSI2100", rating: 3 }]);
     await db.exec(as(a));
     expect(
-      (await db.query("select course_code, rating from public.course_reviews order by 1")).rows,
+      (
+        await db.query(
+          "select course_code, rating from public.course_reviews order by 1",
+        )
+      ).rows,
     ).toEqual([
       { course_code: "CSI2100", rating: 4 },
       { course_code: "MAT1011", rating: 2 },
@@ -89,11 +109,13 @@ it("stores one review per completed course and shares only totals", async () => 
 
     // Guests read totals only.
     await db.exec(as(null, "anon"));
-    await expect(db.query("select * from public.course_reviews")).rejects.toThrow(
-      /permission denied/,
-    );
     await expect(
-      db.exec(`select public.save_course_review('CSI2100', 5::smallint, true, true);`),
+      db.query("select * from public.course_reviews"),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      db.exec(
+        `select public.save_course_review('CSI2100', 5::smallint, true, true);`,
+      ),
     ).rejects.toThrow(/permission denied/);
     const totals = await db.query(
       "select * from public.course_review_summaries(array['CSI2100','MAT1011','ENG1001']) order by 1",
@@ -113,4 +135,80 @@ it("stores one review per completed course and shares only totals", async () => 
   } finally {
     await db.close();
   }
+});
+
+import { reviewBonus } from "../lib/review-badges";
+import { designDrafts } from "../lib/server/design";
+import { emptyData, sample } from "./transcript";
+import { planned } from "../lib/academic";
+
+describe("강의평 선호와 계획 시안", () => {
+  const s = (reviews: number, rating: number, easy: number, great: number) => ({
+    reviews,
+    rating,
+    easy,
+    great,
+  });
+  it("평가가 3개 미만이거나 선호를 고르지 않으면 순서를 바꾸지 않는다", () => {
+    expect(reviewBonus(s(2, 5, 2, 2), "both")).toBe(0);
+    expect(reviewBonus(s(10, 5, 10, 10), "none")).toBe(0);
+    expect(reviewBonus(undefined, "easy")).toBe(0);
+  });
+  it("꿀강·명강 선호에 맞는 과목에 가산점을 주고 평가 수가 많을수록 더 믿는다", () => {
+    const easy = s(10, 3.5, 9, 1);
+    const great = s(10, 4.6, 1, 9);
+    expect(reviewBonus(easy, "easy")).toBeGreaterThan(
+      reviewBonus(great, "easy"),
+    );
+    expect(reviewBonus(great, "great")).toBeGreaterThan(
+      reviewBonus(easy, "great"),
+    );
+    expect(reviewBonus(s(30, 4, 30, 0), "easy")).toBeGreaterThan(
+      reviewBonus(s(3, 4, 3, 0), "easy"),
+    );
+  });
+  const options = {
+    start: { year: 2027, term: "1학기" },
+    count: 2,
+    limit: 18,
+    interests: [],
+    useGrades: false,
+    extend: false,
+    timetable: { mode: "practice" as const, campus: "auto" },
+  };
+  it("필수 과목은 유지하고 나머지를 바꾼 시안을 최대 3개 만든다", () => {
+    const d = { ...emptyData, courses: sample.courses };
+    const drafts = designDrafts(d, options);
+    expect(drafts.length).toBeGreaterThan(1);
+    expect(drafts.length).toBeLessThanOrEqual(3);
+    const sets = drafts.map(
+      (x) =>
+        new Set(planned({ ...x.plan, semesters: x.chosen }).map((c) => c.code)),
+    );
+    for (const code of ["EEE3313", "EEE4610"])
+      expect(sets.every((set) => set.has(code))).toBe(true);
+    for (let n = 1; n < drafts.length; n++)
+      expect(drafts[n].changed).toBeGreaterThan(0);
+    expect(drafts[0].optional.some((c) => !sets[1].has(c))).toBe(true);
+  });
+  it("꿀강 선호를 고르면 평가가 좋은 교양을 같은 조건의 다른 교양보다 먼저 고른다", () => {
+    const d = { ...emptyData, courses: sample.courses };
+    const drafts = designDrafts(d, { ...options, count: 1 });
+    const first = drafts[0].chosen[0].courses.map((c) => c.code);
+    // A 교양 the default draft did not pick, from the next draft.
+    const alt = drafts[1].chosen[0].courses.find(
+      (c) => c.category.includes("교양") && !first.includes(c.code),
+    )!;
+    expect(alt).toBeDefined();
+    const [easy] = designDrafts(
+      d,
+      { ...options, count: 1, reviewPreference: "easy" },
+      { reviews: { [alt.code]: s(20, 4.2, 18, 5) } },
+    );
+    const codes = easy.chosen[0].courses.map((c) => c.code);
+    expect(codes).toContain(alt.code);
+    expect(
+      easy.reasons[easy.chosen[0].courses.find((c) => c.code === alt.code)!.id],
+    ).toContain("꿀강");
+  });
 });

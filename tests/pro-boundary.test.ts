@@ -127,9 +127,14 @@ describe("Pro computations", () => {
         extend: false,
         timetable: { mode: "practice", notices: [["bad"]] },
       },
-    })) as { json: { chosen: unknown[]; plan: { semesters: unknown[] } } };
-    expect(out.json.chosen.length).toBe(1);
-    expect(JSON.parse(JSON.stringify(out.json)).plan.semesters.length).toBe(1);
+    })) as {
+      json: {
+        drafts: { chosen: unknown[]; plan: { semesters: unknown[] } }[];
+      };
+    };
+    const [first] = out.json.drafts;
+    expect(first.chosen.length).toBe(1);
+    expect(JSON.parse(JSON.stringify(first)).plan.semesters.length).toBe(1);
   });
 
   it("builds the PDF report on the server", async () => {

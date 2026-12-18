@@ -26,7 +26,10 @@ test("2026 경영학과 학적에서 성적표 분류와 AI 설계가 이어진�
   await expect(page.getByText(/3 \/ 48학점/)).toBeVisible();
   await page.goto("/#planner");
   await page.getByText("AI 수강 설계", { exact: true }).click();
-  await page.getByRole("button", { name: "회계와 재무" }).click();
+  await page
+    .getByRole("group", { name: /전공 관심 분야/ })
+    .getByRole("button", { name: "회계와 재무" })
+    .click();
   await page.getByLabel("학기당 교양 목표").selectOption("6");
   await page.getByText("추천 계획 미리보기").click();
   const modal = page.getByRole("dialog");

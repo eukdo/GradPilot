@@ -1,4 +1,5 @@
 import model from "./course-embeddings.json";
+import type { ReviewPreference } from "./review-badges";
 import {
   addedCost,
   arrange,
@@ -96,7 +97,12 @@ export interface Options {
   start: { year: number; term: string };
   count: number;
   limit: number;
+  /** 전공 관심 분야. Also used for 교양 when liberalInterests is absent. */
   interests: string[];
+  /** 교양 관심 분야. */
+  liberalInterests?: string[];
+  /** 꿀강·명강 preference from our own course reviews. */
+  reviewPreference?: ReviewPreference;
   useGrades: boolean;
   extend: boolean;
   liberalTarget?: 3 | 6 | 9;

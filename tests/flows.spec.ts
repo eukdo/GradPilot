@@ -89,7 +89,10 @@ test("직접 등록 계획, 자동 설계, 근거, 기기 백업과 복원", asy
   await selectCurriculum(page);
   await page.goto("/#planner");
   await page.getByText("AI 수강 설계", { exact: true }).click();
-  await page.getByRole("button", { name: "반도체와 소자" }).click();
+  await page
+    .getByRole("group", { name: /전공 관심 분야/ })
+    .getByRole("button", { name: "반도체와 소자" })
+    .click();
   await page.getByText("추천 계획 미리보기").click();
   await page.getByText("새 계획으로 저장").click();
   await expect(
