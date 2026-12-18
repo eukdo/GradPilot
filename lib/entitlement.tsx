@@ -32,6 +32,25 @@ type Toss = (clientKey: string) => {
   };
 };
 
+export type BillingResult = {
+  kind: "pending" | "done" | "failed";
+  detail: string;
+};
+
+// Plain-language reasons for common Toss card registration failures.
+const tossReasons: Record<string, string> = {
+  NOT_SUPPORTED_CARD_TYPE:
+    "이 카드는 정기결제에 쓸 수 없어요. 다른 카드로 다시 시도해 주세요.",
+  INVALID_CARD_NUMBER: "카드 번호를 다시 확인해 주세요.",
+  INVALID_CARD_EXPIRATION: "카드 유효기간을 다시 확인해 주세요.",
+  INVALID_BIRTH_DAY_FORMAT: "생년월일 6자리를 다시 확인해 주세요.",
+  INVALID_CARD_PASSWORD: "카드 비밀번호 앞 2자리를 다시 확인해 주세요.",
+  EXCEED_MAX_AUTH_COUNT:
+    "카드 인증 횟수를 넘었어요. 잠시 후 다시 시도하거나 다른 카드를 써 주세요.",
+  REJECT_CARD_COMPANY:
+    "카드사에서 등록을 거절했어요. 다른 카드로 시도해 주세요.",
+};
+
 const failures: Record<number, string> = {
   401: "다시 로그인한 뒤 시도해 주세요.",
   402: "카드 결제가 승인되지 않았습니다. 다른 카드로 다시 시도해 주세요.",
@@ -97,6 +116,7 @@ export function useEntitlement(w: Workspace) {
   const account = w.mode === "account" && !!db && !!w.userId;
   const [sub, setSub] = useState<Subscription | null>(null);
   const [message, setMessage] = useState("");
+  const [result, setResult] = useState<BillingResult | null>(null);
   const [busy, setBusy] = useState(false);
   const confirming = useRef(false);
 
@@ -125,28 +145,42 @@ export function useEntitlement(w: Workspace) {
     confirming.current = true;
     history.replaceState(null, "", "/" + location.hash);
     if (state !== "success") {
-      // Toss appends code and message to failUrl.
-      const code = query.get("code");
-      const reason = query.get("message");
-      setMessage(
-        code === "PAY_PROCESS_CANCELED" || code === "USER_CANCEL"
-          ? "카드 등록을 취소했습니다."
-          : "카드 등록에 실패했습니다." +
-              (reason ? " " + reason.slice(0, 200) : "") +
-              (code ? " (" + code.slice(0, 60) + ")" : ""),
-      );
+      // Toss closes its window and appends code and message to failUrl.
+      const code = query.get("code") ?? "";
+      if (code === "PAY_PROCESS_CANCELED" || code === "USER_CANCEL") {
+        setMessage("카드 등록을 취소했습니다.");
+        return;
+      }
+      const reason = query.get("message")?.slice(0, 200);
+      setResult({
+        kind: "failed",
+        detail:
+          tossReasons[code] ??
+          (reason || "카드를 등록하지 못했어요. 다시 시도해 주세요.") +
+            (code ? " (" + code.slice(0, 60) + ")" : ""),
+      });
       return;
     }
     setBusy(true);
+    setResult({
+      kind: "pending",
+      detail: "카드를 등록하고 첫 달 결제를 확인하고 있어요.",
+    });
     billingAction(db!, "confirm", {
       authKey: query.get("authKey") ?? "",
       customerKey: query.get("customerKey") ?? "",
     })
-      .then(() => {
-        setMessage("Pro 구독을 시작했습니다.");
-        return refresh();
+      .then(async () => {
+        await refresh();
+        setResult({
+          kind: "done",
+          detail:
+            "이제 모든 Pro 기능을 쓸 수 있어요. 해지는 계정 창에서 언제든 할 수 있어요.",
+        });
       })
-      .catch((error: Error) => setMessage(error.message))
+      .catch((error: Error) =>
+        setResult({ kind: "failed", detail: error.message }),
+      )
       .finally(() => setBusy(false));
   }, [account, db, refresh]);
 
@@ -175,7 +209,9 @@ export function useEntitlement(w: Workspace) {
     busy,
     message,
     can: (feature: Feature) => canUse(feature, tier),
+    result,
     dismiss: () => setMessage(""),
+    closeResult: () => setResult(null),
     subscribe: () =>
       run(async () => {
         if (!account || !tossClientKey) throw new Error(failures[503]);
@@ -215,7 +251,9 @@ const open: Entitlement = {
   busy: false,
   message: "",
   can: () => true,
+  result: null,
   dismiss: () => {},
+  closeResult: () => {},
   subscribe: async () => {},
   cancel: async () => {},
   resume: async () => {},

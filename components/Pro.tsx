@@ -2,7 +2,8 @@
 
 import { Lock, Sparkles } from "lucide-react";
 import { featureNames, features, type Feature } from "@/lib/access";
-import { useAccess } from "@/lib/entitlement";
+import { useAccess, type Entitlement } from "@/lib/entitlement";
+import { Modal } from "./ui";
 
 const proFeatures = (Object.keys(features) as Feature[]).filter(
   (f) => features[f] === "pro",
@@ -113,5 +114,46 @@ export function PlanPanel() {
         </p>
       )}
     </section>
+  );
+}
+
+const resultTitles = {
+  pending: "결제 확인 중",
+  done: "Pro 구독을 시작했어요",
+  failed: "카드 등록에 실패했어요",
+} as const;
+
+/** Shown right after Toss sends the user back, success or failure. */
+export function BillingResultDialog({ e }: { e: Entitlement }) {
+  const r = e.result!;
+  const close = r.kind === "pending" ? () => {} : e.closeResult;
+  return (
+    <Modal title={resultTitles[r.kind]} close={close}>
+      <div className="stack pro-result">
+        <p role="status">{r.detail}</p>
+        <div className="row wrap">
+          {r.kind === "failed" && (
+            <button
+              className="btn primary"
+              disabled={e.busy}
+              onClick={() => {
+                e.closeResult();
+                void e.subscribe();
+              }}
+            >
+              다른 카드로 다시 시도
+            </button>
+          )}
+          {r.kind !== "pending" && (
+            <button
+              className={"btn" + (r.kind === "done" ? " primary" : "")}
+              onClick={e.closeResult}
+            >
+              {r.kind === "done" ? "확인" : "닫기"}
+            </button>
+          )}
+        </div>
+      </div>
+    </Modal>
   );
 }

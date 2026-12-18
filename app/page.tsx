@@ -41,7 +41,7 @@ import {
 import Account from "@/components/Account";
 import Courses from "@/components/Courses";
 import Simulator from "@/components/Simulator";
-import { ProLocked, ProTag } from "@/components/Pro";
+import { BillingResultDialog, ProLocked, ProTag } from "@/components/Pro";
 import { EntitlementProvider, useAccess, useEntitlement } from "@/lib/entitlement";
 import { Planner, Explore } from "@/components/Planner";
 const links = [
@@ -664,6 +664,7 @@ export default function App() {
       {w.ready ? (
         <EntitlementProvider value={entitlement}>
           <Shell key={w.scope} w={w} />
+          {entitlement.result && <BillingResultDialog e={entitlement} />}
           {entitlement.message && (
             // Lives outside Shell so a workspace reload cannot hide it.
             <div className="toast row" role="status">
