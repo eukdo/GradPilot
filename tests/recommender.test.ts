@@ -1,6 +1,6 @@
 import { test, expect } from "vitest";
+import { design } from "@/lib/server/design";
 import {
-  design,
   creditMix,
   fields,
   fitPreferences,

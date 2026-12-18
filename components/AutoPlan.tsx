@@ -3,7 +3,6 @@ import { useState } from "react";
 import { ArrowLeft, Check, Sparkles } from "lucide-react";
 import { activePlan, period, sum } from "@/lib/academic";
 import {
-  design,
   creditMix,
   liberalGoal,
   firstTerm,
@@ -16,6 +15,8 @@ import { programFields } from "@/lib/program-model";
 import "./auto.css";
 import { TimePlan, useNoticeFeed, Week, weekSummary } from "./TimePlan";
 import { meetingText } from "@/lib/timetable";
+import { useAccess } from "@/lib/entitlement";
+import type { Design } from "@/lib/server/design";
 
 export function SemesterMix({ courses }: { courses: Subject[] }) {
   const { majorCredits, liberalCredits, other } = creditMix(courses);
@@ -54,36 +55,45 @@ export function AutoPlan({
     timetable: { mode: "practice", campus: "auto", style: "balanced" },
   });
   const [, redraw] = useState(0);
-  const [preview, show] = useState<ReturnType<typeof design>>();
+  const [preview, show] = useState<Design>();
   const [err, fail] = useState("");
   const [busy, loading] = useState(false);
   const change = (patch: Partial<Options>) => {
     fail("");
     set({ ...config, ...patch });
   };
-  function run() {
+  const access = useAccess();
+  async function run() {
     loading(true);
     fail("");
-    setTimeout(() => {
-      try {
-        const result = design(data, {
+    try {
+      // Designed on the server, which checks the pass itself.
+      const result = await access.pro<Design>({
+        action: "design",
+        data,
+        options: {
           ...config,
           timetable: { ...config.timetable!, notices: feed.rows },
-        });
-        if (!result.chosen.length)
-          fail(
-            openRequirements(result.results).length
-              ? result.scheduleNotes.join(" / ") ||
-                  "해당 학기에 조건을 만족하는 과목이 없습니다. 학기 수 또는 학점 한도를 조정하세요."
-              : "현재 기록과 계획으로 검증된 요건을 모두 채웠습니다. 확인 필요 항목을 따로 검토하세요.",
-          );
-        else show(result);
-      } catch (e) {
-        fail(e instanceof Error ? e.message : "추천을 계산할 수 없습니다.");
-      } finally {
-        loading(false);
-      }
-    }, 40);
+        },
+      });
+      // JSON drops shared references: the shown semesters must be the plan's
+      // own objects so a chosen timetable option is saved with the plan.
+      result.chosen = result.chosen.map(
+        (s) => result.plan.semesters.find((x) => x.id === s.id) ?? s,
+      );
+      if (!result.chosen.length)
+        fail(
+          openRequirements(result.results).length
+            ? result.scheduleNotes.join(" / ") ||
+                "해당 학기에 조건을 만족하는 과목이 없습니다. 학기 수 또는 학점 한도를 조정하세요."
+            : "현재 기록과 계획으로 검증된 요건을 모두 채웠습니다. 확인 필요 항목을 따로 검토하세요.",
+        );
+      else show(result);
+    } catch (e) {
+      fail(e instanceof Error ? e.message : "추천을 계산할 수 없습니다.");
+    } finally {
+      loading(false);
+    }
   }
   const total = preview?.results.find((r) => r.id === "total");
   return (
@@ -330,7 +340,8 @@ export function AutoPlan({
                   <small className="muted">같은 과목, 다른 분반 조합</small>
                   {preview.alternatives[s.id].map((week, n) => {
                     const on = s.courses.every(
-                      (c, j) => c.meeting?.section === week.meetings[j]?.section,
+                      (c, j) =>
+                        c.meeting?.section === week.meetings[j]?.section,
                     );
                     return (
                       <button

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { emptyData, sample } from "./transcript";
-import { design } from "@/lib/recommender";
+import { design } from "@/lib/server/design";
 import { normalize } from "@/lib/cloudData";
 import { periods, parseSectionTable } from "@/lib/section-rows.mjs";
 import {

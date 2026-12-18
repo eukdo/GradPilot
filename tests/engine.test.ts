@@ -17,7 +17,7 @@ import {
   diagnosis,
   planCapacity,
 } from "@/lib/academic";
-import { generate } from "@/lib/advisor";
+import { generate } from "@/lib/server/design";
 import { type Course } from "@/lib/types";
 const profile = emptyData.profile;
 const row = (code: string, grade = "A+", year = 2025): Course => ({

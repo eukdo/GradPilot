@@ -5,7 +5,7 @@ import {
   sourceLink,
   matchesCourse,
 } from "@/lib/catalog";
-import { design } from "@/lib/recommender";
+import { design } from "@/lib/server/design";
 import { emptyData } from "./transcript";
 import { planned } from "@/lib/academic";
 import { parseDelimited } from "@/lib/import";

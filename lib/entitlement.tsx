@@ -18,6 +18,7 @@ import {
 } from "../supabase/functions/_shared/billing";
 import { billingEnabled, canUse, type Feature, type Tier } from "./access";
 import type { Workspace } from "./storage";
+import type { ProRequest } from "./server/pro";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -99,6 +100,45 @@ async function billingAction(
   }
   return json as Record<string, unknown>;
 }
+
+/**
+ * Runs a Pro computation on the server (app/api/pro). The server checks the
+ * pass itself, so unlocking the screen in the browser does not unlock these.
+ */
+export type ProCall = <T = unknown>(body: ProRequest) => Promise<T>;
+async function callPro(db: SupabaseClient | undefined, body: ProRequest) {
+  const token = db
+    ? (await db.auth.getSession()).data.session?.access_token
+    : undefined;
+  const response = await fetch("/api/pro", {
+    method: "POST",
+    cache: "no-store",
+    credentials: "omit",
+    redirect: "error",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+    },
+    body: JSON.stringify(body),
+  }).catch(() => {
+    throw new Error("서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
+  });
+  if (!response.ok) {
+    const json = await response.json().catch(() => ({}));
+    throw new Error(
+      typeof json.error === "string"
+        ? json.error.slice(0, 300)
+        : "요청을 처리하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    );
+  }
+  return response;
+}
+const proJson =
+  (db?: SupabaseClient): ProCall =>
+  async <T,>(body: ProRequest) =>
+    (await (await callPro(db, body)).json()) as T;
+const proBlob = (db?: SupabaseClient) => async (body: ProRequest) =>
+  (await callPro(db, body)).blob();
 
 let loading: Promise<Toss> | undefined;
 function loadToss() {
@@ -188,7 +228,8 @@ export function useEntitlement(w: Workspace) {
             typeof r.end === "string"
               ? new Date(r.end).toLocaleDateString("ko-KR", {
                   dateStyle: "long",
-                }) + "까지 모든 Pro 기능을 쓸 수 있어요. 자동으로 결제되지 않아요."
+                }) +
+                "까지 모든 Pro 기능을 쓸 수 있어요. 자동으로 결제되지 않아요."
               : "이제 모든 Pro 기능을 계속 쓸 수 있어요.",
         });
       })
@@ -225,6 +266,8 @@ export function useEntitlement(w: Workspace) {
     busy,
     message,
     can: (feature: Feature) => canUse(feature, tier),
+    pro: proJson(db ?? undefined),
+    proFile: proBlob(db ?? undefined),
     result,
     dismiss: () => setMessage(""),
     closeResult: () => setResult(null),
@@ -264,6 +307,8 @@ const open: Entitlement = {
   busy: false,
   message: "",
   can: () => true,
+  pro: proJson(),
+  proFile: proBlob(),
   result: null,
   dismiss: () => {},
   closeResult: () => {},

@@ -1,9 +1,27 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
-import type { Data, Result } from "./types";
-import { activePlan, estimate } from "./academic";
-import { earned, gpa } from "./engine";
-export async function downloadReport(
+import type { Data, Result } from "../types";
+import { activePlan, estimate } from "../academic";
+import { earned, gpa } from "../engine";
+// Server only: the PDF is built in app/api/pro and sent back as bytes.
+const fontDir = "node_modules/pretendard/dist/public/static/alternative/";
+const fontFiles = {
+  Regular: "Pretendard-Regular.ttf",
+  Bold: "Pretendard-Bold.ttf",
+};
+const fonts = new Map<string, Promise<Uint8Array>>();
+function font(weight: keyof typeof fontFiles) {
+  let file = fonts.get(weight);
+  if (!file) {
+    file = readFile(join(process.cwd(), fontDir, fontFiles[weight]));
+    fonts.set(weight, file);
+  }
+  return file;
+}
+
+export async function buildReport(
   data: Data,
   rows: Result[],
   project: boolean,
@@ -12,11 +30,9 @@ export async function downloadReport(
   doc.registerFontkit(fontkit);
   doc.setTitle("막학기 학업 분석");
   const [normal, bold] = await Promise.all(
-    ["Regular", "Bold"].map(async (w) => {
-      const res = await fetch("/readers/" + w + ".ttf");
-      if (!res.ok) throw Error("font");
-      return doc.embedFont(await res.arrayBuffer(), { subset: false });
-    }),
+    (["Regular", "Bold"] as const).map(async (w) =>
+      doc.embedFont(await font(w), { subset: false }),
+    ),
   );
   const ink = rgb(0.09, 0.12, 0.18),
     muted = rgb(0.32, 0.38, 0.47),
@@ -25,7 +41,9 @@ export async function downloadReport(
   const { profile: p } = data,
     plan = activePlan(data);
   const goal = rows.find((r) => r.id === "total");
-  const date = new Date().toLocaleDateString("ko-KR");
+  const date = new Date().toLocaleDateString("ko-KR", {
+    timeZone: "Asia/Seoul",
+  });
   for (let index = 0; index < rows.length; index += 12) {
     const page = doc.addPage([595, 842]);
     function text(
@@ -126,12 +144,5 @@ export async function downloadReport(
       muted,
     );
   }
-  const url = URL.createObjectURL(
-    new Blob([new Uint8Array(await doc.save())], { type: "application/pdf" }),
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "makhakgi-" + (project ? "plan" : "current") + ".pdf";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return doc.save();
 }

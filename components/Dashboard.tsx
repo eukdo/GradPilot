@@ -606,7 +606,14 @@ export function Requirements({
     loading(true);
     error(false);
     try {
-      await (await import("@/lib/report")).downloadReport(d, results, project);
+      // The PDF is built on the server, which checks the pass itself.
+      const file = await access.proFile({ action: "report", data: d, project });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "makhakgi-" + (project ? "plan" : "current") + ".pdf";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch {
       error(true);
     } finally {
