@@ -299,16 +299,16 @@ export default function Editor({
                 {total === undefined
                   ? "필수 항목과 중복을 정리하면 전체 누적 학점을 계산합니다."
                   : !entered
-                    ? "기존 기록과 전체 파일을 합산합니다. 성적표의 누적 취득학점을 입력해 비교하세요."
+                    ? "성적표의 누적 취득학점을 입력하면 합산 결과와 비교합니다."
                     : difference === undefined
                       ? "원본 학점은 0~999.9 사이로 소수 첫째 자리까지 입력하세요."
                       : difference === 0
-                        ? "원본과 누적 취득학점이 일치합니다. 과목명과 성적도 확인하세요."
+                        ? "원본과 누적 취득학점이 일치합니다."
                         : "원본보다 " +
                           Math.abs(difference) +
                           "학점 " +
                           (difference < 0 ? "적습니다." : "많습니다.") +
-                          " 누락·중복·재수강과 인정 여부를 확인하세요."}
+                          " 누락·중복·재수강·인정 여부를 확인하세요."}
               </small>
             </div>
             {!!info?.failures.length && (
@@ -318,8 +318,7 @@ export default function Editor({
               </p>
             )}
             <small className="muted">
-              원본과 학기별 과목 수를 비교하세요. 누락된 과목은 행을 추가하고,
-              학기가 비어 있다면 파일별로 연도와 학기를 지정하세요.
+              학기별 과목 수를 원본과 비교하고, 빠진 과목은 행을 추가하세요.
             </small>
             <div className="row wrap cr-scope">
               <span>전체 기준 · 확인 권장 {needReview}개</span>
@@ -398,8 +397,7 @@ export default function Editor({
         )}
         {!multi && (
           <p className="muted">
-            학정번호나 과목명의 일부로 2022~2026 전 학과·교양을 검색하세요.
-            선택한 수강 연도의 정보를 우선합니다.
+            학정번호나 과목명 일부로 검색하세요. 선택한 수강 연도 정보를 우선합니다.
           </p>
         )}
         {multi && (
@@ -957,13 +955,12 @@ export default function Editor({
               checked={checked}
               onChange={(e) => setChecked(e.target.checked)}
             />
-            원본과 비교해 전체 {rows.length}개 과목 및 중복 여부를 확인했습니다.
+            원본과 비교해 {rows.length}개 과목과 중복을 확인했습니다.
           </label>
         )}
         {error && !valid && (
           <p role="alert">
-            학정번호, 과목명, 학기와 성적 등 필수 항목을 채우고 같은 학기 중복
-            및 학점 범위를 확인해 주세요. 개인정보는 입력할 수 없습니다.
+            필수 항목(학정번호, 과목명, 학기, 성적)을 채우고 중복과 학점 범위를 확인하세요.
           </p>
         )}
         <div className="split cr-wrap">

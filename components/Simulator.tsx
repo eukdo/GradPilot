@@ -217,8 +217,7 @@ export default function Simulator({
             ))}
           </div>
           <small className="muted">
-            현재 평점에서 입력한 {simulation.length}과목을 반영한 예상 평점으로
-            표시합니다.
+            입력한 {simulation.length}과목을 반영한 예상 평점입니다.
           </small>
         </section>
         <History data={data} />
@@ -277,8 +276,7 @@ export default function Simulator({
           </strong>
         </div>
         <small className="muted">
-          예상 성적을 먼저 반영하고 추가 학점은 모두 등급이 있는 신규 과목으로
-          계산합니다.{" "}
+          예상 성적을 먼저 반영하고, 추가 학점은 새 과목으로 계산합니다.{" "}
           {left !== null && (
             <button type="button" onClick={() => setExtra(null)}>
               남은 졸업 학점 적용 ({left}학점)
@@ -304,8 +302,8 @@ export default function Simulator({
           </button>
         </div>
         <p className="muted">
-          {plan.name} · 이수 중이거나 계획한 과목에 성적을 입력하세요. 이수
-          기록은 바뀌지 않습니다.
+          {plan.name} · 이수 중이거나 계획한 과목에 예상 성적을 넣어 보세요.
+          이수 기록은 바뀌지 않습니다.
         </p>
         {balance && forecast && (
           <div className="sim-balance" aria-live="polite">
@@ -335,8 +333,7 @@ export default function Simulator({
                 </small>
               )}
             <small className="muted">
-              등록한 성적 기준입니다. 이전 성적이 빠졌다면 이수 내역에서 해당
-              과목에 재수강을 체크하세요.
+              등록한 성적 기준입니다. 빠진 재수강은 이수 내역에서 체크하세요.
             </small>
           </div>
         )}
