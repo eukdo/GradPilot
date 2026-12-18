@@ -2,7 +2,7 @@
 // 이용약관, 하단 사업자 정보 표시에 모두 반영됩니다. 대괄호로 시작하는
 // 값은 아직 정하지 않은 자리표시자입니다.
 export const legal = {
-  service: "GradPilot", // 가칭
+  service: "막학기",
   operator: "[상호]",
   representative: "[대표자 이름]",
   businessNumber: "[사업자등록번호]",

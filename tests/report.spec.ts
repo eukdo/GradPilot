@@ -5,7 +5,7 @@ test("PDF 생성과 전체 메뉴 접근성", async ({ page }) => {
   const result = page.waitForEvent("download", { timeout: 16000 });
   await page.getByText("PDF 다운로드").click();
   const file = await result;
-  expect(file.suggestedFilename()).toBe("GradPilot-current.pdf");
+  expect(file.suggestedFilename()).toBe("makhakgi-current.pdf");
   await file.saveAs("tmp/report.pdf");
   for (const path of [
     "requirements",

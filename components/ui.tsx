@@ -86,10 +86,19 @@ export function Logo() {
   return (
     <span className="brand">
       <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden>
-        <path fill="var(--accent)" d="M1 13 34 2 23 35l-7-13 11-13-14 11z" />
-        <path fill="#204ddc" d="m16 22-4 9 8-5z" />
+        <rect width="36" height="36" rx="9" fill="#121521" />
+        <g fill="#3d6af0">
+          <rect x="4.0" y="19.0" width="2.4" height="9.0" rx="1.2" />
+          <rect x="7.4" y="17.4" width="2.4" height="10.6" rx="1.2" />
+          <rect x="10.8" y="15.8" width="2.4" height="12.2" rx="1.2" />
+          <rect x="14.2" y="14.2" width="2.4" height="13.8" rx="1.2" />
+          <rect x="17.6" y="12.6" width="2.4" height="15.4" rx="1.2" />
+          <rect x="21.0" y="11.0" width="2.4" height="17.0" rx="1.2" />
+          <rect x="24.4" y="9.4" width="2.4" height="18.6" rx="1.2" />
+        </g>
+        <rect x="28" y="6" width="4" height="22" rx="2" fill="#ffc83d" />
       </svg>
-      GradPilot
+      막학기
     </span>
   );
 }

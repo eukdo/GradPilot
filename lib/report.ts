@@ -10,7 +10,7 @@ export async function downloadReport(
 ) {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
-  doc.setTitle("GradPilot 학업 분석");
+  doc.setTitle("막학기 학업 분석");
   const [normal, bold] = await Promise.all(
     ["Regular", "Bold"].map(async (w) => {
       const res = await fetch("/readers/" + w + ".ttf");
@@ -46,7 +46,7 @@ export async function downloadReport(
       }
       page.drawText(s, { x, y: 842 - y, size, font, color });
     }
-    text("GradPilot", 38, 46, 15, true, accent);
+    text("막학기", 38, 46, 15, true, accent);
     text(date, 420, 46, 10, false, muted);
     text("졸업요건 분석 리포트", 38, 87, 23, true);
     text(
@@ -131,7 +131,7 @@ export async function downloadReport(
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "GradPilot-" + (project ? "plan" : "current") + ".pdf";
+  link.download = "makhakgi-" + (project ? "plan" : "current") + ".pdf";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

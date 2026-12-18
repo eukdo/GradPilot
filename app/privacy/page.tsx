@@ -4,8 +4,8 @@ import { LegalFooter } from "@/components/LegalFooter";
 import { legal } from "@/lib/legal";
 
 export const metadata = {
-  title: "개인정보처리방침 | GradPilot",
-  description: "GradPilot이 처리하는 개인정보와 이용자의 권리를 안내합니다.",
+  title: "개인정보처리방침 | 막학기",
+  description: "막학기가 처리하는 개인정보와 이용자의 권리를 안내합니다.",
 };
 
 const { service: SERVICE, operator: OPERATOR, contact: CONTACT, effective: EFFECTIVE } = legal;
@@ -14,7 +14,7 @@ export default function Privacy() {
   return (
     <div className="privacy">
       <header>
-        <a href="/intro?about" aria-label="GradPilot 소개">
+        <a href="/intro?about" aria-label="막학기 소개">
           <Logo />
         </a>
         <a className="btn" href="/">
@@ -24,7 +24,7 @@ export default function Privacy() {
       <main>
         <h1>개인정보처리방침</h1>
         <p className="muted">
-          {OPERATOR}(이하 “운영자”)는 {SERVICE}(이하 “서비스”)을 운영하며
+          {OPERATOR}(이하 “운영자”)는 {SERVICE}(이하 “서비스”)를 운영하며
           「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게
           처리하는지 다음과 같이 알립니다.
         </p>
