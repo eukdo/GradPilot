@@ -48,8 +48,18 @@ describe("workspace storage", () => {
     const store = {
       setItem: (k: string, v: string) => memory.set(k, v),
       getItem: (k: string) => memory.get(k) ?? null,
+      removeItem: (k: string) => memory.delete(k),
     };
     expect(readLocal(store, "guest")).toBeNull();
+    // Records saved before the rename are read, then moved on the next save.
+    memory.set(
+      "gradpilot.v1.guest",
+      backup(sample, false).replace('"makhakgi"', '"gradpilot"'),
+    );
+    expect(readLocal(store, "guest")).toEqual(normalize(sample));
+    writeLocal(store, "guest", emptyData);
+    expect(memory.has("gradpilot.v1.guest")).toBe(false);
+    expect(memory.has("makhakgi.v1.guest")).toBe(true);
     writeLocal(store, "guest", emptyData);
     store.setItem("gradpilot.v1.demo", backup(sample, true));
     expect(readLocal(store, "guest")).toEqual(emptyData);

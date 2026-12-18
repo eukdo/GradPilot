@@ -70,7 +70,7 @@ async function billingAction(
   const { data } = await db.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new Error(failures[401]);
-  const response = await fetch(url + "/functions/v1/gradpilot-billing", {
+  const response = await fetch(url + "/functions/v1/makhakgi-billing", {
     method: "POST",
     cache: "no-store",
     credentials: "omit",

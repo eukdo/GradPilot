@@ -9,7 +9,7 @@ export const features = {
   compare: "pro",
   advisor: "pro",
   report: "pro",
-  simulation: "pro",
+  simulation: "free",
   autoPlan: "pro",
 } as const;
 export type Feature = keyof typeof features;
