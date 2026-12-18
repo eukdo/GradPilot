@@ -415,7 +415,7 @@ function Shell({ w }: { w: Workspace }) {
   return (
     <div className={"shell " + (collapsed ? "collapsed" : "")}>
       <aside>
-        <a href="/intro" aria-label="GradPilot 소개">
+        <a href="/intro?about" aria-label="GradPilot 소개">
           <Logo />
         </a>
         {nav}
@@ -439,7 +439,7 @@ function Shell({ w }: { w: Workspace }) {
             </button>
             <span className="sep desktop" />
             <span className="desktop">{links[page]}</span>
-            <a className="mobile" href="/intro">
+            <a className="mobile" href="/intro?about">
               <Logo />
             </a>
           </div>
@@ -623,7 +623,7 @@ function Shell({ w }: { w: Workspace }) {
             <button className="btn" onClick={() => show("account")}>
               계정 관리 · 백업 및 복원
             </button>
-            <a className="btn" href="/intro">
+            <a className="btn" href="/intro?about">
               GradPilot 소개
             </a>
           </div>
