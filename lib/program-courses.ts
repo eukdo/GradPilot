@@ -2,7 +2,11 @@ import type { Subject, Profile } from "./types";
 import { catalog, generalCatalog } from "./catalog";
 import { programFor, type Program } from "./programs";
 import { majors } from "./program-rules";
-import { designatedCategory, designationsFor } from "./program-designations";
+import {
+  designatedCategory,
+  designationsFor,
+  supplementCourses,
+} from "./program-designations";
 import { normalizeTitle, history, historicSubject } from "./history";
 import index from "./program-index.json";
 
@@ -28,6 +32,12 @@ const preDent: Record<string, number> = {
   DEN1110: 2,
   DEN1206: 2,
   DEN2061: 2,
+  // 2022–2025 치의예과 전공필수·전공선택 (scripts/special-overrides.py)
+  DEN2060: 2,
+  DEN2070: 3,
+  DEN2020: 2,
+  DEN2021: 3,
+  DEN2022: 3,
 };
 const extraCredits: Record<string, number> = {
   ...preDent,
@@ -92,15 +102,31 @@ function subjects(p: Program, year: number) {
     glc = p.college === "글로벌인재대학";
   const cas = p.prefixes.includes("CAS");
   const engineering = p.college === "공과대학";
+  const d = designationsFor(p);
+  const named = new Set(
+    [...d.core, ...d.required, ...d.elective]
+      .flat()
+      .filter((code) => supplementCourses[code]),
+  );
   for (const code of new Set([
     ...Object.keys(edition.records),
     ...Object.keys(extra),
     ...common.keys(),
+    ...named,
   ])) {
     const old = common.get(code);
     const detail = extra[code];
+    const supplement = named.has(code) ? supplementCourses[code] : undefined;
     const c =
       historicSubject(code, year) ??
+      (supplement && {
+        name: supplement[0],
+        code,
+        credits: supplement[1],
+        level: Number(code[3]) * 1000,
+        yearLevel: supplement[2],
+        category: "미분류",
+      }) ??
       (old && { ...old }) ??
       (detail
         ? ({
@@ -130,6 +156,12 @@ function subjects(p: Program, year: number) {
       !p.department.includes("5년");
     const designated = designatedCategory(p, code);
     if (designated) c.category = designated;
+    else if (
+      d.elective.some((slot) => slot.includes(code)) &&
+      (major || supplement)
+    )
+      c.category = "전공선택";
+    else if (major && supplement) c.category = "전공선택";
     else if (cas && major) c.category = "전공선택";
     else if (
       ["치의예과", "의예과"].includes(p.department) &&
@@ -177,8 +209,7 @@ function subjects(p: Program, year: number) {
     // 전공기초 courses are taught from the first year (e.g. EEE2113 ECE101 is
     // offered on the 국제 campus for freshmen), so they never wait a year.
     if (!c.yearLevel)
-      c.yearLevel =
-        c.category === "전공기초" ? 1 : Math.min(4, c.level / 1000);
+      c.yearLevel = c.category === "전공기초" ? 1 : Math.min(4, c.level / 1000);
     courses.push(c);
   }
   cache.set(k, courses);

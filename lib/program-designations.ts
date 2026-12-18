@@ -73,6 +73,7 @@ export type ExtraRule = {
   codes?: string[];
   areas?: string[];
   categories?: string[];
+  prefixes?: string[];
   slots?: string[][];
   all?: string[];
   minCourses?: number;
@@ -131,7 +132,13 @@ export type Designations = {
 const sections = extracted as unknown as Record<string, Section[]>;
 const overrides = overrideTable as unknown as Record<string, Override> & {
   $computing: { core: string[][]; note: string };
+  $courses: Record<string, [string, number, number]>;
 };
+/**
+ * 요람 본문에만 이름이 나오고 그 판 과목 목록에 학정번호가 없는 지정 과목
+ * (scripts/special-overrides.py). [이름, 학점, 이수 학년]
+ */
+export const supplementCourses = overrides.$courses;
 const key = (s: string) =>
   s
     .normalize("NFKC")
