@@ -607,3 +607,31 @@ export function programFor(p: Profile) {
     return;
   return row;
 }
+
+// 학정번호 앞 세 글자로 개설 학과를 찾는다. 여러 학과가 같은 접두어를 쓰면 대학 이름을 쓴다.
+let owners: Map<string, string> | undefined;
+export function departmentOf(code: string) {
+  if (!owners) {
+    const found = new Map<string, Set<string>>();
+    const colleges = new Map<string, Set<string>>();
+    for (const p of [...all].sort((a, b) => b.year - a.year)) {
+      const prefix = p.prefixes[0];
+      if (!prefix) continue;
+      if (!found.has(prefix)) found.set(prefix, new Set());
+      if (!colleges.has(prefix)) colleges.set(prefix, new Set());
+      found.get(prefix)!.add(p.department);
+      colleges.get(prefix)!.add(p.college);
+    }
+    owners = new Map();
+    for (const [prefix, names] of found)
+      owners.set(
+        prefix,
+        names.size === 1
+          ? [...names][0]
+          : colleges.get(prefix)!.size === 1
+            ? [...colleges.get(prefix)!][0]
+            : [...names][0],
+      );
+  }
+  return owners.get(code.slice(0, 3).toUpperCase());
+}

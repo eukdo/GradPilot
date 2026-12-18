@@ -33,11 +33,17 @@ import {
 } from "@/lib/types";
 import { evaluate, hasCurriculum } from "@/lib/engine";
 import { AutoPlan, SemesterMix } from "./AutoPlan";
-import { arrange, meetingText, scheduleFor, sectionChoices } from "@/lib/timetable";
+import {
+  arrange,
+  meetingText,
+  offeredTerms,
+  scheduleFor,
+  sectionChoices,
+} from "@/lib/timetable";
 import {ChangeSection,SectionSelect,useSections} from "./SectionSelect";
 import { LiveCourseInfo, SyllabusButton } from "./Syllabus";
 import { Week } from "./TimePlan";
-import { programFor } from "@/lib/programs";
+import { departmentOf, programFor } from "@/lib/programs";
 import { crossCredits } from "@/lib/program-designations";
 import { searchSubjects, type Hit } from "@/lib/subject-search";
 import { candidates, catalogFor } from "@/lib/program-courses";
@@ -47,13 +53,11 @@ import { suggestions } from "@/lib/advisor";
 import { normalCode, validCourse } from "@/lib/import";
 import {
   areas,
-  catalog as originalCatalog,
   reference,
   matchesCourse,
   aiSource,
   sourceLink,
   reviewNote,
-  beforeFirst,
 } from "@/lib/catalog";
 import { fields, fitPreferences } from "@/lib/recommender";
 import { ExternalLink, Search } from "lucide-react";
@@ -181,10 +185,6 @@ export function Planner({
       c = planned(p).find((x) => x.id === id);
     if (!c || !dest || dest.leave || dest.courses.some((x) => x.id === id))
       return;
-    if (beforeFirst(c.code, dest.year)) {
-      fail("최초 개설 예정일 이전 학기로 옮길 수 없습니다.");
-      return;
-    }
     if (dest.courses.some((x) => x.code === c.code)) {
       fail("해당 학기에 이미 추가한 과목입니다.");
       return;
@@ -671,8 +671,7 @@ export function Explore({
   save,
   go,
   destination,
-  upcomingOnly = false,
-}: Props & { destination?: string; upcomingOnly?: boolean }) {
+}: Props & { destination?: string }) {
   const p = activePlan(d);
   const [message, note] = useState("");
   const [browse, setBrowse] = useState(false);
@@ -683,27 +682,22 @@ export function Explore({
     [level, year] = useState(""),
     [term, season] = useState(""),
     [dept, department] = useState(""),
+    [area, setArea] = useState(""),
+    [past, showPast] = useState(false),
+    [offeredOnly, setOfferedOnly] = useState(false),
     [dest, select] = useState(destination || upcoming(p)[0]?.id || "");
-  // 모든 학과가 선택한 학적의 연도별 후보와 2027 개설 예정 과목을 같은 방식으로 탐색한다.
+  // 모든 학과가 선택한 학적의 연도별 후보를 같은 방식으로 탐색한다.
   const program = programFor(d.profile);
-  const catalog = useMemo(() => {
-    const base = program && !upcomingOnly ? candidates(program) : [];
-    const codes = new Set(base.map((c) => c.code));
-    return base.concat(
-      originalCatalog.filter(
-        (c) => reference(c.code)?.first && !codes.has(c.code),
-      ),
-    );
-  }, [program, upcomingOnly]);
+  const catalog = useMemo(() => (program ? candidates(program) : []), [program]);
   const list = useMemo(() => suggestions(d, catalog), [d, catalog]);
   const disciplines = (x: Subject) =>
     x.department ||
     (x.category.startsWith("전공")
       ? program?.department ?? "전공"
       : x.category === "미분류"
-        ? "기타 학과·미분류"
+        ? (departmentOf(x.code) ?? "기타 학과")
         : "교양 및 공통");
-  const [group, setGroup] = useState(upcomingOnly ? "2027 개설 예정" : "전체");
+  const [group, setGroup] = useState("전체");
   const [field, setField] = useState("");
   const [hide, setHide] = useState(false);
   const rank = useMemo(
@@ -720,8 +714,7 @@ export function Explore({
     "내 전공": (c) => c.category.startsWith("전공"),
     "교양 및 공통": (c) =>
       !c.category.startsWith("전공") && c.category !== "미분류",
-    "기타 학과·미분류": (c) => c.category === "미분류",
-    "2027 개설 예정": (c) => !!reference(c.code)?.first,
+    "다른 학과": (c) => c.category === "미분류",
     "교양 교차인정": (c) =>
       !!reference(c.code)?.cross ||
       !!(program && crossCredits(program)[c.code]),
@@ -737,19 +730,35 @@ export function Explore({
   function sectionProps(code:string,credits:number) {
     const choices=sectionChoices(schedule,code,s?.courses??[]);
     const selected=choices.find(x=>x.meeting.section===sections[code] && !x.conflict && (credits<0||credits===x.credits));
-    return {choices,code,credits,selected:selected?.meeting,simulation:schedule?.simulation,unassigned:s?.courses.some(c=>!c.meeting)};
+    return {choices,code,credits,selected:selected?.meeting,simulation:schedule?.simulation,term:schedule?.sourceTerm,unassigned:s?.courses.some(c=>!c.meeting)};
   }
   const selectedYear = s?.year ?? 2026;
   const directory = useMemo(
     () => searchSubjects("", selectedYear, catalogFor(d.profile)),
     [d.profile, selectedYear],
   );
+  // 2026 요람에도, 2026 편람에도 없는 과목은 폐지됐을 수 있어 기본으로 숨긴다.
+  const stale = (hit: Hit) =>
+    hit.year !== undefined &&
+    hit.year < 2026 &&
+    !(hit.c.code && offeredTerms(hit.c.code).size);
+  // 학정번호로 직접 찾으면 옛 과목도 보여 준다.
+  const typedCode = /^[A-Z]{3}\d/.test(normalCode(q)) ? normalCode(q) : "";
+  const visible = (c: Subject, hit?: Hit) =>
+    (past ||
+      !hit ||
+      !stale(hit) ||
+      (!!typedCode && c.code.startsWith(typedCode))) &&
+    (!offeredOnly || offeredTerms(c.code).size > 0) &&
+    (!area || c.area === area);
   const subjects = useMemo(() => {
     const codes = new Set(catalog.map((c) => c.code));
-    return catalog.concat(
-      directory.filter((hit) => !codes.has(hit.c.code)).map((hit) => hit.c),
+    return catalog.filter((c) => visible(c)).concat(
+      directory
+        .filter((hit) => !codes.has(hit.c.code) && visible(hit.c, hit))
+        .map((hit) => hit.c),
     );
-  }, [catalog, directory]);
+  }, [catalog, directory, past, offeredOnly, area]);
   const hits = useMemo(
     () =>
       q.trim()
@@ -768,10 +777,10 @@ export function Explore({
   );
   type Row = { c: Subject; seen: boolean; reason: string; hit?: Hit };
   const all: Row[] = list.filter(
-    ({ c }) => matched.has(c.code) || matchesCourse(c, q),
+    ({ c }) => (matched.has(c.code) || matchesCourse(c, q)) && visible(c),
   );
   for (const hit of hits) {
-    if (regular.has(hit.c.code)) continue;
+    if (regular.has(hit.c.code) || !visible(hit.c, hit)) continue;
     all.push({
       c: hit.c,
       hit,
@@ -787,7 +796,7 @@ export function Explore({
       (!level || String(c.yearLevel) === level) &&
       (!term ||
         c.offered?.includes(term) ||
-        (term === "1학기" && reference(c.code)?.first)) &&
+        offeredTerms(c.code).has("2026-" + term)) &&
       (!dept || disciplines(c) === dept),
   );
   if (q.trim() || rank)
@@ -821,6 +830,9 @@ export function Explore({
     year("");
     season("");
     department("");
+    setArea("");
+    showPast(false);
+    setOfferedOnly(false);
     setField("");
     setHide(false);
   };
@@ -889,6 +901,7 @@ export function Explore({
                 department,
                 [...new Set(subjects.map(disciplines))],
               ],
+              ["교양 영역", area, setArea, areas],
               ["이수 구분", cat, filter, categories],
               ["학년", level, year, ["1", "2", "3", "4"]],
               ["편성 학기", term, season, ["1학기", "2학기"]],
@@ -896,7 +909,7 @@ export function Explore({
           ).map(([label, value, set, values]) => (
             <select
               key={label}
-              aria-label={label}
+              aria-label={label === "교양 영역" ? "교양 영역 필터" : label}
               value={value}
               onChange={(e) => set(e.target.value)}
             >
@@ -930,6 +943,22 @@ export function Explore({
               onChange={(e) => setHide(e.target.checked)}
             />
             이수·계획 과목 숨기기
+          </label>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={offeredOnly}
+              onChange={(e) => setOfferedOnly(e.target.checked)}
+            />
+            2026년 개설 과목만
+          </label>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={past}
+              onChange={(e) => showPast(e.target.checked)}
+            />
+            2026 요람에 없는 옛 과목 포함
           </label>
           <button type="button" onClick={clear} className="catalog-link">
             필터 초기화
@@ -977,11 +1006,9 @@ export function Explore({
       </div>
       <small className="muted">
         {s && schedule && (schedule.simulation ? schedule.sourceTerm+" 분반으로 만든 모의 시간표입니다. " : "선택한 학기의 분반을 표시합니다. ")}
-        {group === "2027 개설 예정"
-          ? "2027년 1학기 최초 개설 안내에 실린 과목입니다. 이후 학기 개설 여부는 미정입니다."
-          : group === "교양 교차인정"
-            ? "2026 대학요람 기준 최대 2과목(6학점)까지 인정됩니다. 소속·학번별 인정 여부를 확인하세요."
-            : "학기는 교육과정상 권장 시기입니다. 실제 개설은 연세포탈에서 확인하세요."}
+        {group === "교양 교차인정"
+          ? "2026 대학요람 기준 최대 2과목(6학점)까지 인정됩니다. 소속·학번별 인정 여부를 확인하세요."
+          : "개설 학기는 2026년 수강편람 기준입니다. 2027년 개설은 연세포탈에서 확인하세요."}
         {group === "전체" &&
           " 요람에서 찾은 과목은 추가 전에 학점과 이수 구분을 확인하세요."}
         {field && " 관심 분야 관련도순으로 정렬합니다."}
@@ -1025,8 +1052,6 @@ export function Explore({
                 );
               if (s.courses.some((c) => normalCode(c.code) === code))
                 return note("이미 이 학기에 추가된 과목입니다.");
-              if (beforeFirst(code, s.year))
-                return note("최초 개설 예정일 이전입니다.");
               if (code !== picked?.code && catalog.some((c) => c.code === code))
                 return note(
                   "목록에 있는 학정번호입니다. 위 검색창에서 찾아 추가하세요.",
@@ -1140,8 +1165,13 @@ export function Explore({
           const ref = hit ? undefined : reference(c.code),
             record = history[2026].records[c.code],
             [url, source] = hit?.url
-              ? [hit.url, hit.year + " 대학요람"]
-              : ref?.first || ref?.page
+              ? [
+                  hit.url,
+                  hit.year +
+                    " 대학요람" +
+                    (stale(hit) ? " · 2026 요람 미수록" : ""),
+                ]
+              : ref?.page
                 ? sourceLink(c.code)
                 : record
                   ? [bulletinLink(2026, record[2], record[3]), "2026 대학요람"]
@@ -1151,12 +1181,15 @@ export function Explore({
                         "교과과정표",
                       ]
                     : sourceLink(c.code, s?.year);
-          const early = s && beforeFirst(c.code, s.year);
-          const status = ref?.first
-            ? ref.first + "년 1학기 개설 예정"
-            : c.offered?.length
-              ? c.offered.join(" · ") + " 권장"
-              : "편성 학기 미확인";
+          const opened = [...offeredTerms(c.code)]
+            .sort()
+            .map(([t, n]) => t.slice(5) + " " + n + "분반");
+          const status = [
+            opened.length ? "2026년 " + opened.join(" · ") : "2026년 개설 기록 없음",
+            c.offered?.length ? c.offered.join(" · ") + " 권장" : "",
+          ]
+            .filter(Boolean)
+            .join(" · ");
           return (
             <div key={hit?.key ?? c.code} className="split result">
               <div>
@@ -1165,19 +1198,19 @@ export function Explore({
                   <small className="muted">{c.code || "학정번호 확인"}</small>
                 </h3>
                 <div className="muted">
-                  {hit && !c.department
-                    ? hit.group || c.area || "대학요람"
+                  {hit && !c.department && hit.group
+                    ? hit.group
                     : disciplines(c)}{" "}
                   · {c.credits < 0 ? "학점 확인" : c.credits + "학점"} ·{" "}
                   {ref?.review || !program
                     ? "인정 확인 필요"
-                    : c.category}{" "}
+                    : c.category === "미분류"
+                      ? "이수 구분 확인"
+                      : c.category}{" "}
                   {ref?.passOnly && " · P/NP"}
                 </div>
                 <div className="catalog-meta">
-                  <span className={ref?.first ? "catalog-announced" : ""}>
-                    {status}
-                  </span>
+                  <span>{status}</span>
                   {(hit ?? matched.get(c.code))?.alias && (
                     <span>
                       검색한 이름 · {(hit ?? matched.get(c.code))?.alias}
@@ -1218,19 +1251,14 @@ export function Explore({
                       : (reason || c.area) + " 관련"}
                   </small>
                 )}
-                {early && (
-                  <small className="catalog-warning">
-                    선택한 학기는 최초 개설 예정일보다 이릅니다.
-                  </small>
-                )}
-                {options && !early && c.code && (
+                {options && c.code && (
                   <SectionSelect {...options} choose={choice=>selectSection(c.code,choice?.meeting.section)}/>
                 )}
               </div>
               {s && (
                 <button
                   className="btn"
-                  disabled={included || early}
+                  disabled={included}
                   aria-label={c.name + (included ? " 추가됨" : " 추가")}
                   onClick={() =>
                     hit

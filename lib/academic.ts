@@ -1,4 +1,4 @@
-import { beforeFirst, reviewNote, reference, catalog } from "./catalog";
+import { reviewNote, catalog } from "./catalog";
 import { evaluate, gpa } from "./engine";
 import { forProgram } from "./major-scope";
 import { collisionWarnings } from "./timetable";
@@ -145,10 +145,6 @@ export function warnings(s: Semester, d: Data, p: Plan) {
   for (const c of s.courses) {
     const note = reviewNote(c.code);
     if (note) list.push(c.name + " · " + note);
-    if (beforeFirst(c.code, s.year))
-      list.push(c.name + " · 최초 개설 예정일 이전입니다.");
-    else if (reference(c.code)?.first)
-      list.push(c.name + " · 실제 개설 여부를 확인하세요.");
     const offered =
       c.offered ?? catalog.find((x) => x.code === c.code)?.offered;
     if (!c.meeting && offered?.length && !offered.includes(s.term))

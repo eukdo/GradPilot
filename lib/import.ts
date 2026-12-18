@@ -1,4 +1,4 @@
-import { sameName, reference, beforeFirst } from "./catalog";
+import { sameName, reference } from "./catalog";
 import {
   byTitle,
   needsConfirmation,
@@ -187,7 +187,7 @@ function entry(row: Raw, catalog: Subject[], ocr = false): Entry | null {
   if (ocr) notes.push("OCR");
   if (!row.category && match?.department && category.startsWith("전공"))
     notes.push("전공 구분 확인");
-  if (!match && !record && !area && !chapel && !groupFor(name, year))
+  if (!match && !record && !area && !chapel && !groupFor(name, year, code))
     notes.push("목록 외");
   if (
     category === "미분류" ||
@@ -198,7 +198,6 @@ function entry(row: Raw, catalog: Subject[], ocr = false): Entry | null {
     notes.push("이수 구분");
   if (grade === "W") notes.push("수강철회 · 제외");
   if (reference(code)?.review) notes.push("인정 확인");
-  if (year && beforeFirst(code, year)) notes.push("개설 전");
   if (
     (match || record) &&
     !(match && sameName(match, name)) &&

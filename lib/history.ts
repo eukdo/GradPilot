@@ -33,9 +33,33 @@ const labels: Record<string, string> = {
   정보와기술: "정보와 기술",
   체육과건강: "체육과 건강",
 };
+// 대학교양 학정번호의 앞 세 글자는 영역마다 하나로 정해져 있다(2022–2026 요람 교양 표와 대조).
+// 같은 이름이 여러 영역에 실린 과목(명예특임교수강의시리즈, GREAT BOOKS & DEBATE)도 이것으로 가른다.
+const prefixGroups: Record<string, string> = {
+  YCD: "문학과예술",
+  YCE: "인간과역사",
+  YCF: "언어와표현",
+  YCG: "가치와윤리",
+  YCH: "국가와사회",
+  YCI: "지역과세계",
+  YCJ: "논리와수리",
+  YCK: "자연과우주",
+  YCL: "생명과환경",
+  YCS: "정보와기술",
+};
+/** 요람이 있는 가장 가까운 학년도. 2022년 이전 수강 과목은 2022 요람 교양 표로 분류한다. */
+export function editionYear(year: number) {
+  if (history[year]) return year;
+  if (!Number.isFinite(year) || year < 1990 || year > 2100) return;
+  return year < years[years.length - 1] ? years[years.length - 1] : years[0];
+}
 const liberalIndexes = new Map<number, Map<string, Set<string>>>();
-export function groupFor(title: string, year: number) {
-  if (!history[year]) return;
+export function groupFor(title: string, year: number, code = "") {
+  const prefixed = prefixGroups[code.slice(0, 3)];
+  if (prefixed) return prefixed;
+  const y = editionYear(year);
+  if (y === undefined) return;
+  year = y;
   let index = liberalIndexes.get(year);
   if (!index) {
     index = new Map();
@@ -90,34 +114,39 @@ export function byTitle(title: string, year: number) {
   ];
 }
 export function liberalMatches(title: string, year: number) {
+  year = editionYear(year) ?? year;
   return byTitle(title, year).filter((code) =>
     history[year]?.liberalCodes.includes(code),
   );
 }
 export function needsConfirmation(title: string, year: number, code: string) {
-  return !!(
-    groupFor(title, year) && !history[year].liberalCodes.includes(code)
-  );
+  const y = editionYear(year);
+  if (y === undefined || prefixGroups[code.slice(0, 3)]) return false;
+  return !!(groupFor(title, y) && !history[y].liberalCodes.includes(code));
 }
 export function historical(code: string, year: number) {
   if (!history[year] || !Object.hasOwn(history[year].records, code)) return;
   const [name, credits, page] = history[year].records[code];
   return { name, credits: bulletinCredits(code, year, credits), page };
 }
+const knownCode = (code: string, year: number) => {
+  const y = editionYear(year);
+  return y !== undefined && Object.hasOwn(history[y].records, code);
+};
 export function areaFor(title: string, year: number, code: string) {
   if (/^YCA110[1-3]$/.test(code)) return "기독교의 이해";
-  if (code && historical(code, year) && needsConfirmation(title, year, code))
+  if (code && knownCode(code, year) && needsConfirmation(title, year, code))
     return;
-  const group = groupFor(title, year);
+  const group = groupFor(title, year, code);
   if (group === "교양기초" && /^(기독교|성서)/.test(title))
     return "기독교의 이해";
   return group ? labels[group] : undefined;
 }
 export function suggestedCategory(name: string, year: number, code: string) {
   if (/^YCA100[1-8]$/.test(code) && /^(채플|CHAPEL)/i.test(name)) return "채플";
-  if (code && historical(code, year) && needsConfirmation(name, year, code))
+  if (code && knownCode(code, year) && needsConfirmation(name, year, code))
     return "미분류";
-  const group = groupFor(name, year);
+  const group = groupFor(name, year, code);
   if (group === "교양기초" || areaFor(name, year, code) === "기독교의 이해")
     return "공통기초";
   if (group === "자율선택") return "선택교양";

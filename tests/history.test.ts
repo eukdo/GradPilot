@@ -8,8 +8,11 @@ import {
   areaFor,
   byTitle,
   years,
+  suggestedCategory,
 } from "@/lib/history";
 import { generalCatalog } from "@/lib/catalog";
+import { departmentOf } from "@/lib/programs";
+import { offeredTerms } from "@/lib/timetable";
 import { initialProfile } from "@/lib/types";
 import { evaluate, earned } from "@/lib/engine";
 import { parseTranscript, parseDelimited, validCourse } from "@/lib/import";
@@ -130,4 +133,14 @@ test("department-specific names do not supply unverified liberal education codes
     parseTranscript("2026-1\nSLS1115 배드민턴 3 A0", generalCatalog)[0].course
       .area,
   ).toBeUndefined();
+});
+
+test("대학교양 학정번호 접두어로 영역을 정하고 2022년 이전 수강 과목도 분류한다", () => {
+  expect(suggestedCategory("명예특임교수강의시리즈", 2026, "YCD1998")).toBe("필수교양");
+  expect(areaFor("명예특임교수강의시리즈", 2026, "YCD1998")).toBe("문학과 예술");
+  expect(areaFor("GREAT BOOKS & DEBATE", 2025, "YCH1999")).toBe("국가와 사회공동체");
+  expect(suggestedCategory("한국근현대사", 2020, "")).toBe("필수교양");
+  expect(areaFor("한국근현대사", 2020, "")).toBe("인간과 역사");
+  expect(departmentOf("PHI2260")).toBe("철학과");
+  expect(offeredTerms("EEE2010").size).toBeGreaterThan(0);
 });

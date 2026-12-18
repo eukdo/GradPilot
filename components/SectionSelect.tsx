@@ -2,7 +2,7 @@
 import {useMemo,useState} from "react";
 import {type Course, type Semester} from "@/lib/types";
 import {normalCode} from "@/lib/import";
-import {scheduleFor,sectionChoices,type Meeting} from "@/lib/timetable";
+import {offeredTerms,scheduleFor,sectionChoices,type Meeting} from "@/lib/timetable";
 import {useNoticeFeed} from "./TimePlan";
 import {SyllabusButton} from "./Syllabus";
 import "./section-select.css";
@@ -14,12 +14,19 @@ export function useSections(term?: Pick<Semester,"year"|"term">,actualOnly=false
 }
 
 type Choices = ReturnType<typeof sectionChoices>;
-export function SectionSelect({choices,code,credits,selected,choose,simulation,unassigned=false}:{
+// 분반이 없을 때 다른 학기에 열린 기록이 있으면 함께 알려 준다.
+function emptyNote(code:string,term?:string) {
+  if (!code) return "학정번호를 입력하면 분반을 선택할 수 있습니다.";
+  const other=[...offeredTerms(code)].filter(([t])=>t!==term).sort();
+  const lead=term ? term+"에는 개설 기록이 없습니다." : "시간 정보가 있는 분반이 없습니다.";
+  return other.length ? lead+" "+other.map(([t,n])=>t+" "+n+"분반").join(" · ")+"에 열렸습니다." : lead;
+}
+export function SectionSelect({choices,code,credits,selected,choose,simulation,term,unassigned=false}:{
   choices:Choices;code:string;credits:number;selected?:Meeting;
-  choose:(choice?:Choices[number])=>void;simulation?:boolean;unassigned?:boolean;
+  choose:(choice?:Choices[number])=>void;simulation?:boolean;term?:string;unassigned?:boolean;
 }) {
   if (!choices.length && !selected)
-    return <small className="section-empty muted">{code ? "시간 정보가 있는 분반이 없습니다." : "학정번호를 입력하면 분반을 선택할 수 있습니다."}</small>;
+    return <small className="section-empty muted">{emptyNote(code,term)}</small>;
   const first=choices[0]?.meeting;
   const available=choices.filter(x=>!x.conflict && (credits<0 || x.credits===credits));
   const label=(m:Meeting)=>m.section+" · "+m.time+" · "+m.campus;
