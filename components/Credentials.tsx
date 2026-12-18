@@ -182,10 +182,9 @@ export function Credentials({ w, close }: { w: Workspace; close: () => void }) {
               <label className="gp-consent">
                 <input type="checkbox" required />{" "}
                 <span>
-                  계정 생성과 동기화를 위해 아이디, 학적, 성적, 계획 및 설정을
-                  탈퇴 시까지 Supabase 서울 리전에 저장하는 데 동의합니다.
-                  성적표 원본은 전송하지 않습니다. 동의하지 않아도 게스트로
-                  사용할 수 있습니다.
+                  계정 동기화를 위해 아이디, 학적, 성적, 계획, 설정을 탈퇴할
+                  때까지 저장하는 데 동의합니다. 성적표 원본은 서버로 보내지
+                  않으며, 동의하지 않아도 게스트로 쓸 수 있습니다.
                 </span>
               </label>
             </>
