@@ -36,7 +36,7 @@
 .preview {
   padding: 30px;
   background: var(--bg);
-  border-radius: 20px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--line);
 }
 .preview > .split {

@@ -3,14 +3,14 @@
   padding: 20px 22px;
   border: 1px solid var(--line);
   background: var(--surface);
-  border-radius: 14px;
+  border-radius: var(--r-xl);
 }
 .catalog-groups.row {
   gap: 7px;
 }
 .catalog-groups button {
   padding: 7px 12px;
-  border-radius: 20px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--line);
   font-size: 13px;
   color: var(--nav);
@@ -25,15 +25,15 @@
 }
 .catalog-groups button[aria-pressed="true"] {
   color: white;
-  background: #2856cf;
-  border-color: #2856cf;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 .catalog-tools .filters select {
   max-width: 180px;
   min-width: 0;
   text-overflow: ellipsis;
 }
-.catalog-tools .filters input {
+.catalog-tools .filters .search-field {
   min-width: 210px;
 }
 .catalog-link {
@@ -112,4 +112,7 @@
     font-size: 12px;
     gap: 4px 10px;
   }
+}
+.catalog-actions.row {
+  gap: 14px;
 }

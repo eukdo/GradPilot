@@ -55,7 +55,7 @@ import {
   beforeFirst,
 } from "@/lib/catalog";
 import { fields, fitPreferences } from "@/lib/recommender";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Search } from "lucide-react";
 import History from "./History";
 import "./explore.css";
 import { canUse } from "@/lib/access";
@@ -804,25 +804,27 @@ export function Explore({
       <section className="catalog-tools stack">
         <div className="split wrap">
           <h3>{program && program.department + " · "}과목 찾기</h3>
-          {s ? (
-            <button className="btn" onClick={() => setBrowse(true)}>
-              대학요람에서 과목 선택
-            </button>
-          ) : (
-            !destination && (
-              <a className="btn" href="#explore/history">
-                2022–2026 교양·전공 전체 검색
-              </a>
-            )
-          )}
-          <a
-            className="catalog-link"
-            href="https://portal.yonsei.ac.kr/ui/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            연세포탈 수강편람 <ExternalLink />
-          </a>
+          <div className="row wrap catalog-actions">
+            {s ? (
+              <button className="btn" onClick={() => setBrowse(true)}>
+                대학요람에서 과목 선택
+              </button>
+            ) : (
+              !destination && (
+                <a className="btn" href="#explore/history">
+                  2022–2026 교양·전공 전체 검색
+                </a>
+              )
+            )}
+            <a
+              className="catalog-link"
+              href="https://portal.yonsei.ac.kr/ui/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              연세포탈 수강편람 <ExternalLink />
+            </a>
+          </div>
         </div>
         <div className="row wrap catalog-groups">
           {Object.entries(groups).map(([key, check]) => (
@@ -840,16 +842,18 @@ export function Explore({
           ))}
         </div>
         <div className="row wrap filters">
-          <input
-            aria-label="과목명 또는 학정번호 검색"
-            placeholder="전 학과·교양 과목명, 이전 이름, 학정번호"
-            className="grow"
-            value={q}
-            onChange={(e) => {
-              showMore(40);
-              search(e.target.value);
-            }}
-          />
+          <label className="search-field grow">
+            <Search size={16} />
+            <input
+              aria-label="과목명 또는 학정번호 검색"
+              placeholder="전 학과·교양 과목명, 이전 이름, 학정번호"
+              value={q}
+              onChange={(e) => {
+                showMore(40);
+                search(e.target.value);
+              }}
+            />
+          </label>
           {(
             [
               [
