@@ -1,7 +1,7 @@
 "use client";
 import { Logo } from "@/components/ui";
-import { ArrowRight } from "lucide-react";
 import { LegalFooter } from "@/components/LegalFooter";
+import { ArrowRight } from "lucide-react";
 import "./intro.css";
 export default function Intro() {
   return (
