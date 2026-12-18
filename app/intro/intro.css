@@ -1,13 +1,29 @@
 .intro {
   background: var(--surface);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 .intro header {
+  width: 100%;
   max-width: 1224px;
   margin: auto;
   padding: 20px 48px;
 }
 .intro main {
   padding-top: 0;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+/* Center hero + steps in the space left over, keep footer at the bottom */
+.intro-copy {
+  margin-top: auto;
+}
+.intro .steps {
+  margin-bottom: auto;
 }
 .intro-copy {
   text-align: center;
