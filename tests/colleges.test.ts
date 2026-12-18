@@ -24,7 +24,9 @@ function sampleStudent(p: Program, skip?: string) {
   const catalog = catalogFor(profileOf(p));
   const d = designationsFor(p);
   const courses: Course[] = [];
-  for (const slot of [...d.core, ...d.required]) {
+  // 매 학기 듣는 과목(전공실기 등)은 같은 학정번호로 여러 칸을 채우므로 학기를 나눠 넣는다.
+  const taken = new Map<string, number>();
+  for (const slot of [...d.core, ...d.required, ...d.elective]) {
     if (slot[0] === skip) continue;
     // UIC 전공이 필수로 요구하는 UIC 선택 과목(Introduction to Economics 등)은 전공 목록에 없다.
     const subject =
@@ -39,12 +41,14 @@ function sampleStudent(p: Program, skip?: string) {
           }
         : undefined);
     expect(subject, p.year + p.department + " " + slot.join("/")).toBeDefined();
+    const n = taken.get(subject!.code) ?? 0;
+    taken.set(subject!.code, n + 1);
     courses.push({
       ...subject!,
-      id: subject!.code,
+      id: subject!.code + "-" + n,
       grade: "A0",
-      year: p.year + 1,
-      term: "1학기",
+      year: p.year + 1 + Math.floor(n / 2),
+      term: n % 2 ? "2학기" : "1학기",
     });
   }
   return courses;
@@ -71,7 +75,7 @@ test("every college has at least one sample student judged by its own designatio
     if (!sample) continue;
     covered.push(college);
     const d = designationsFor(sample);
-    const slots = [...d.core, ...d.required];
+    const slots = [...d.core, ...d.required, ...d.elective];
     const done = evaluate(profileOf(sample), sampleStudent(sample));
     const specified = done.find((r) => r.id === "specified")!;
     expect(specified.required, college).toBe(slots.length);
@@ -102,10 +106,11 @@ test("every college has at least one sample student judged by its own designatio
       "글로벌인재대학",
       "언더우드국제대학",
       "약학대학",
+      "의과대학",
+      "치과대학",
     ].sort(),
   );
-  // 의과·치과는 예과 표에 본과 과목이 섞여 지정 과목 합계가 공시 학점과 맞지 않으므로
-  // 지정 과목을 추정하지 않고 학점 규칙과 진급·졸업 조건 메모만 보여 준다.
+  // 지정 과목이 없는 과정(의학과·치의학과 본과 등)은 지정 과목 요건을 만들지 않는다.
   for (const college of colleges.filter((c) => !covered.includes(c)))
     for (const p of programs.filter((p) => p.college === college))
       expect(

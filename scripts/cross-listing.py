@@ -14,9 +14,14 @@ Two kinds of data:
     For every edition the script looks for the clause's marker text (spaces ignored)
     and keeps the rule for that cohort only when the marker is there; codes listed
     with `find` are kept only when that edition names them near the marker.
+
+Rule text is read from the edition PDF with poppler's pdftotext when the PDF sits in the
+cache (tmp/pdfs/yonsei{year}.pdf, yonsei26.pdf): the 2024·2025 page cache moves numbers
+and course codes around, which dropped code lists such as 시스템생물학's. Without the
+PDF the page cache is used as before.
 """
 from pathlib import Path
-import json, re, sys
+import json, re, shutil, subprocess, sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "tmp/pdfs")
 read = lambda p: json.loads(Path(p).read_text(encoding="utf8"))
@@ -96,7 +101,7 @@ RULES = [
          find=["PSY4114", "PSY3103", "SOW3103", "SOW4111", "SOW3117"], window=300, maxCourses=2, maxCredits=6,
          text="심리학과·사회복지학과 지정 과목 중 최대 2과목(6학점)을 전공선택으로 인정"),
     dict(id="bio", department="시스템생물학과", marker=["시스템생물학전공선택과목으로인정"],
-         find=["CHE2103", "CHE3110", "BCH3108", "BCH4112", "BCH3123", "BTE2201", "BTE4402"], window=400,
+         find=["CHE2103", "CHE3110", "BCH3108", "BCH4112", "BCH3123", "BTE2201", "BTE4402"], window=700,
          text="화학·생화학·생명공학 전공의 지정 과목은 시스템생물학 전공선택으로 인정(서로 중복 수강 불가 과목은 학과 확인)"),
 ]
 # 사회과학대학 공통과목(SOS): 2025학번부터 학과별 최대 인정 범위 안에서 졸업 심사 시 자동으로 전공선택 인정.
@@ -106,6 +111,19 @@ for dept, courses in [("정치외교학과", 3), ("행정학과", 5), ("언론�
                       prefixes=["SOS"], since=2025, maxCourses=courses, maxCredits=courses * 3,
                       text="사회과학대학 공통과목은 최대 " + str(courses) + "과목(" + str(courses * 3)
                       + "학점)까지 전공선택으로 인정(2025학번부터, 세부 영역별 한도는 학과 확인)"))
+
+
+PDF = {2022: "yonsei2022.pdf", 2023: "yonsei2023.pdf", 2024: "yonsei2024.pdf", 2025: "yonsei2025.pdf",
+       2026: "yonsei26.pdf"}
+
+
+def prose(year, pages):
+    """Page texts for rule markers: pdftotext reading order when possible."""
+    pdf = root / PDF[year]
+    if not pdf.exists() or not shutil.which("pdftotext"):
+        return pages
+    text = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, check=True).stdout.decode("utf8")
+    return {str(i + 1): t for i, t in enumerate(text.split("\f")) if t.strip()}
 
 
 def edition(year):
@@ -122,7 +140,7 @@ def edition(year):
             key = "|".join([s["header"] or "", " ".join(s["prefixes"]), str(s["pages"][0])])
             tables[key] = found
     text, starts = "", []
-    for pg, t in sorted(pages.items(), key=lambda x: int(x[0])):
+    for pg, t in sorted(prose(year, pages).items(), key=lambda x: int(x[0])):
         starts.append((len(text), int(pg)))
         text += squash(t)
     page_at = lambda i: max(p for at, p in starts if at <= i)
