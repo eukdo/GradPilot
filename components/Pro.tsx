@@ -61,6 +61,11 @@ export function PlanPanel() {
                 : "Pro"}
         </span>
       </div>
+      {a.testMode && (
+        <p className="pro-test" role="note">
+          테스트 결제 모드예요. 카드를 등록해도 실제로 청구되지 않아요.
+        </p>
+      )}
       {pro && sub ? (
         <>
           <p className="muted">

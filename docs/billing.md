@@ -46,6 +46,7 @@
    supabase secrets set TOSS_SECRET_KEY=test_sk_... PRO_PRICE_KRW=4900 BILLING_CRON_SECRET=$(openssl rand -hex 32)
    supabase functions deploy gradpilot-billing
    ```
+   `supabase/config.toml`에서 이 함수는 `verify_jwt = false`입니다. 갱신 예약 호출에는 사용자 토큰이 없으므로 함수가 직접 `x-cron-secret` 또는 사용자 토큰을 확인합니다.
    운영 도메인이 바뀌면 함수 안의 허용 출처 목록도 바꿉니다.
 4. 앱 환경 변수: `NEXT_PUBLIC_BILLING=1`, `NEXT_PUBLIC_TOSS_CLIENT_KEY=test_ck_...`, `NEXT_PUBLIC_PRO_PRICE_KRW=4900` 후 다시 빌드합니다.
 5. 매일 갱신 호출을 예약합니다. Supabase SQL Editor에서 `pg_cron`, `pg_net` 확장을 켠 뒤 실행합니다(비밀값은 Vault에 저장).
