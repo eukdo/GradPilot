@@ -63,6 +63,7 @@ export const snapshot = z
       track: label,
       scale: z.union([z.literal(4.3), z.literal(4.5)]),
       transfer: z.number().int().min(0).max(6).optional(),
+      nickname: z.string().max(20).optional(),
     }),
     courses,
     plans: z

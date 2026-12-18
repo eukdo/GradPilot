@@ -60,6 +60,7 @@ export type Profile = {
   track: string;
   scale: 4.3 | 4.5;
   transfer?: number;
+  nickname?: string;
 };
 export type Semester = {
   id: string;
@@ -98,6 +99,19 @@ export const initialProfile: Profile = {
   track: "단일전공",
   scale: 4.3,
 };
+// Name shown in the app chrome, as [name, suffix]. The suffix (admission
+// year) stays visible when a long department name is cut. The login ID stays
+// on the account screen only.
+export function displayParts(p: Profile, fallback: string): [string, string] {
+  const nickname = p.nickname?.trim();
+  if (nickname) return [nickname, ""];
+  if (p.department && p.department !== "학과 미설정" && p.year)
+    return [p.department, `${String(p.year).slice(-2)}학번`];
+  return [fallback, ""];
+}
+export function displayName(p: Profile, fallback: string) {
+  return displayParts(p, fallback).filter(Boolean).join(" ");
+}
 export const uid = () => crypto.randomUUID();
 export const termKey = (x: { year: number; term: string }) =>
   x.year * 4 + seasons.indexOf(x.term as (typeof seasons)[number]);
