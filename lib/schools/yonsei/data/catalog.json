@@ -6,7 +6,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -16,7 +18,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -26,7 +30,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -36,7 +42,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -46,7 +54,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -56,7 +66,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -66,7 +78,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -76,7 +90,10 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -86,7 +103,10 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -96,7 +116,10 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -106,7 +129,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -117,7 +142,9 @@
     "level": 4000,
     "yearLevel": 4,
     "department": "전기전자공학부",
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "EEE4423",
@@ -126,7 +153,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -136,7 +165,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -146,7 +177,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -156,7 +189,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -166,7 +201,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -176,7 +213,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -186,7 +225,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -196,7 +237,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -206,7 +249,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -216,7 +261,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -226,7 +273,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -236,7 +285,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -246,7 +297,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -256,7 +309,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -266,7 +321,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -276,7 +333,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -286,7 +345,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -296,7 +357,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -306,7 +369,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -316,7 +381,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -326,7 +393,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -336,7 +405,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -346,7 +417,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -357,7 +430,9 @@
     "level": 3000,
     "department": "전기전자공학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "EEE3350",
@@ -366,7 +441,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -376,7 +453,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -386,7 +465,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -396,7 +477,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -406,7 +489,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -416,7 +501,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -426,7 +513,9 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 3,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -436,7 +525,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -446,7 +537,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -456,7 +549,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -466,7 +561,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -476,7 +573,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -486,7 +585,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -496,7 +597,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -506,7 +609,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -516,7 +621,9 @@
     "credits": 3,
     "level": 4000,
     "yearLevel": 4,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "전기전자공학부"
   },
   {
@@ -526,7 +633,9 @@
     "credits": 3,
     "level": 1000,
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -535,7 +644,10 @@
     "category": "채플",
     "credits": 0.5,
     "level": 1000,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -546,7 +658,9 @@
     "level": 1000,
     "yearLevel": 1,
     "department": "교양·기초",
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "MAT1011",
@@ -556,7 +670,9 @@
     "level": 1000,
     "area": "논리와 수리",
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -567,7 +683,9 @@
     "level": 1000,
     "area": "논리와 수리",
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -578,7 +696,9 @@
     "level": 1000,
     "area": "논리와 수리",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -589,7 +709,9 @@
     "level": 1000,
     "area": "논리와 수리",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -599,7 +721,9 @@
     "credits": 3,
     "level": 2000,
     "area": "논리와 수리",
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -609,7 +733,9 @@
     "credits": 3,
     "level": 2000,
     "area": "논리와 수리",
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -620,7 +746,9 @@
     "level": 1000,
     "area": "정보와 기술",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -631,7 +759,9 @@
     "level": 1000,
     "area": "자연과 우주",
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -642,7 +772,9 @@
     "level": 1000,
     "area": "자연과 우주",
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -653,7 +785,9 @@
     "level": 1000,
     "area": "자연과 우주",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -664,7 +798,9 @@
     "level": 1000,
     "area": "자연과 우주",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -675,7 +811,9 @@
     "level": 1000,
     "area": "생명과 환경",
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -686,7 +824,9 @@
     "level": 1000,
     "area": "생명과 환경",
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -697,7 +837,9 @@
     "level": 1000,
     "area": "생명과 환경",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -708,7 +850,9 @@
     "level": 1000,
     "area": "생명과 환경",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -719,7 +863,9 @@
     "level": 1000,
     "area": "생명과 환경",
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -730,7 +876,9 @@
     "level": 1000,
     "area": "생명과 환경",
     "yearLevel": 1,
-    "offered": ["1학기"],
+    "offered": [
+      "1학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -741,7 +889,9 @@
     "level": 1000,
     "area": "생명과 환경",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -752,7 +902,9 @@
     "level": 1000,
     "area": "생명과 환경",
     "yearLevel": 1,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "교양·기초"
   },
   {
@@ -793,7 +945,10 @@
     "level": 3000,
     "area": "국가와 사회공동체",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -804,7 +959,10 @@
     "level": 3000,
     "area": "국가와 사회공동체",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -815,7 +973,10 @@
     "level": 3000,
     "area": "국가와 사회공동체",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -826,7 +987,10 @@
     "level": 3000,
     "area": "국가와 사회공동체",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -837,7 +1001,10 @@
     "level": 3000,
     "area": "국가와 사회공동체",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -848,7 +1015,10 @@
     "level": 3000,
     "area": "국가와 사회공동체",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -859,7 +1029,10 @@
     "level": 2000,
     "area": "지역사회와 세계",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -870,7 +1043,10 @@
     "level": 2000,
     "area": "지역사회와 세계",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -881,7 +1057,10 @@
     "level": 2000,
     "area": "지역사회와 세계",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -892,7 +1071,10 @@
     "level": 3000,
     "area": "지역사회와 세계",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -903,7 +1085,10 @@
     "level": 3000,
     "area": "지역사회와 세계",
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -914,7 +1099,10 @@
     "level": 3000,
     "area": "지역사회와 세계",
     "yearLevel": 3,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -924,7 +1112,10 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -934,7 +1125,10 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -944,7 +1138,10 @@
     "credits": 3,
     "level": 3000,
     "yearLevel": 2,
-    "offered": ["1학기", "2학기"],
+    "offered": [
+      "1학기",
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -954,7 +1151,9 @@
     "credits": 3,
     "level": 2000,
     "yearLevel": 2,
-    "offered": ["2학기"],
+    "offered": [
+      "2학기"
+    ],
     "department": "공과대학 공통"
   },
   {
@@ -965,7 +1164,9 @@
     "level": 1000,
     "department": "학부대학",
     "yearLevel": 1,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "EEE3551",
@@ -975,7 +1176,9 @@
     "level": 3000,
     "department": "전기전자공학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "EEE4625",
@@ -985,7 +1188,9 @@
     "level": 4000,
     "department": "전기전자공학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS1100",
@@ -995,7 +1200,9 @@
     "level": 1000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 1,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS1103",
@@ -1005,7 +1212,9 @@
     "level": 1000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 1,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS1102",
@@ -1015,7 +1224,9 @@
     "level": 1000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 1,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS2101",
@@ -1025,7 +1236,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS2103",
@@ -1035,7 +1248,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS2106",
@@ -1045,7 +1260,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS2109",
@@ -1055,7 +1272,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS2250",
@@ -1065,7 +1284,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS2105",
@@ -1075,7 +1296,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS2107",
@@ -1085,7 +1308,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS2111",
@@ -1095,7 +1320,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3103",
@@ -1105,7 +1332,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3101",
@@ -1115,7 +1344,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS2230",
@@ -1125,7 +1356,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS3102",
@@ -1135,7 +1368,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS3109",
@@ -1145,7 +1380,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS3120",
@@ -1155,7 +1392,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS3205",
@@ -1165,7 +1404,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS3208",
@@ -1175,7 +1416,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS3301",
@@ -1185,7 +1428,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS3108",
@@ -1195,7 +1440,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3105",
@@ -1205,7 +1452,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3106",
@@ -1215,7 +1464,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3107",
@@ -1225,7 +1476,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3116",
@@ -1235,7 +1488,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3135",
@@ -1245,7 +1500,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3201",
@@ -1255,7 +1512,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3210",
@@ -1265,7 +1524,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS3400",
@@ -1275,7 +1536,9 @@
     "level": 3000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4106",
@@ -1285,7 +1548,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4108",
@@ -1295,7 +1560,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4109",
@@ -1305,7 +1572,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4117",
@@ -1315,7 +1584,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4118",
@@ -1325,7 +1596,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4119",
@@ -1335,7 +1608,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4131",
@@ -1345,7 +1620,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4133",
@@ -1355,7 +1632,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4150",
@@ -1365,7 +1644,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4160",
@@ -1375,7 +1656,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4101",
@@ -1385,7 +1668,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "CAS4102",
@@ -1395,7 +1680,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4104",
@@ -1405,7 +1692,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4107",
@@ -1415,7 +1704,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4121",
@@ -1425,7 +1716,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4151",
@@ -1435,7 +1728,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4201",
@@ -1445,7 +1740,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4140",
@@ -1455,7 +1752,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS2201",
@@ -1465,7 +1764,9 @@
     "level": 2000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4155",
@@ -1475,7 +1776,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4205",
@@ -1485,7 +1788,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "CAS4401",
@@ -1495,7 +1800,9 @@
     "level": 4000,
     "department": "첨단컴퓨팅학부",
     "yearLevel": 4,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SIT1001",
@@ -1505,7 +1812,9 @@
     "level": 1000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT2101",
@@ -1515,7 +1824,9 @@
     "level": 2000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT2102",
@@ -1525,7 +1836,9 @@
     "level": 2000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT2103",
@@ -1535,7 +1848,9 @@
     "level": 2000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT1014",
@@ -1545,7 +1860,9 @@
     "level": 1000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT3010",
@@ -1555,7 +1872,9 @@
     "level": 3000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT2001",
@@ -1565,7 +1884,9 @@
     "level": 2000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SIT3018",
@@ -1575,7 +1896,9 @@
     "level": 3000,
     "department": "첨단융합공학부",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "IIT3104",
@@ -1585,7 +1908,9 @@
     "level": 3000,
     "department": "IT융합공학전공",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "IIT3016",
@@ -1595,7 +1920,9 @@
     "level": 3000,
     "department": "IT융합공학전공",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "IIT3003",
@@ -1605,7 +1932,9 @@
     "level": 3000,
     "department": "IT융합공학전공",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SIT3020",
@@ -1615,7 +1944,9 @@
     "level": 3000,
     "department": "첨단융합공학부",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SIT4202",
@@ -1625,7 +1956,9 @@
     "level": 4000,
     "department": "첨단융합공학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT4201",
@@ -1635,7 +1968,9 @@
     "level": 4000,
     "department": "첨단융합공학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT2002",
@@ -1645,7 +1980,9 @@
     "level": 2000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SIT2005",
@@ -1655,7 +1992,9 @@
     "level": 2000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SIT2006",
@@ -1665,7 +2004,9 @@
     "level": 2000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SIT3012",
@@ -1675,7 +2016,9 @@
     "level": 3000,
     "department": "첨단융합공학부",
     "yearLevel": 1,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "IIT3017",
@@ -1685,7 +2028,9 @@
     "level": 3000,
     "department": "IT융합공학전공",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "IIT3301",
@@ -1695,7 +2040,9 @@
     "level": 3000,
     "department": "IT융합공학전공",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "IIT3004",
@@ -1705,7 +2052,9 @@
     "level": 3000,
     "department": "IT융합공학전공",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "IIT3302",
@@ -1715,7 +2064,9 @@
     "level": 3000,
     "department": "IT융합공학전공",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT3015",
@@ -1725,7 +2076,9 @@
     "level": 3000,
     "department": "첨단융합공학부",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT4312",
@@ -1735,7 +2088,9 @@
     "level": 4000,
     "department": "첨단융합공학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "IIT4316",
@@ -1745,7 +2100,9 @@
     "level": 4000,
     "department": "IT융합공학전공",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "IIT4317",
@@ -1755,7 +2112,9 @@
     "level": 4000,
     "department": "IT융합공학전공",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT3025",
@@ -1765,7 +2124,9 @@
     "level": 3000,
     "department": "첨단융합공학부",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT4308",
@@ -1775,7 +2136,9 @@
     "level": 4000,
     "department": "첨단융합공학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SIT4204",
@@ -1785,7 +2148,9 @@
     "level": 4000,
     "department": "첨단융합공학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "IIT4002",
@@ -1795,7 +2160,9 @@
     "level": 4000,
     "department": "IT융합공학전공",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "IIT4311",
@@ -1805,7 +2172,9 @@
     "level": 4000,
     "department": "IT융합공학전공",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "IIT4318",
@@ -1815,7 +2184,9 @@
     "level": 4000,
     "department": "IT융합공학전공",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SCT3001",
@@ -1825,7 +2196,9 @@
     "level": 3000,
     "department": "지능형반도체전공",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SCT3002",
@@ -1835,7 +2208,9 @@
     "level": 3000,
     "department": "지능형반도체전공",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SCT3004",
@@ -1845,7 +2220,9 @@
     "level": 3000,
     "department": "지능형반도체전공",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SCT3307",
@@ -1855,7 +2232,9 @@
     "level": 3000,
     "department": "지능형반도체전공",
     "yearLevel": 2,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SCT3303",
@@ -1865,7 +2244,9 @@
     "level": 3000,
     "department": "지능형반도체전공",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SCT3003",
@@ -1875,7 +2256,9 @@
     "level": 3000,
     "department": "지능형반도체전공",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SCT3308",
@@ -1885,7 +2268,9 @@
     "level": 3000,
     "department": "지능형반도체전공",
     "yearLevel": 2,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SCT4318",
@@ -1895,7 +2280,9 @@
     "level": 4000,
     "department": "지능형반도체전공",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SCT4317",
@@ -1905,7 +2292,9 @@
     "level": 4000,
     "department": "지능형반도체전공",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SCT4001",
@@ -1915,7 +2304,9 @@
     "level": 4000,
     "department": "지능형반도체전공",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SCT4002",
@@ -1925,7 +2316,9 @@
     "level": 4000,
     "department": "지능형반도체전공",
     "yearLevel": 3,
-    "offered": ["1학기"]
+    "offered": [
+      "1학기"
+    ]
   },
   {
     "code": "SIT4313",
@@ -1935,7 +2328,9 @@
     "level": 4000,
     "department": "첨단융합공학부",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SCT4314",
@@ -1945,7 +2340,9 @@
     "level": 4000,
     "department": "지능형반도체전공",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SCT4315",
@@ -1955,7 +2352,9 @@
     "level": 4000,
     "department": "지능형반도체전공",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "SCT4316",
@@ -1965,7 +2364,9 @@
     "level": 4000,
     "department": "지능형반도체전공",
     "yearLevel": 3,
-    "offered": ["2학기"]
+    "offered": [
+      "2학기"
+    ]
   },
   {
     "code": "RUS3127",
