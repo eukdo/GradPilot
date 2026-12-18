@@ -57,7 +57,8 @@ import { fields, fitPreferences } from "@/lib/recommender";
 import { ExternalLink } from "lucide-react";
 import History from "./History";
 import "./explore.css";
-import { canUse } from "@/lib/access";
+import { useAccess } from "@/lib/entitlement";
+import { ProTag } from "./Pro";
 import { Bar, Button, Modal } from "./ui";
 type Props = {
   data: Data;
@@ -95,6 +96,7 @@ export function Planner({
   startAI,
 }: Props & { startAI?: boolean }) {
   const p = activePlan(d);
+  const access = useAccess();
   const [editingSection,editSection]=useState("");
   const sectionTerm=p.semesters.find(s=>s.courses.some(c=>c.id===editingSection));
   const sectionCourse=sectionTerm?.courses.find(c=>c.id===editingSection);
@@ -245,14 +247,24 @@ export function Planner({
           )}
         </div>
         <div className="row wrap">
-          {canUse("compare") && (
-            <button className="btn" onClick={() => set("compare")}>
-              계획 비교
-            </button>
-          )}
-          {hasCurriculum(d.profile) && canUse("autoPlan") && (
-            <button className="btn" onClick={() => set("auto")}>
+          <button
+            className="btn"
+            onClick={() =>
+              access.can("compare") ? set("compare") : access.upsell()
+            }
+          >
+            계획 비교
+            {!access.can("compare") && <ProTag />}
+          </button>
+          {hasCurriculum(d.profile) && (
+            <button
+              className="btn"
+              onClick={() =>
+                access.can("autoPlan") ? set("auto") : access.upsell()
+              }
+            >
               AI 수강 설계
+              {!access.can("autoPlan") && <ProTag />}
             </button>
           )}
           <Button onClick={() => edit(nextSemester(d))}>
@@ -549,7 +561,7 @@ export function Planner({
           />
         </Modal>
       )}
-      {mode === "compare" && (
+      {mode === "compare" && access.can("compare") && (
         <Modal title="계획 비교" close={close} wide>
           <div className="stack">
             {d.plans.length === 1 &&
@@ -567,7 +579,7 @@ export function Planner({
           </div>
         </Modal>
       )}
-      {mode === "auto" && <AutoPlan data={d} close={close} create={create} />}
+      {mode === "auto" && access.can("autoPlan") && <AutoPlan data={d} close={close} create={create} />}
       {mode === "delete" && (
         <Modal title="계획 삭제" close={close}>
           <div className="stack">

@@ -1,4 +1,6 @@
 "use client";
+import { useAccess } from "@/lib/entitlement";
+import { ProTag } from "./Pro";
 import { useId, useState } from "react";
 import {
   ArrowUpRight,
@@ -588,7 +590,9 @@ export function Requirements({
   const [project, set] = useState(false);
   const [busy, loading] = useState(false),
     [failed, error] = useState(false);
+  const access = useAccess();
   async function download() {
+    if (!access.can("report")) return access.upsell();
     loading(true);
     error(false);
     try {
@@ -620,6 +624,7 @@ export function Requirements({
         </div>
         <button className="btn no-print" disabled={busy} onClick={download}>
           {busy ? "생성 중…" : "PDF 다운로드"}
+          {!access.can("report") && <ProTag />}
         </button>
         {failed && (
           <button className="btn no-print" onClick={() => window.print()}>

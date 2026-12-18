@@ -41,6 +41,8 @@ import {
 import Account from "@/components/Account";
 import Courses from "@/components/Courses";
 import Simulator from "@/components/Simulator";
+import { ProLocked, ProTag } from "@/components/Pro";
+import { EntitlementProvider, useAccess, useEntitlement } from "@/lib/entitlement";
 import { Planner, Explore } from "@/components/Planner";
 const links = [
   "홈",
@@ -290,6 +292,7 @@ function Shell({ w }: { w: Workspace }) {
     [newCourses, setNewCourses] = useState(false),
     [notice, notify] = useState<{ msg: string; previous?: Data } | null>(null);
   const close = () => show("");
+  const access = useAccess();
   useEffect(() => {
     theme(document.documentElement.dataset.theme === "dark");
     function hash() {
@@ -509,9 +512,15 @@ function Shell({ w }: { w: Workspace }) {
                   </div>
                 ) : (
                   page !== 2 && (
-                    <Button variant="outline" onClick={() => show("advisor")}>
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        access.can("advisor") ? show("advisor") : access.upsell()
+                      }
+                    >
                       <MessagesSquare />
                       학업 상담
+                      {!access.can("advisor") && <ProTag />}
                     </Button>
                   )
                 )}
@@ -539,7 +548,11 @@ function Shell({ w }: { w: Workspace }) {
                 ) : page === 3 ? (
                   <Planner {...view} go={go} startAI={task === "ai"} />
                 ) : page === 4 ? (
-                  <Simulator {...view} />
+                  access.can("simulation") ? (
+                    <Simulator {...view} />
+                  ) : (
+                    <ProLocked feature="simulation" />
+                  )
                 ) : archive ? (
                   <History {...view} />
                 ) : (
@@ -647,10 +660,13 @@ function Shell({ w }: { w: Workspace }) {
 }
 export default function App() {
   const w = useWorkspace();
+  const entitlement = useEntitlement(w);
   return (
     <MotionConfig reducedMotion="user">
       {w.ready ? (
-        <Shell key={w.scope} w={w} />
+        <EntitlementProvider value={entitlement}>
+          <Shell key={w.scope} w={w} />
+        </EntitlementProvider>
       ) : (
         <div className="skeleton" aria-label="불러오는 중">
           <div />

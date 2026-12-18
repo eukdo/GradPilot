@@ -13,6 +13,7 @@ import { backup, maxBytes, readLocal, restore } from "@/lib/cloudData";
 import { guestTransfer } from "@/lib/guestTransfer";
 import type { Workspace } from "@/lib/storage";
 import { Credentials } from "./Credentials";
+import { PlanPanel } from "./Pro";
 
 function download(w: Workspace) {
   const file = new Blob([backup(w.data, false)], { type: "application/json" });
@@ -270,6 +271,8 @@ export default function Account({
           )}
         </>
       )}
+
+      <PlanPanel />
 
       {!blocked && (
         <div
