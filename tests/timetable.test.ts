@@ -13,7 +13,7 @@ import {
   type SectionRow,
 } from "@/lib/timetable";
 import { planned } from "@/lib/academic";
-import sections from "@/lib/yonsei-sections.json";
+import sections from "@/lib/schools/yonsei/data/sections.json";
 import { linksFrom } from "../server/yonsei.mjs";
 const options = {
   start: { year: 2026, term: "1학기" },

@@ -87,7 +87,7 @@ export default function Terms() {
               합니다.
             </li>
             <li>
-              서비스는 연세대학교와 관계없는 독립 서비스입니다.
+              서비스는 지원하는 각 대학교와 관계없는 독립 서비스입니다.
             </li>
           </ol>
         </section>

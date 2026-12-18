@@ -1,9 +1,9 @@
 import type { Subject } from "./types";
-import subjects from "./yonsei-catalog.json";
+import subjects from "./schools/yonsei/data/catalog.json";
 
-import entries from "./yonsei-sources.json";
+import entries from "./schools/yonsei/data/sources.json";
 import { source } from "./history";
-import { bulletinPage } from "./program-designations";
+import { bulletinPage } from "./schools/yonsei/program-designations";
 
 // Keep source metadata outside student records so backups cannot override it.
 type Reference = {

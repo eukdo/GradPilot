@@ -1,14 +1,14 @@
 import { test, expect } from "vitest";
-import { programs, type Program } from "@/lib/programs";
+import { programs, type Program } from "@/lib/schools/yonsei/programs";
 import {
   designationsFor,
   sectionFor,
   designatedCategory,
-} from "@/lib/program-designations";
+} from "@/lib/schools/yonsei/program-designations";
 import { catalogFor } from "@/lib/program-courses";
 import { evaluate, hasCurriculum } from "@/lib/engine";
 import { initialProfile, type Course } from "@/lib/types";
-import extracted from "@/lib/program-requirements.json";
+import extracted from "@/lib/schools/yonsei/data/program-requirements.json";
 
 const profileOf = (p: Program, track = "단일전공") => ({
   ...initialProfile,

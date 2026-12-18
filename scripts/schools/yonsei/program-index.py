@@ -1,9 +1,9 @@
 """Build the course classification index from the Sinchon bulletin text cache."""
 from pathlib import Path
-import re,json
-root=Path("tmp/pdfs")
+import re,json,sys
+root=Path(sys.argv[1] if len(sys.argv) > 1 else "tmp/pdfs")
 read=lambda p:json.loads(p.read_text(encoding="utf8"))
-db=read(Path("lib/yonsei-history.json"))
+db=read(Path("lib/schools/yonsei/data/history.json"))
 out={}
 for i,year in enumerate(range(2022,2027)):
     pages=read(root/f"pages{year}.json")
@@ -30,5 +30,5 @@ for i,year in enumerate(range(2022,2027)):
                 elif extra[code][3]!=int(term or 0):extra[code][3]=0
     out[year]={"tags":tags,"extra":extra}
     print(year,len(tags),len(extra))
-Path("lib/program-index.json").write_text(json.dumps(out,ensure_ascii=False,separators=(',',':')),encoding='utf8')
+Path("lib/schools/yonsei/data/program-index.json").write_text(json.dumps(out,ensure_ascii=False,separators=(',',':')),encoding='utf8')
 

@@ -12,7 +12,7 @@
 
 두 색인은 일부 중복됩니다. 교양 표 1,738건, 연도와 학정번호 조합 21,638건이며 서로 다른 학정번호는 5,268개입니다. 학정번호가 생략된 표도 있으므로 각 학기 실제 개설 강좌와 분반 전체를 보장하지 않습니다. 자료 추출 오류나 개편에 따른 차이가 있을 수 있습니다. 화면에 연결한 페이지 번호는 PDF 뷰어 기준입니다. 교양 과목명과 학정번호가 같은 해 교양 자료에서 연결될 때만 교양 검색 결과에 후보를 표시합니다. 인정 영역과 전공 인정은 학적별로 확인해야 합니다.
 
-재생성하려면 프로젝트의 tmp/pdfs 아래에 각 대학별 교과과정을 yonsei2022.pdf부터 yonsei2025.pdf, yonsei26.pdf로 두고 2026년 개설교과목 개요를 yonsei26-courses.pdf로 둡니다. 원본 변경 시 같은 폴더의 pages연도.json, gen연도.json, overview2026.json 캐시를 비우고 pdfplumber와 pypdfium2가 설치된 Python에서 python scripts/yonsei-history.py를 실행합니다. 생성 파일은 lib/yonsei-history.json입니다. 성적표 원본은 이 과정에 사용하지 않습니다.
+재생성하려면 프로젝트의 tmp/pdfs 아래에 각 대학별 교과과정을 yonsei2022.pdf부터 yonsei2025.pdf, yonsei26.pdf로 두고 2026년 개설교과목 개요를 yonsei26-courses.pdf로 둡니다. 원본 변경 시 같은 폴더의 pages연도.json, gen연도.json, overview2026.json 캐시를 비우고 pdfplumber와 pypdfium2가 설치된 Python에서 python scripts/schools/yonsei/history.py를 실행합니다. 생성 파일은 lib/schools/yonsei/data/history.json입니다. 성적표 원본은 이 과정에 사용하지 않습니다.
 
 # 학과 교과과정 보충 자료
 
@@ -28,10 +28,10 @@
 
 ## 추가와 검증
 
-과목 본문은 lib/yonsei-catalog.json에, 과목별 근거는 lib/yonsei-sources.json에 학정번호로 연결합니다. page는 PDF 뷰어에서의 쪽 번호이며 본문보다 2쪽 큽니다. offered는 교육과정상 권장 학기입니다. review가 설정된 과목은 관심 분야 정렬과 수동 추가에 쓸 수 있고 자동 계획에서는 제외됩니다. 계획에 수동으로 넣으면 총학점과 단위는 통과를 가정한 예상치로 계산됩니다.
+과목 본문은 lib/schools/yonsei/data/catalog.json에, 과목별 근거는 lib/schools/yonsei/data/sources.json에 학정번호로 연결합니다. page는 PDF 뷰어에서의 쪽 번호이며 본문보다 2쪽 큽니다. offered는 교육과정상 권장 학기입니다. review가 설정된 과목은 관심 분야 정렬과 수동 추가에 쓸 수 있고 자동 계획에서는 제외됩니다. 계획에 수동으로 넣으면 총학점과 단위는 통과를 가정한 예상치로 계산됩니다.
 
 추가한 과목은 전공 인정 목록에 자동 편입하지 않습니다. 학번별 근거를 검토한 뒤 졸업 규칙을 별도로 수정합니다. 과목명을 바꾸면 [모델 입력 갱신 절차](model.md)에 따라 벡터를 다시 계산하고 pnpm test, pnpm e2e, pnpm build:static을 실행하세요.
 
 ## 교양 영역과 개설 기록
 
-대학교양 학정번호의 앞 세 글자(YCD 문학과 예술, YCE 인간과 역사, YCF 언어와 표현, YCG 가치와 윤리, YCH 국가와 사회공동체, YCI 지역사회와 세계, YCJ 논리와 수리, YCK 자연과 우주, YCL 생명과 환경, YCS 정보와 기술)는 2022–2026 요람 교양 표에서 영역마다 하나로 정해져 있어, 같은 이름이 여러 영역에 실린 과목도 학정번호로 영역을 정합니다. 2022년 이전 수강 과목은 2022 요람 교양 표로 분류합니다. 과목 탐색의 개설 학기와 분반 수는 lib/yonsei-sections.json(2026-1·2학기 편람과 교양 공지)을 씁니다.
+대학교양 학정번호의 앞 세 글자(YCD 문학과 예술, YCE 인간과 역사, YCF 언어와 표현, YCG 가치와 윤리, YCH 국가와 사회공동체, YCI 지역사회와 세계, YCJ 논리와 수리, YCK 자연과 우주, YCL 생명과 환경, YCS 정보와 기술)는 2022–2026 요람 교양 표에서 영역마다 하나로 정해져 있어, 같은 이름이 여러 영역에 실린 과목도 학정번호로 영역을 정합니다. 2022년 이전 수강 과목은 2022 요람 교양 표로 분류합니다. 과목 탐색의 개설 학기와 분반 수는 lib/schools/yonsei/data/sections.json(2026-1·2학기 편람과 교양 공지)을 씁니다.

@@ -1,11 +1,11 @@
 """Build Underwood International College (UIC) requirements from the bulletin text cache.
 
-Input:  tmp/pdfs/pages{2022..2026}.json (scripts/yonsei-history.py cache of the 대학요람),
-        lib/yonsei-history.json (course credits per edition).
-Output: lib/uic-requirements.json
+Input:  tmp/pdfs/pages{2022..2026}.json (scripts/schools/yonsei/history.py cache of the 대학요람),
+        lib/schools/yonsei/data/history.json (course credits per edition).
+Output: lib/schools/yonsei/data/uic-requirements.json
 
 UIC tables do not use the 전기/전필/전선 layout of the other colleges, so
-scripts/program-requirements.py cannot read them. Each major instead states its
+scripts/schools/yonsei/program-requirements.py cannot read them. Each major instead states its
 required courses in a "Major/Minor Requirements" paragraph, by title, with the
 credit total. The course codes below were read from the same edition's curriculum
 chart (MR/MB rows); the script checks for every edition that
@@ -22,7 +22,7 @@ import json, re, sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "tmp/pdfs")
 read = lambda p: json.loads(Path(p).read_text(encoding="utf8"))
-db = read("lib/yonsei-history.json")
+db = read("lib/schools/yonsei/data/history.json")
 RANGE = {2022: (436, 606), 2023: (436, 612), 2024: (440, 627), 2025: (448, 645), 2026: (198, 263)}
 # Credits the course index misreads ("MATHEMATICAL STATISTICS 1" parses as one credit).
 CREDITS = {"QRM3005": 3, "STP1001": 3, "STP2003": 3, "SDC1001": 3, "ESE3005": 3}
@@ -366,6 +366,6 @@ def build(year):
 
 
 result = {year: build(year) for year in RANGE}
-Path("lib/uic-requirements.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+Path("lib/schools/yonsei/data/uic-requirements.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
 for year, r in result.items():
     print(year, {k: len(v) for k, v in r["cc"].items() if isinstance(v, list)}, len(r["majors"]), "majors")

@@ -33,4 +33,4 @@ const sorted = [...data.values()].sort((a, b) =>
   (a[0] + a[1]).localeCompare(b[0] + b[1]),
 );
 console.log({ skipped, sections: sorted.length });
-await writeFile("lib/yonsei-sections.json", JSON.stringify(sorted));
+await writeFile("lib/schools/yonsei/data/sections.json", JSON.stringify(sorted));

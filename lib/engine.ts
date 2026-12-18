@@ -1,8 +1,12 @@
-import { programRules } from "./program-rules";
+import {
+  defaultSchool,
+  rulesFor,
+  schoolOf,
+  schools as registry,
+} from "./schools";
 import { forProgram } from "./major-scope";
 import { catalog } from "./catalog";
 import { termKey, type Course, type Profile, type Result } from "./types";
-import base from "./yonsei-policy.json";
 
 type Scale = Profile["scale"];
 type Filter = {
@@ -46,12 +50,16 @@ export interface RuleSet {
   };
   requirements: Requirement[];
 }
-/** 학교 공통 재수강·대체 과목 정책. 학과별 요건은 programRules가 만든다. */
+/** 기본 학교의 재수강·대체 과목 정책. 학과별 요건은 각 학교의 rules가 만든다. */
 export const basePolicy: Pick<
   RuleSet,
   "gradePolicy" | "equivalents" | "areaAliases"
-> = base;
-export const schools = [base.school];
+> = defaultSchool.policy;
+/** 학적 화면에서 고를 수 있는 학교 이름. */
+export const schools = registry.map((s) => s.name);
+/** 학적의 학교 정책. 등록되지 않은 학교는 기본 정책으로 참고치만 낸다. */
+export const policyFor = (profile: Pick<Profile, "school">) =>
+  schoolOf(profile)?.policy ?? basePolicy;
 const subjects = new Map(catalog.map((c) => [c.code, c]));
 const compact = (s: string) => s.replace(/\s/g, "");
 type Policy = Pick<RuleSet, "gradePolicy" | "equivalents">;
@@ -351,17 +359,17 @@ function matches(profile: Profile, rules: RuleSet) {
     p.track === profile.track
   );
 }
-export const hasCurriculum = (profile: Profile) => !!programRules(profile);
+export const hasCurriculum = (profile: Profile) => !!rulesFor(profile);
 export function evaluate(
   profile: Profile,
   courses: Course[],
   planned?: Course[],
   sets?: RuleSet[],
 ): Result[] {
-  // Every department goes through the same annual program rules; custom sets are for tests and new schools.
+  // 학적의 학교가 학번·학과별 규칙을 만든다. sets는 테스트용 직접 지정 규칙이다.
   const rules = sets
     ? sets.find((s) => matches(profile, s))
-    : programRules(profile);
+    : rulesFor(profile);
   // 학과를 바꾼 뒤 남은 이전 학과 전공 과목은 현재 학과 전공으로 세지 않는다.
   const originals = new Map<Course, Course>();
   if (rules && !sets) {
@@ -385,7 +393,7 @@ export function evaluate(
   if (!rules) {
     const passed = ledger(
       planned ? courses.concat(planned).map(projectedPass) : courses,
-      basePolicy,
+      policyFor(profile),
     ).passed;
     return [
       {

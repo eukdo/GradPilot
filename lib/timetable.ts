@@ -1,4 +1,4 @@
-import bundled from "./yonsei-sections.json";
+import bundled from "./schools/yonsei/data/sections.json";
 import { periods, sectionRow } from "./section-rows.mjs";
 import type { Course, Subject } from "./types";
 import { historicSubject } from "./history";

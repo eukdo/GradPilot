@@ -30,7 +30,7 @@ import {
   type Data,
   displayParts,
 } from "@/lib/types";
-import { programs, programFor } from "@/lib/programs";
+import { defaultSchool, schoolLabel, schoolOf } from "@/lib/schools";
 import History from "@/components/History";
 import Start from "@/components/Start";
 import { schools } from "@/lib/engine";
@@ -126,7 +126,6 @@ function Advisor({ data }: { data: Data }) {
     </div>
   );
 }
-const registeredYears = new Set(programs.map((x) => x.year));
 // Newest first: next year (early admits) back 15 years, plus any saved year outside that range.
 function admissionYears(current: number) {
   const top = new Date().getFullYear() + 1;
@@ -144,8 +143,11 @@ function ProfileForm({
   start: boolean;
 }) {
   const [p, set] = useState(initial);
-  const choices = programs.filter((x) => x.year === p.year);
-  const selected = programFor(p);
+  // 학교 → 입학년도 → 학과 순서로 고른다. 등록되지 않은 학교면 학과는 직접 입력한다.
+  const school = schoolOf(p);
+  const registeredYears = new Set(school?.programs.map((x) => x.year));
+  const choices = school?.programs.filter((x) => x.year === p.year) ?? [];
+  const selected = school?.programFor(p);
   const colleges = [...new Set(choices.map((x) => x.college))];
   return (
     <form
@@ -261,14 +263,7 @@ function ProfileForm({
           value={p.track}
           onChange={(e) => set({ ...p, track: e.target.value })}
         >
-          {[
-            "단일전공",
-            "전공 미정",
-            "단일전공 (NON-ABEEK)",
-            "단일전공 (ABEEK)",
-            "복수전공",
-            "부전공",
-          ].map((x) => (
+          {(school ?? defaultSchool).tracks.map((x) => (
             <option key={x}>{x}</option>
           ))}
         </select>
@@ -549,7 +544,7 @@ function Shell({ w }: { w: Workspace }) {
                   <h1>{title}</h1>
                   {page === 0 && (
                     <button className="sub" onClick={() => show("school")}>
-                      {p.school.split(" ")[0]} <i /> {p.department} <i />{" "}
+                      {schoolLabel(p)} <i /> {p.department} <i />{" "}
                       {p.department === "학과 미설정"
                         ? "학적 설정"
                         : p.year + "학번"}

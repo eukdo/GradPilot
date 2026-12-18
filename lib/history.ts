@@ -1,4 +1,4 @@
-import db from "./yonsei-history.json";
+import db from "./schools/yonsei/data/history.json";
 import type { Subject } from "./types";
 
 type Edition = {

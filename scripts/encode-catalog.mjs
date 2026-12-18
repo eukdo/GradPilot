@@ -11,7 +11,7 @@ const encoder = await pipeline("feature-extraction", "e5", {
   dtype: "q8",
   device: "cpu",
 });
-const courses = JSON.parse(fs.readFileSync("lib/yonsei-catalog.json", "utf8"));
+const courses = JSON.parse(fs.readFileSync("lib/schools/yonsei/data/catalog.json", "utf8"));
 const fields = [
   "인공지능과 머신러닝",
   "반도체와 소자",
@@ -42,7 +42,7 @@ for (let i = 0; i < batch.length; i += 12) {
   });
 }
 fs.writeFileSync(
-  "lib/course-embeddings.json",
+  "lib/schools/yonsei/data/course-embeddings.json",
   JSON.stringify({ model: "Xenova/multilingual-e5-small", fields, vectors }),
 );
 await encoder.dispose();

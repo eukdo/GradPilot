@@ -1,6 +1,6 @@
 import { test, expect } from "vitest";
-import { programs, type Program } from "@/lib/programs";
-import { designationsFor } from "@/lib/program-designations";
+import { programs, type Program } from "@/lib/schools/yonsei/programs";
+import { designationsFor } from "@/lib/schools/yonsei/program-designations";
 import { catalogFor } from "@/lib/program-courses";
 import { evaluate } from "@/lib/engine";
 import { crossRules } from "@/lib/major-scope";

@@ -1,10 +1,10 @@
 """Hand-read designations for programs whose bulletin tables can't be summed automatically.
 
-Input:  lib/yonsei-history.json (course names/credits per edition), lib/program-overrides.json
-Output: lib/program-overrides.json (keys listed below are rewritten, every other key is kept)
+Input:  lib/schools/yonsei/data/history.json (course names/credits per edition), lib/schools/yonsei/data/program-overrides.json
+Output: lib/schools/yonsei/data/program-overrides.json (keys listed below are rewritten, every other key is kept)
 
 The department tables of these programs don't add up to the published 전공기초/전공필수
-credits, so scripts/program-requirements.py leaves them to the credit rules:
+credits, so scripts/schools/yonsei/program-requirements.py leaves them to the credit rules:
 
   * 음악대학: 전공실기·합창·합주·오케스트라·실내악 are one course code taken every
     semester (전공실기 3학점 × 8학기), and 교회음악과 adds sub-major courses that the
@@ -20,8 +20,8 @@ the published subtotal so a mismatch is visible when an edition changes.
 from pathlib import Path
 import json
 
-db = json.loads(Path("lib/yonsei-history.json").read_text(encoding="utf8"))
-path = Path("lib/program-overrides.json")
+db = json.loads(Path("lib/schools/yonsei/data/history.json").read_text(encoding="utf8"))
+path = Path("lib/schools/yonsei/data/program-overrides.json")
 table = json.loads(path.read_text(encoding="utf8"))
 YEARS = range(2022, 2027)
 

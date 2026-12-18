@@ -1,4 +1,4 @@
-import model from "./course-embeddings.json";
+import model from "./schools/yonsei/data/course-embeddings.json";
 import type { ReviewPreference } from "./review-badges";
 import {
   addedCost,
@@ -22,8 +22,6 @@ import {
 } from "./academic";
 import { preferenceFor } from "./program-model";
 import { candidates } from "./program-courses";
-import { programFor } from "./programs";
-import { programRules } from "./program-rules";
 import { normalizeTitle, history, historicSubject } from "./history";
 import { evaluate } from "./engine";
 import {

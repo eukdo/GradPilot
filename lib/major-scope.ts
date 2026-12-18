@@ -1,10 +1,10 @@
 import { catalogFor } from "./program-courses";
-import { sectionFor } from "./program-designations";
-import { programFor, programs, type Program } from "./programs";
-import data from "./cross-listing.json";
+import { sectionFor } from "./schools/yonsei/program-designations";
+import { programFor, programs, type Program } from "./schools/yonsei/programs";
+import data from "./schools/yonsei/data/cross-listing.json";
 import { termKey, type Course, type Profile } from "./types";
 
-/** 대학요람 학과 졸업요건의 전공 간 교차인정 규정 (scripts/cross-listing.py). */
+/** 대학요람 학과 졸업요건의 전공 간 교차인정 규정 (scripts/schools/yonsei/cross-listing.py). */
 export type CrossRule = {
   id: string;
   department: string | string[];

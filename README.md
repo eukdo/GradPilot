@@ -57,7 +57,8 @@ pnpm start -p 3100
 ## 구성과 확장
 
 - Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui 방식의 로컬 Button과 Radix Dialog, Lucide, Motion, Pretendard Variable을 사용합니다.
-- [판정과 학교 추가](docs/rules.md)에서 전 학과 공통 판정, 대학요람에서 과별 지정 과목을 추출하는 파이프라인(scripts/program-requirements.py), 검증 범위 및 예외를 설명합니다.
+- [여러 학교 지원 구조](docs/schools.md)에서 학교 → 입학년도 → 학과 구조, 학교별 공통 요건(채플·RC 등) 설정, `node scripts/school-data.mjs`로 요람 데이터를 만들고 검증하는 방법을 설명합니다.
+- [판정과 학교 추가](docs/rules.md)에서 전 학과 공통 판정, 대학요람에서 과별 지정 과목을 추출하는 파이프라인(scripts/schools/yonsei/program-requirements.py), 검증 범위 및 예외를 설명합니다.
 - [인증과 데이터](docs/cloud.md)에서 Supabase RLS, Google 및 이메일 로그인, 동기화와 회원 탈퇴 설정을 설명합니다.
 - [Vercel 배포](docs/deploy.md)에 빌드, 환경 변수, 배포 전 검증 절차가 있습니다.
 - [AI 수강 설계](docs/model.md)는 다국어 E5 임베딩과 브라우저에서 학습한 선호도 모델을 사용합니다. 학업 상담의 질문 분류는 규칙 기반이며, 졸업요건 판정은 lib/engine.ts가 담당합니다.

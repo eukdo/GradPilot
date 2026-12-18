@@ -1,14 +1,14 @@
 import type { Subject, Profile } from "./types";
 import { catalog, generalCatalog } from "./catalog";
-import { programFor, type Program } from "./programs";
-import { majors } from "./program-rules";
+import { programFor, type Program } from "./schools/yonsei/programs";
+import { majors } from "./schools/yonsei/program-rules";
 import {
   designatedCategory,
   designationsFor,
   supplementCourses,
-} from "./program-designations";
+} from "./schools/yonsei/program-designations";
 import { normalizeTitle, history, historicSubject } from "./history";
-import index from "./program-index.json";
+import index from "./schools/yonsei/data/program-index.json";
 
 type Edition = {
   tags: Record<string, number>;
@@ -32,7 +32,7 @@ const preDent: Record<string, number> = {
   DEN1110: 2,
   DEN1206: 2,
   DEN2061: 2,
-  // 2022–2025 치의예과 전공필수·전공선택 (scripts/special-overrides.py)
+  // 2022–2025 치의예과 전공필수·전공선택 (scripts/schools/yonsei/special-overrides.py)
   DEN2060: 2,
   DEN2070: 3,
   DEN2020: 2,

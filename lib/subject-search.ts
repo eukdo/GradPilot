@@ -10,7 +10,7 @@ import {
   suggestedCategory,
 } from "./history";
 import type { Subject } from "./types";
-import index from "./program-index.json";
+import index from "./schools/yonsei/data/program-index.json";
 
 type Edition = {
   year: number;

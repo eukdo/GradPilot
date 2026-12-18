@@ -10,8 +10,8 @@ import { advise } from "./advisor";
 import { designDrafts } from "./design";
 import { reviewSummaries } from "./reviews";
 import { candidates } from "../program-courses";
-import { programFor } from "../programs";
-import sections from "../yonsei-sections.json";
+import { programFor } from "../schools/yonsei/programs";
+import sections from "../schools/yonsei/data/sections.json";
 import { buildReport } from "./report";
 
 const year = z.number().int().min(2000).max(2200);

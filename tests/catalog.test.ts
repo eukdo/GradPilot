@@ -9,7 +9,7 @@ import { design } from "@/lib/server/design";
 import { emptyData } from "./transcript";
 import { planned } from "@/lib/academic";
 import { parseDelimited } from "@/lib/import";
-import refs from "@/lib/yonsei-sources.json";
+import refs from "@/lib/schools/yonsei/data/sources.json";
 const course = (code: string) => catalog.find((c) => c.code === code)!;
 test("sources and curriculum records match, with no area placeholders", () => {
   const codes = new Set(catalog.map((c) => c.code));
