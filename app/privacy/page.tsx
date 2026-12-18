@@ -6,10 +6,12 @@ export const metadata = {
   description: "GradPilot이 처리하는 개인정보와 이용자의 권리를 안내합니다.",
 };
 
-// TODO(운영자): 아래 세 값을 실제 정보로 바꾼 뒤 공개하세요.
+// TODO(운영자): 아래 값을 실제 정보로 바꾼 뒤 공개하세요.
 const OPERATOR = "[운영자 이름 또는 상호]";
 const CONTACT = "[문의 이메일]";
 const EFFECTIVE = "2026년 12월 [일]";
+// 서비스 이름은 가칭입니다. 확정되면 여기만 바꾸세요.
+const SERVICE = "GradPilot";
 
 export default function Privacy() {
   return (
@@ -25,7 +27,7 @@ export default function Privacy() {
       <main>
         <h1>개인정보처리방침</h1>
         <p className="muted">
-          {OPERATOR}(이하 “운영자”)는 GradPilot(이하 “서비스”)을 운영하며
+          {OPERATOR}(이하 “운영자”)는 {SERVICE}(이하 “서비스”)을 운영하며
           「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 어떻게
           처리하는지 다음과 같이 알립니다.
         </p>
