@@ -60,3 +60,41 @@ export function price(raw: string | undefined) {
   const amount = Number(raw);
   return Number.isInteger(amount) && amount >= 100 ? amount : null;
 }
+
+// Toss card issuer codes (card.issuerCode) to display names.
+const issuers: Record<string, string> = {
+  "3K": "기업BC",
+  "46": "광주",
+  "71": "롯데",
+  "30": "KDB산업",
+  "31": "BC",
+  "51": "삼성",
+  "38": "새마을금고",
+  "41": "신한",
+  "62": "신협",
+  "36": "씨티",
+  "33": "우리",
+  W1: "우리",
+  "37": "우체국",
+  "39": "저축은행",
+  "35": "전북",
+  "42": "제주",
+  "15": "카카오뱅크",
+  "3A": "케이뱅크",
+  "24": "토스뱅크",
+  "21": "하나",
+  "61": "현대",
+  "11": "KB국민",
+  "91": "NH농협",
+  "34": "수협",
+};
+
+/** "신한카드 ••••123*" from a Toss card object; the full number is never stored. */
+export function cardLabel(
+  card: { issuerCode?: string; number?: string } | undefined,
+) {
+  const name = card?.issuerCode ? issuers[card.issuerCode] : undefined;
+  const tail = card?.number?.replace(/[^0-9*]/g, "").slice(-4);
+  const masked = tail ? "••••" + tail : "";
+  return [name ? name + "카드" : "카드", masked].join(" ").trim();
+}

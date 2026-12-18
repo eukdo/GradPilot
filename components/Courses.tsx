@@ -85,7 +85,7 @@ function Import({
       );
     if (rows.length > 250)
       return setErr(
-        "새 과목은 한 번에 250개까지 검토할 수 있어요. 파일을 나눠 주세요.",
+        "새 과목은 한 번에 250개까지 검토할 수 있습니다. 파일을 나눠 주세요.",
       );
     next(rows, { files, skipped, failures });
   }
@@ -147,9 +147,7 @@ function Import({
         {method === "file" ? (
           <>
             <p>
-              전체 학기 성적표 한 장이나 학기별 파일을 한꺼번에 선택하세요.
-              2022–2026 연세대 대학요람과 대조합니다. 전공 인정 여부와 미분류
-              과목을 저장 전에 확인하세요.
+              전체 성적표 한 장이나 학기별 파일을 한꺼번에 선택하세요. 저장 전에 전공 인정과 미분류 과목을 확인하세요.
             </p>
             <label
               className={"cr-drop" + (drag ? " active" : "")}
@@ -209,8 +207,7 @@ function Import({
         ) : (
           <>
             <p>
-              포털이나 엑셀에서 여러 학기 성적을 복사해 붙여넣으세요. 표는 열
-              제목까지, 텍스트는 학기별로 나눠 넣으면 됩니다.
+              포털이나 엑셀에서 성적을 복사해 붙여넣으세요. 표는 열 제목까지 함께 복사하세요.
             </p>
             <div className="stack cr-paste">
               <textarea
@@ -226,8 +223,7 @@ function Import({
                 }}
               />
               <small className="muted">
-                학정번호와 성적만 있어도 목록에서 과목명과 학점을 찾습니다.
-                과목명만 입력하면 같은 이름이 하나일 때만 연결합니다.
+                학정번호와 성적만 있어도 과목명과 학점을 찾아 채웁니다.
               </small>
               <button
                 className="btn primary"
@@ -245,8 +241,7 @@ function Import({
           </p>
         )}
         <small className="muted">
-          이름과 학번은 가려 주세요. 이 기기에서 분석하며 원본 파일은 저장하지
-          않습니다. 검토를 마친 과목만 저장합니다.
+          이름과 학번은 가려 주세요. 파일은 이 기기에서만 분석하고 저장하지 않습니다.
         </small>
       </div>
     </Modal>

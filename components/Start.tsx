@@ -52,10 +52,7 @@ export default function Start({
           <FileUp size={27} />
         </div>
         <h2>이수 내역을 등록해 보세요</h2>
-        <p>
-          남은 필수 과목과 학점을 확인하고, 관심 분야에 맞춰 다음 학기를
-          계획하세요.
-        </p>
+        <p>남은 필수 과목과 학점을 확인하고 다음 학기를 계획하세요.</p>
         <div className="row wrap">
           <Button onClick={() => go(2, "import")}>
             <FileUp />
@@ -68,7 +65,7 @@ export default function Start({
         </div>
         <small className="row">
           <ShieldCheck size={15} />
-          전체 학기 붙여넣기 · 최대 12개 파일 동시 선택 · 기기 내 분석
+          여러 파일을 한 번에 · 이 기기에서만 분석
         </small>
       </section>
       <div className="start-bottom">
@@ -89,8 +86,8 @@ export default function Start({
             ))
           ) : (
             <p className="muted mt-5">
-              학과와 입학년도에 따라 졸업 기준이 달라집니다. 학적 설정에서 자동
-              판정 지원 여부를 확인하세요.
+              학과와 입학년도마다 기준이 다릅니다. 학적 설정에서 지원 여부를
+              확인하세요.
             </p>
           )}
         </section>
