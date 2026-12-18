@@ -8,7 +8,7 @@
 set -euo pipefail
 
 ref="${1:?test Supabase project ref}"
-origin="${2:?preview origin, e.g. https://gradpilot-git-billing-me.vercel.app}"
+origin="${2:?preview origin, e.g. https://makhakgi-git-billing-me.vercel.app}"
 price="${PRO_PRICE_KRW:-4900}"
 supabase=(npx --yes supabase@latest)
 
@@ -31,8 +31,8 @@ read -r -p "Type the TEST project ref again to confirm ($ref): " again
   PRO_PRICE_KRW="$price" \
   BILLING_CRON_SECRET="$(openssl rand -hex 32)" \
   ALLOWED_ORIGINS="$origin"
-"${supabase[@]}" functions deploy gradpilot-account --project-ref "$ref"
-"${supabase[@]}" functions deploy gradpilot-billing --project-ref "$ref"
+"${supabase[@]}" functions deploy makhakgi-account --project-ref "$ref"
+"${supabase[@]}" functions deploy makhakgi-billing --project-ref "$ref"
 
 cat <<MSG
 

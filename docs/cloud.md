@@ -6,10 +6,10 @@
 
 ## 운영 사이트의 아이디 계정
 
-[로그인](https://gradpilot-yonsei.vercel.app/#login)에서 회원가입을 선택합니다. 아이디는 영문으로 시작하고 영문·숫자·밑줄로 4~24자를 사용합니다. 대소문자를 구분하지 않습니다. 비밀번호는 앞뒤 공백을 제외하고 12자 이상, 전체 72바이트 이하입니다. 가입 시 이메일은 받지 않습니다. 로그인 후 현재 비밀번호를 확인해 변경할 수 있고 분실한 비밀번호를 재설정하는 기능은 없습니다.
+[로그인](https://makhakgi.vercel.app/#login)에서 회원가입을 선택합니다. 아이디는 영문으로 시작하고 영문·숫자·밑줄로 4~24자를 사용합니다. 대소문자를 구분하지 않습니다. 비밀번호는 앞뒤 공백을 제외하고 12자 이상, 전체 72바이트 이하입니다. 가입 시 이메일은 받지 않습니다. 로그인 후 현재 비밀번호를 확인해 변경할 수 있고 분실한 비밀번호를 재설정하는 기능은 없습니다.
 
 1. 새 Supabase 프로젝트에 `supabase/migrations`의 SQL을 파일명 순서대로 한 번씩 실행합니다. 공개 스키마의 Data API를 사용합니다. 학업 기록은 사용자별 RLS로 격리하며 가입 요청 제한 함수는 서버 전용입니다.
-2. `supabase/functions/gradpilot-account/index.ts`를 Supabase Edge Functions에 배포합니다. 운영 도메인이 달라지면 허용 출처도 갱신하세요. 가입은 15분 단위로 접속지별 10회, 전체 150회로 제한합니다. 탈퇴는 사용자 토큰에 연결된 계정과 입력한 비밀번호를 모두 확인합니다. 관리자 키는 Supabase 서버 안에서만 사용합니다.
+2. `supabase/functions/makhakgi-account/index.ts`를 Supabase Edge Functions에 배포합니다. 운영 도메인이 달라지면 허용 출처도 갱신하세요. 가입은 15분 단위로 접속지별 10회, 전체 150회로 제한합니다. 탈퇴는 사용자 토큰에 연결된 계정과 입력한 비밀번호를 모두 확인합니다. 관리자 키는 Supabase 서버 안에서만 사용합니다.
 3. 프로젝트 루트의 `.env.local`에 `NEXT_PUBLIC_ACCOUNT_IDS=1`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 지정합니다. 후자는 sb_publishable_ 형식의 브라우저용 키입니다. 계정 식별에 쓰는 @accounts.gradpilot.invalid 주소는 외부 이메일 인증이나 연락에 사용할 수 없습니다.
 4. `pnpm build:static`으로 생성된 결과물만 배포합니다. Vercel에서 별도 계정 API를 운영할 필요가 없습니다. 다른 Supabase 프로젝트를 사용한다면 계정과 기록은 자동 이전되지 않습니다.
 
