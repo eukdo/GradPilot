@@ -28,7 +28,7 @@
   padding: 14px;
   background: var(--soft);
   color: var(--accent);
-  border-radius: 16px;
+  border-radius: var(--r-xl);
 }
 .welcome h2 {
   font-size: 24px;
@@ -47,7 +47,7 @@
 .welcome small,
 .start-link small {
   color: var(--muted);
-  font-weight: 450;
+  font-weight: 460;
 }
 .welcome .btn {
   min-height: 44px;
@@ -87,7 +87,7 @@
   width: 100%;
   min-height: 70px;
   font-size: 15px;
-  font-weight: 610;
+  font-weight: 600;
 }
 .start-link svg {
   color: var(--muted);

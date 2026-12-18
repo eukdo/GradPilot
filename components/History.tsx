@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ExternalLink, ArrowRight } from "lucide-react";
+import { ExternalLink, ArrowRight, Search } from "lucide-react";
 import {
   history,
   years,
@@ -129,17 +129,19 @@ export default function History({
               ))}
             </select>
           )}
-          <input
-            className="grow"
-            type="search"
-            aria-label="대학요람 검색"
-            placeholder="과목명 또는 학정번호"
-            value={query}
-            onChange={(e) => {
-              search(e.target.value);
-              show(30);
-            }}
-          />
+          <label className="search-field grow">
+            <Search size={16} />
+            <input
+              type="search"
+              aria-label="대학요람 검색"
+              placeholder="과목명 또는 학정번호"
+              value={query}
+              onChange={(e) => {
+                search(e.target.value);
+                show(30);
+              }}
+            />
+          </label>
         </div>
         <small className="muted">
           {liberal
