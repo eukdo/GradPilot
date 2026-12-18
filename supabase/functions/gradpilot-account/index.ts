@@ -12,11 +12,17 @@ Deno.serve(async (req) => {
   };
   const reply = (status: number) =>
     Response.json({ ok: status === 200 }, { status, headers });
+  // ALLOWED_ORIGINS adds exact origins (comma separated), e.g. a test preview.
+  const extra = (Deno.env.get("ALLOWED_ORIGINS") ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter((o) => /^https:\/\/[a-z0-9.-]+$/.test(o));
   if (
     ![
       "https://gradpilot-yonsei.vercel.app",
       "http://localhost:3000",
       "http://127.0.0.1:3000",
+      ...extra,
     ].includes(origin)
   )
     return new Response(null, { status: 403 });

@@ -32,7 +32,29 @@ type Toss = (clientKey: string) => {
   };
 };
 
+export type BillingResult = {
+  kind: "pending" | "done" | "card" | "failed";
+  detail: string;
+};
+
+// Plain-language reasons for common Toss card registration failures.
+const tossReasons: Record<string, string> = {
+  NOT_SUPPORTED_CARD_TYPE:
+    "이 카드는 정기결제에 쓸 수 없어요. 다른 카드로 다시 시도해 주세요.",
+  INVALID_CARD_NUMBER: "카드 번호를 다시 확인해 주세요.",
+  INVALID_CARD_EXPIRATION: "카드 유효기간을 다시 확인해 주세요.",
+  INVALID_BIRTH_DAY_FORMAT: "생년월일 6자리를 다시 확인해 주세요.",
+  INVALID_CARD_PASSWORD: "카드 비밀번호 앞 2자리를 다시 확인해 주세요.",
+  EXCEED_MAX_AUTH_COUNT:
+    "카드 인증 횟수를 넘었어요. 잠시 후 다시 시도하거나 다른 카드를 써 주세요.",
+  REJECT_CARD_COMPANY:
+    "카드사에서 등록을 거절했어요. 다른 카드로 시도해 주세요.",
+};
+
+const price = Number(process.env.NEXT_PUBLIC_PRO_PRICE_KRW) || 0;
+
 const failures: Record<number, string> = {
+  412: "자동 결제 금액에 대한 동의가 필요해요. 안내를 확인하고 다시 시도해 주세요.",
   401: "다시 로그인한 뒤 시도해 주세요.",
   402: "카드 결제가 승인되지 않았습니다. 다른 카드로 다시 시도해 주세요.",
   403: "결제 요청 정보가 계정과 맞지 않습니다.",
@@ -43,7 +65,7 @@ const failures: Record<number, string> = {
 async function billingAction(
   db: SupabaseClient,
   action: "checkout" | "confirm" | "cancel" | "resume" | "card",
-  extra: Record<string, string> = {},
+  extra: Record<string, string | number | boolean> = {},
 ) {
   const { data } = await db.auth.getSession();
   const token = data.session?.access_token;
@@ -61,11 +83,14 @@ async function billingAction(
     body: JSON.stringify({ action, ...extra }),
   });
   const json = await response.json().catch(() => ({}));
-  if (!response.ok)
+  if (!response.ok) {
+    const code =
+      typeof json.code === "string" ? " (" + json.code.slice(0, 60) + ")" : "";
     throw new Error(
-      failures[response.status] ??
-        "결제 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.",
+      (failures[response.status] ??
+        "결제 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.") + code,
     );
+  }
   return json as Record<string, unknown>;
 }
 
@@ -94,6 +119,8 @@ export function useEntitlement(w: Workspace) {
   const account = w.mode === "account" && !!db && !!w.userId;
   const [sub, setSub] = useState<Subscription | null>(null);
   const [message, setMessage] = useState("");
+  const [result, setResult] = useState<BillingResult | null>(null);
+  const [card, setCard] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const confirming = useRef(false);
 
@@ -105,6 +132,19 @@ export function useEntitlement(w: Workspace) {
       .eq("user_id", w.userId!)
       .maybeSingle();
     setSub((data as Subscription | null) ?? null);
+    if (data)
+      billingAction(db!, "card")
+        .then((r) =>
+          setCard(
+            typeof r.card !== "string"
+              ? null
+              : // Older rows hold the raw masked number only.
+                /^[0-9*]+$/.test(r.card)
+                ? "카드 ••••" + r.card.slice(-4)
+                : r.card,
+          ),
+        )
+        .catch(() => setCard(null));
   }, [account, db, w.userId]);
 
   useEffect(() => {
@@ -122,19 +162,50 @@ export function useEntitlement(w: Workspace) {
     confirming.current = true;
     history.replaceState(null, "", "/" + location.hash);
     if (state !== "success") {
-      setMessage("카드 등록을 취소했거나 실패했습니다.");
+      // Toss closes its window and appends code and message to failUrl.
+      const code = query.get("code") ?? "";
+      if (code === "PAY_PROCESS_CANCELED" || code === "USER_CANCEL") {
+        setMessage("카드 등록을 취소했습니다.");
+        return;
+      }
+      const reason = query.get("message")?.slice(0, 200);
+      setResult({
+        kind: "failed",
+        detail:
+          tossReasons[code] ??
+          (reason || "카드를 등록하지 못했어요. 다시 시도해 주세요.") +
+            (code ? " (" + code.slice(0, 60) + ")" : ""),
+      });
       return;
     }
     setBusy(true);
+    setResult({
+      kind: "pending",
+      detail: "카드를 등록하고 결제 정보를 확인하고 있어요.",
+    });
     billingAction(db!, "confirm", {
       authKey: query.get("authKey") ?? "",
       customerKey: query.get("customerKey") ?? "",
     })
-      .then(() => {
-        setMessage("Pro 구독을 시작했습니다.");
-        return refresh();
+      .then(async (r) => {
+        await refresh();
+        setResult(
+          r.mode === "card"
+            ? {
+                kind: "card",
+                detail:
+                  "앞으로 새로 등록한 카드로 자동 결제돼요. 자동 갱신도 켜져 있어요.",
+              }
+            : {
+                kind: "done",
+                detail:
+                  "이제 모든 Pro 기능을 쓸 수 있어요. 해지는 계정 창에서 언제든 할 수 있어요.",
+              },
+        );
       })
-      .catch((error: Error) => setMessage(error.message))
+      .catch((error: Error) =>
+        setResult({ kind: "failed", detail: error.message }),
+      )
       .finally(() => setBusy(false));
   }, [account, db, refresh]);
 
@@ -160,13 +231,22 @@ export function useEntitlement(w: Workspace) {
     account,
     tier,
     sub,
+    card,
     busy,
     message,
     can: (feature: Feature) => canUse(feature, tier),
-    subscribe: () =>
+    result,
+    dismiss: () => setMessage(""),
+    closeResult: () => setResult(null),
+    /** agreed: the member ticked the recurring-payment consent for `price`. */
+    subscribe: (agreed = false) =>
       run(async () => {
         if (!account || !tossClientKey) throw new Error(failures[503]);
-        const { customerKey } = await billingAction(db!, "checkout");
+        const { customerKey } = await billingAction(
+          db!,
+          "checkout",
+          agreed ? { agreed: true, amount: price } : {},
+        );
         const toss = await loadToss();
         await toss(tossClientKey)
           .payment({ customerKey: String(customerKey) })
@@ -180,13 +260,14 @@ export function useEntitlement(w: Workspace) {
       run(async () => {
         await billingAction(db!, "cancel");
         await refresh();
-        setMessage("현재 기간이 끝나면 Free로 전환됩니다.");
+        setMessage("구독을 해지했어요. 남은 기간에는 Pro를 계속 쓸 수 있어요.");
       }),
     resume: () =>
       run(async () => {
-        await billingAction(db!, "resume");
+        // The confirmation box shows the amount, card and date first.
+        await billingAction(db!, "resume", { agreed: true, amount: price });
         await refresh();
-        setMessage("자동 갱신을 다시 켰습니다.");
+        setMessage("해지를 취소했어요. 다음 결제일에 자동으로 갱신돼요.");
       }),
   };
 }
@@ -199,10 +280,14 @@ const open: Entitlement = {
   account: false,
   tier: "free",
   sub: null,
+  card: null,
   busy: false,
   message: "",
   can: () => true,
-  subscribe: async () => {},
+  result: null,
+  dismiss: () => {},
+  closeResult: () => {},
+  subscribe: async (_agreed?: boolean) => {},
   cancel: async () => {},
   resume: async () => {},
 };

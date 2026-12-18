@@ -21,6 +21,13 @@
 | 공통 규칙 | `supabase/functions/_shared/billing.ts` | Pro 판정, 갱신 시점, 주문번호 규칙. 앱과 함수가 같은 코드를 씁니다. |
 | 화면 | `lib/entitlement.tsx`, `components/Pro.tsx` | 구독 상태 조회, 결제창 호출, 기능 잠금 표시 |
 
+## 정기결제 동의와 결제 기록 보관
+
+- 구독 전에 "매월 N원(부가세 포함) 자동 결제, 언제든 해지, 이용약관·개인정보처리방침 동의" 체크를 받아야 구독 버튼이 켜집니다. 함수는 동의 없이 온 `checkout`을 412로 거절하고, 동의 일시와 금액을 `billing_customers.consented_at/consented_amount`에 남깁니다.
+- 해지 후 다시 켜거나 새 카드로 다시 켤 때도 금액·날짜·카드를 보여 준 뒤 동의 버튼으로만 진행합니다.
+- 가격(`PRO_PRICE_KRW`)이 동의한 금액과 다르면 갱신 결제를 하지 않고 기간 말 종료로 바꿉니다. 새 가격으로 계속하려면 다시 동의해야 합니다.
+- 결제 기록(`billing_payments`)은 결제일로부터 5년(`retain_until`) 보관합니다. 탈퇴하면 `user_id`는 비워지지만 `account_id`(아이디)가 남아 누구의 결제인지 확인할 수 있습니다. 이 열은 서버 전용입니다. 매일 갱신 호출이 기간이 지난 기록을 `purge_billing_records()`로 파기합니다.
+
 ## 결제 흐름
 
 1. 계정 창에서 **Pro 구독하기** → 함수가 사용자별 `customerKey`를 만들고 앱이 토스 결제창(`requestBillingAuth`)을 엽니다.
@@ -56,6 +63,22 @@
    $$);
    ```
 6. 테스트 카드로 구독 → 해지 → 재개, 그리고 `subscriptions.current_period_end`를 과거로 바꾼 뒤 갱신 호출을 확인합니다.
+
+## Vercel Preview에서 테스트하기
+
+운영 DB와 운영 환경은 건드리지 않고 미리보기 사이트에서만 켭니다.
+
+1. Supabase에서 테스트 전용 프로젝트를 새로 만듭니다(무료 플랜 가능).
+2. [토스페이먼츠 개발자센터](https://developers.tosspayments.com/)에 로그인해 **API 개별 연동 키**의 테스트 클라이언트 키(test_ck_)와 시크릿 키(test_sk_)를 확인합니다. 결제위젯 키로는 자동결제 카드 등록창이 열리지 않습니다.
+3. 미리보기 주소를 정합니다. 브랜치마다 바뀌지 않는 `https://<프로젝트>-git-<브랜치>-<팀>.vercel.app` 형태를 권장합니다.
+4. `npx supabase login` 후 실행합니다.
+   ```sh
+   TOSS_SECRET_KEY=test_sk_... scripts/billing-test-setup.sh <테스트 project-ref> https://<미리보기 주소>
+   ```
+   마이그레이션 적용, 함수 비밀값(`ALLOWED_ORIGINS` 포함), 두 함수 배포를 한 번에 합니다. 시크릿 키가 test_sk_가 아니면 중단합니다.
+5. 스크립트가 출력한 변수를 Vercel 환경 변수의 **Preview**에만 추가하고 미리보기를 다시 배포합니다. Preview에 운영 Supabase 값이 이미 있다면 테스트 프로젝트 값으로 덮어써야 합니다.
+6. 미리보기 사이트에서 회원가입 → 계정 창 **Pro 구독하기** → 아무 카드 번호로 등록합니다. 테스트 모드라 실제 결제는 일어나지 않습니다. Pro 표시가 사라지는지, 해지·재개가 되는지 확인합니다.
+7. 갱신을 시험하려면 테스트 프로젝트 SQL Editor에서 `update subscriptions set current_period_end = now()`로 바꾼 뒤 `curl -X POST -H "x-cron-secret: <값>" https://<ref>.supabase.co/functions/v1/gradpilot-billing`를 호출합니다.
 
 ## 한계
 
