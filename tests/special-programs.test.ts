@@ -3,6 +3,7 @@ import { programs, type Program } from "@/lib/programs";
 import { designationsFor } from "@/lib/program-designations";
 import { catalogFor } from "@/lib/program-courses";
 import { evaluate } from "@/lib/engine";
+import { crossRules } from "@/lib/major-scope";
 import { initialProfile, type Course } from "@/lib/types";
 
 const profileOf = (p: Program) => ({
@@ -114,5 +115,18 @@ test("건축학(5년제) needs one of 철골구조해석 and 철근콘크리트�
       .concat("ARC3203");
     const result = evaluate(profileOf(p), take(p, codes));
     expect(result.find((r) => r.id === "specified")!.status).toBe("충족");
+  }
+});
+
+test("2024·2025 시스템생물학 cross-listing keeps the whole course list", () => {
+  for (const [year, codes] of [
+    [2024, ["CHE2103", "CHE3110", "BCH4112", "BCH3123", "BTE2201", "BTE4402"]],
+    [2025, ["CHE2103", "CHE3110", "BCH3123", "BTE2201"]],
+  ] as const) {
+    const p = programs.find(
+      (q) => q.department === "시스템생물학과" && q.year === year,
+    )!;
+    const rule = crossRules(profileOf(p)).find((r) => r.id === "bio");
+    expect(rule?.codes, String(year)).toEqual(codes);
   }
 });
