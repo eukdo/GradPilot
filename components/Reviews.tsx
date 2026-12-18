@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Star } from "lucide-react";
+import { Gift, Star } from "lucide-react";
 import { useAccess } from "@/lib/entitlement";
 import {
   badgesFor,
@@ -9,8 +9,15 @@ import {
   reviewCode,
   saveMyReview,
   useReviewSummaries,
+  useMyReviewCodes,
+  trialCourses,
+  trialDays,
+  trialMinCourses,
+  readTrialClaimed,
+  claimTrial,
   type MyReview,
 } from "@/lib/reviews";
+import type { Course } from "@/lib/types";
 import { normalCode } from "@/lib/import";
 import { Button } from "./ui";
 import "./reviews.css";
@@ -171,6 +178,123 @@ export function ReviewPanel({ code, taken }: { code: string; taken: boolean }) {
           )}
         </form>
       )}
+    </section>
+  );
+}
+
+const day = (iso: string) =>
+  new Date(iso).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+
+/**
+ * Pro 7일 체험 offer on the courses page: review every course of the two most
+ * recent regular semesters, then claim once per account.
+ */
+export function ReviewTrial({
+  courses,
+  review,
+}: {
+  courses: Course[];
+  review: (c: Course) => void;
+}) {
+  const a = useAccess();
+  const lifetime = a.tier === "pro" && a.sub?.plan === "lifetime";
+  const on = a.enabled && a.account && !lifetime;
+  const [claimed, setClaimed] = useState<boolean | null>(null);
+  const [done, setDone] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const reviewed = useMyReviewCodes(on);
+  useEffect(() => {
+    if (!on) return;
+    let live = true;
+    void readTrialClaimed().then((v) => live && setClaimed(v));
+    return () => {
+      live = false;
+    };
+  }, [on]);
+  const needed = trialCourses(courses);
+  if (done)
+    return (
+      <div className="panel review-trial" role="status">
+        <Gift size={18} aria-hidden />
+        <div>
+          <strong>Pro 체험을 시작했어요</strong>
+          <p className="muted">{done}까지 모든 Pro 기능을 쓸 수 있어요.</p>
+        </div>
+      </div>
+    );
+  if (!on || claimed !== false || !reviewed || needed.length < trialMinCourses)
+    return null;
+  const left = needed.filter((c) => !reviewed.has(c.code));
+  const count = needed.length - left.length;
+  const claim = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const end = await claimTrial();
+      setDone(day(end));
+      await a.refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="panel review-trial" aria-labelledby="review-trial-title">
+      <Gift size={18} aria-hidden />
+      <div className="stack">
+        <div className="split wrap">
+          <strong id="review-trial-title">
+            강의평 남기고 Pro {trialDays}일 체험
+          </strong>
+          <span className="muted">
+            {count}/{needed.length} 평가
+          </span>
+        </div>
+        <p className="muted">
+          최근 두 학기 과목 {needed.length}개를 모두 평가하면{" "}
+          {a.tier === "pro"
+            ? `지금 이용 기간이 ${trialDays}일 늘어나요.`
+            : `Pro를 ${trialDays}일 동안 쓸 수 있어요.`}{" "}
+          계정당 한 번 받을 수 있어요.
+        </p>
+        <div
+          className="review-trial-bar"
+          role="progressbar"
+          aria-label="평가한 과목"
+          aria-valuemin={0}
+          aria-valuemax={needed.length}
+          aria-valuenow={count}
+        >
+          <span style={{ width: (count / needed.length) * 100 + "%" }} />
+        </div>
+        {left.length ? (
+          <div className="row wrap review-trial-left">
+            {left.map((c) => (
+              <button
+                key={c.code}
+                type="button"
+                className="review-trial-chip"
+                onClick={() => review(c)}
+              >
+                <Star size={13} aria-hidden /> {c.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div>
+            <Button disabled={busy} onClick={() => void claim()}>
+              Pro {trialDays}일 체험 받기
+            </Button>
+          </div>
+        )}
+        {error && (
+          <small role="alert" className="danger">
+            {error}
+          </small>
+        )}
+      </div>
     </section>
   );
 }

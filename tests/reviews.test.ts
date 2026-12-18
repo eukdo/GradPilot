@@ -212,3 +212,145 @@ describe("강의평 선호와 계획 시안", () => {
     ).toContain("꿀강");
   });
 });
+describe("체험권 대상 과목", () => {
+  it("takes every course of the two latest regular semesters", async () => {
+    const { trialCourses } = await import("../lib/reviews");
+    const c = (code: string, year: number, term: string) => ({
+      code,
+      name: code,
+      year,
+      term,
+    });
+    const picked = trialCourses([
+      c("CSI1001", 2024, "2학기"),
+      c("CSI2100", 2025, "1학기"),
+      c("MAT1011-01-00", 2025, "1학기"),
+      c("EEE2020", 2025, "2학기"),
+      c("UCE1105", 2025, "겨울학기"),
+      c("CSI2100", 2025, "2학기"),
+      c("자유입력", 2025, "2학기"),
+    ]);
+    expect(picked.map((x) => x.code)).toEqual(["CSI2100", "EEE2020", "MAT1011"]);
+  });
+});
+
+it("grants Pro for 7 days once, after every recent course is reviewed", async () => {
+  const db = new PGlite();
+  const free = "11ba0afe-d1da-4350-b0e0-7b452c42a000";
+  const paid = "11ba0afe-d1da-4350-b0e0-7b452c42b111";
+  const life = "11ba0afe-d1da-4350-b0e0-7b452c42c222";
+  const few = "11ba0afe-d1da-4350-b0e0-7b452c42d333";
+  const read = (f: string) =>
+    readFileSync(new URL("../supabase/migrations/" + f, import.meta.url), "utf8");
+  const course = (code: string, year: number, term: string) => ({ code, year, term });
+  const recent = [
+    course("CSI1001", 2024, "2학기"),
+    course("CSI2100", 2025, "1학기"),
+    course("MAT1011", 2025, "1학기"),
+    course("EEE2020", 2025, "2학기"),
+    course("UCE1105", 2025, "여름학기"),
+  ];
+  const payload = (courses: object[]) =>
+    JSON.stringify({ profile: {}, courses, plans: [], active: "", target: 4 });
+  const as = (user: string) =>
+    `reset role; select set_config('test.sub', '${user}', false); set role authenticated;`;
+  const review = (code: string) =>
+    `select public.save_course_review('${code}', 4::smallint, false, true);`;
+  const sub = async (user: string) =>
+    (
+      await db.exec("reset role"),
+      await db.query<{ plan: string; end: string | null }>(
+        `select plan, current_period_end::text as end from public.subscriptions where user_id = '${user}'`,
+      )
+    ).rows[0];
+  try {
+    await db.exec(`
+      create role authenticated;
+      create role anon;
+      create role service_role bypassrls;
+      create schema auth;
+      grant usage on schema auth to authenticated, anon, service_role;
+      create function auth.uid() returns uuid language sql stable as
+       $$ select nullif(current_setting('test.sub', true), '')::uuid $$;
+      create table auth.users(id uuid primary key);
+      insert into auth.users values ('${free}'), ('${paid}'), ('${life}'), ('${few}');
+      grant usage on schema public to authenticated, anon;
+      ${read("20261216000100_workspaces.sql")}
+      ${read("20261218000100_subscriptions.sql")}
+      ${read("20261218000200_billing_consent_records.sql")}
+      ${read("20261218000300_one_time_passes.sql")}
+      ${read("20261218000400_course_reviews.sql")}
+      ${read("20261218000500_review_trial.sql")}
+      insert into public.workspaces(user_id,payload) values
+        ('${free}', '${payload(recent)}'),
+        ('${paid}', '${payload(recent)}'),
+        ('${life}', '${payload(recent)}'),
+        ('${few}', '${payload(recent.slice(0, 2))}');
+      insert into public.subscriptions(user_id,plan,status,current_period_end) values
+        ('${paid}','semester','active','2027-03-01T00:00:00Z'),
+        ('${life}','lifetime','active',null);
+    `);
+
+    // Two of three recent courses reviewed: refused, nothing granted.
+    await db.exec(as(free) + review("CSI2100") + review("EEE2020"));
+    await expect(db.exec("select public.claim_review_trial()")).rejects.toThrow(
+      /reviews missing/,
+    );
+    expect(await sub(free)).toBeUndefined();
+
+    // The older semester and the summer course are not needed.
+    await db.exec(as(free) + review("MAT1011"));
+    const granted = await db.query<{ end: string }>(
+      "select public.claim_review_trial()::text as end",
+    );
+    const days =
+      (Date.parse(granted.rows[0].end) - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(6.99);
+    expect(days).toBeLessThan(7.01);
+    expect((await sub(free)).plan).toBe("trial");
+    await db.exec(as(free));
+    expect(
+      (await db.query("select has_pro() as pro")).rows[0],
+    ).toEqual({ pro: true });
+
+    // Once per account.
+    await expect(db.exec("select public.claim_review_trial()")).rejects.toThrow(
+      /already claimed/,
+    );
+
+    // A running semester pass is extended by 7 days and stays a semester pass.
+    await db.exec(as(paid) + review("CSI2100") + review("EEE2020") + review("MAT1011"));
+    await db.exec("select public.claim_review_trial()");
+    expect(await sub(paid)).toEqual({
+      plan: "semester",
+      end: "2027-03-08 00:00:00+00",
+    });
+
+    // Lifetime members cannot claim and keep their chance.
+    await db.exec(as(life) + review("CSI2100") + review("EEE2020") + review("MAT1011"));
+    await expect(db.exec("select public.claim_review_trial()")).rejects.toThrow(
+      /lifetime/,
+    );
+    await db.exec("reset role");
+    expect(
+      (await db.query(`select count(*)::int as n from public.review_rewards where user_id = '${life}'`)).rows[0],
+    ).toEqual({ n: 0 });
+
+    // Fewer than three recent courses: refused.
+    await db.exec(as(few) + review("CSI1001") + review("CSI2100"));
+    await expect(db.exec("select public.claim_review_trial()")).rejects.toThrow(
+      /too few courses/,
+    );
+
+    // Members cannot write rewards or plans themselves.
+    await db.exec(as(few));
+    await expect(
+      db.exec(`insert into public.review_rewards(user_id,courses,period_end) values ('${few}',3,now())`),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      db.exec(`select public.review_trial_courses('${few}')`),
+    ).rejects.toThrow(/permission denied/);
+  } finally {
+    await db.close();
+  }
+});

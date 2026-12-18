@@ -2,8 +2,11 @@
 // web client. No runtime-specific imports.
 
 export type Tier = "free" | "pro";
-/** semester and lifetime are one-time passes; pro is a legacy monthly plan. */
-export type Plan = "pro" | "semester" | "lifetime";
+/**
+ * semester and lifetime are one-time passes; pro is a legacy monthly plan;
+ * trial is the 7-day pass for reviewing recent courses.
+ */
+export type Plan = "pro" | "semester" | "lifetime" | "trial";
 export type SubscriptionStatus = "active" | "past_due" | "canceled";
 export type Subscription = {
   plan: Plan;

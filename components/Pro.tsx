@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Lock, Sparkles } from "lucide-react";
 import { featureNames, features, type Feature } from "@/lib/access";
 import { useAccess, type Entitlement } from "@/lib/entitlement";
@@ -9,6 +9,7 @@ import {
   type Pass,
 } from "@/supabase/functions/_shared/billing";
 import { Modal } from "./ui";
+import { readTrialClaimed, trialDays } from "@/lib/reviews";
 
 const proFeatures = (Object.keys(features) as Feature[]).filter(
   (f) => features[f] === "pro",
@@ -49,6 +50,16 @@ export function PlanPanel() {
   const a = useAccess();
   const [choice, setChoice] = useState<Pass>("semester");
   const [agreed, setAgreed] = useState(false);
+  const [trialOpen, setTrialOpen] = useState(false);
+  const offer = a.enabled && a.account && a.tier === "free";
+  useEffect(() => {
+    if (!offer) return;
+    let live = true;
+    void readTrialClaimed().then((v) => live && setTrialOpen(!v));
+    return () => {
+      live = false;
+    };
+  }, [offer]);
   if (!a.enabled) return null;
   const sub = a.sub;
   const pro = a.tier === "pro";
@@ -66,7 +77,9 @@ export function PlanPanel() {
               ? "평생 이용권"
               : sub?.plan === "semester"
                 ? "학기 이용권"
-                : "Pro"}
+                : sub?.plan === "trial"
+                  ? "Pro 체험"
+                  : "Pro"}
         </span>
       </div>
       {a.testMode && (
@@ -85,6 +98,12 @@ export function PlanPanel() {
                 proFeatures.map((f) => featureNames[f]).join(", ") +
                 ". 한 번 결제하고, 자동 결제는 없어요."}
       </p>
+      {offer && trialOpen && (
+        <p className="pro-test" role="note">
+          이수 과목 화면에서 최근 두 학기 과목을 모두 평가하면 Pro를{" "}
+          {trialDays}일 무료로 써 볼 수 있어요. 계정당 한 번이에요.
+        </p>
+      )}
       {lifetime ? null : a.account ? (
         <>
           <div className="pro-options" role="radiogroup" aria-label="이용권">
