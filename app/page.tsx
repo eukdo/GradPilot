@@ -415,7 +415,7 @@ function Shell({ w }: { w: Workspace }) {
   return (
     <div className={"shell " + (collapsed ? "collapsed" : "")}>
       <aside>
-        <a href="/intro" aria-label="GradPilot 소개">
+        <a href="/intro" aria-label="막학기 소개">
           <Logo />
         </a>
         {nav}
@@ -587,7 +587,7 @@ function Shell({ w }: { w: Workspace }) {
         </main>
       </div>
       {modal === "menu" && (
-        <Modal title="GradPilot" close={close}>
+        <Modal title="막학기" close={close}>
           <div className="mobile-nav">{nav}</div>
         </Modal>
       )}
@@ -624,7 +624,7 @@ function Shell({ w }: { w: Workspace }) {
               계정 관리 · 백업 및 복원
             </button>
             <a className="btn" href="/intro">
-              GradPilot 소개
+              막학기 소개
             </a>
           </div>
         </Modal>

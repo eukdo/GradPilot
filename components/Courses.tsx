@@ -199,7 +199,7 @@ function Import({
             ) : (
               <button
                 className="cr-template"
-                onClick={() => download([], "GradPilot-과목양식")}
+                onClick={() => download([], "막학기-과목양식")}
               >
                 <Download size={15} />
                 CSV 양식 받기
@@ -427,7 +427,7 @@ export default function Courses({
               onClick={() =>
                 download(
                   selected.length ? selected : visible,
-                  "GradPilot-이수내역",
+                  "막학기-이수내역",
                 )
               }
             >

@@ -16,7 +16,7 @@ import {
 //   PRO_PRICE_KRW        monthly price, e.g. 4900
 //   BILLING_CRON_SECRET  shared secret for the daily renewal call
 const toss = "https://api.tosspayments.com/v1";
-const orderName = "GradPilot Pro 1개월";
+const orderName = "막학기 Pro 1개월";
 const origins = [
   "https://gradpilot-yonsei.vercel.app",
   "http://localhost:3000",

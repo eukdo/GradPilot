@@ -20,8 +20,13 @@ export default function Intro() {
       </header>
       <main>
         <section className="intro-copy">
+          <div className="intro-bars" aria-hidden>
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+              <i key={n} style={{ height: 14 + n * 7 }} />
+            ))}
+          </div>
           <h1>
-            졸업까지 남은 학점과
+            <mark>막학기</mark>까지 남은 학점과
             <br />
             다음 학기 계획을 한눈에
           </h1>
@@ -55,7 +60,7 @@ export default function Intro() {
             ],
           ].map(([title, info], i) => (
             <div key={title}>
-              <strong>0{i + 1}</strong>
+              <strong>{i + 1}단계</strong>
               <h2>{title}</h2>
               <p>{info}</p>
             </div>
