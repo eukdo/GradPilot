@@ -41,7 +41,9 @@ export function ProLocked({ feature }: { feature: Feature }) {
 /** Plan section of the account dialog. */
 export function PlanPanel() {
   const a = useAccess();
-  const [keep, setKeep] = useState(false);
+  // Re-enabling renewal (same or new card) is shown with amount first.
+  const [keep, setKeep] = useState<"" | "same" | "new">("");
+  const [agreed, setAgreed] = useState(false);
   if (!a.enabled) return null;
   const sub = a.sub;
   const pro = a.tier === "pro";
@@ -80,20 +82,25 @@ export function PlanPanel() {
               <p>
                 {date(sub.current_period_end)}부터 매달
                 {price ? ` ${price.toLocaleString("ko-KR")}원이` : ""}{" "}
-                {a.card ?? "등록한 카드"}로 결제돼요.
+                {keep === "new"
+                  ? "새로 등록하는 카드"
+                  : (a.card ?? "등록한 카드")}
+                로 자동 결제돼요. 언제든 이 화면에서 해지할 수 있어요.
               </p>
               <div className="row wrap">
                 <button
                   className="btn primary"
                   disabled={a.busy}
                   onClick={() => {
-                    setKeep(false);
-                    void a.resume();
+                    setKeep("");
+                    void (keep === "new" ? a.subscribe(true) : a.resume());
                   }}
                 >
-                  이 카드로 구독 유지
+                  {keep === "new"
+                    ? "동의하고 새 카드 등록"
+                    : "동의하고 구독 유지"}
                 </button>
-                <button className="btn" onClick={() => setKeep(false)}>
+                <button className="btn" onClick={() => setKeep("")}>
                   취소
                 </button>
               </div>
@@ -104,7 +111,7 @@ export function PlanPanel() {
                 <button
                   className="btn primary"
                   disabled={a.busy}
-                  onClick={a.subscribe}
+                  onClick={() => a.subscribe()}
                 >
                   다른 카드로 결제
                 </button>
@@ -113,14 +120,14 @@ export function PlanPanel() {
                   <button
                     className="btn primary"
                     disabled={a.busy}
-                    onClick={() => setKeep(true)}
+                    onClick={() => setKeep("same")}
                   >
                     이 카드로 구독 유지
                   </button>
                   <button
                     className="btn"
                     disabled={a.busy}
-                    onClick={a.subscribe}
+                    onClick={() => setKeep("new")}
                   >
                     다른 카드로 변경
                   </button>
@@ -130,7 +137,7 @@ export function PlanPanel() {
                   <button
                     className="btn"
                     disabled={a.busy}
-                    onClick={a.subscribe}
+                    onClick={() => a.subscribe()}
                   >
                     카드 변경
                   </button>
@@ -164,14 +171,38 @@ export function PlanPanel() {
               : ""}
           </p>
           {a.account ? (
-            <button
-              className="btn primary"
-              disabled={a.busy || !a.available}
-              onClick={a.subscribe}
-            >
-              <Sparkles size={16} aria-hidden />
-              {a.available ? "Pro 구독하기" : "결제 준비 중"}
-            </button>
+            <>
+              <label className="pro-consent">
+                <input
+                  type="checkbox"
+                  checked={agreed}
+                  onChange={(e) => setAgreed(e.target.checked)}
+                />
+                <span>
+                  {price
+                    ? `매월 ${price.toLocaleString("ko-KR")}원(부가세 포함)이`
+                    : "구독 요금이"}{" "}
+                  등록한 카드로 자동 결제되며, 언제든 계정 화면에서 해지할 수
+                  있습니다.{" "}
+                  <a href="/terms" target="_blank" rel="noreferrer">
+                    이용약관
+                  </a>
+                  과{" "}
+                  <a href="/privacy" target="_blank" rel="noreferrer">
+                    개인정보처리방침
+                  </a>
+                  에 동의합니다.
+                </span>
+              </label>
+              <button
+                className="btn primary"
+                disabled={a.busy || !a.available || !agreed}
+                onClick={() => a.subscribe(true)}
+              >
+                <Sparkles size={16} aria-hidden />
+                {a.available ? "동의하고 Pro 구독하기" : "결제 준비 중"}
+              </button>
+            </>
           ) : (
             <p className="muted">로그인한 계정에서 구독할 수 있습니다.</p>
           )}
@@ -208,7 +239,7 @@ export function BillingResultDialog({ e }: { e: Entitlement }) {
               disabled={e.busy}
               onClick={() => {
                 e.closeResult();
-                void e.subscribe();
+                void e.subscribe(true);
               }}
             >
               다른 카드로 다시 시도

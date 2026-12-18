@@ -51,7 +51,10 @@ const tossReasons: Record<string, string> = {
     "카드사에서 등록을 거절했어요. 다른 카드로 시도해 주세요.",
 };
 
+const price = Number(process.env.NEXT_PUBLIC_PRO_PRICE_KRW) || 0;
+
 const failures: Record<number, string> = {
+  412: "자동 결제 금액에 대한 동의가 필요해요. 안내를 확인하고 다시 시도해 주세요.",
   401: "다시 로그인한 뒤 시도해 주세요.",
   402: "카드 결제가 승인되지 않았습니다. 다른 카드로 다시 시도해 주세요.",
   403: "결제 요청 정보가 계정과 맞지 않습니다.",
@@ -62,7 +65,7 @@ const failures: Record<number, string> = {
 async function billingAction(
   db: SupabaseClient,
   action: "checkout" | "confirm" | "cancel" | "resume" | "card",
-  extra: Record<string, string> = {},
+  extra: Record<string, string | number | boolean> = {},
 ) {
   const { data } = await db.auth.getSession();
   const token = data.session?.access_token;
@@ -235,10 +238,15 @@ export function useEntitlement(w: Workspace) {
     result,
     dismiss: () => setMessage(""),
     closeResult: () => setResult(null),
-    subscribe: () =>
+    /** agreed: the member ticked the recurring-payment consent for `price`. */
+    subscribe: (agreed = false) =>
       run(async () => {
         if (!account || !tossClientKey) throw new Error(failures[503]);
-        const { customerKey } = await billingAction(db!, "checkout");
+        const { customerKey } = await billingAction(
+          db!,
+          "checkout",
+          agreed ? { agreed: true, amount: price } : {},
+        );
         const toss = await loadToss();
         await toss(tossClientKey)
           .payment({ customerKey: String(customerKey) })
@@ -256,7 +264,8 @@ export function useEntitlement(w: Workspace) {
       }),
     resume: () =>
       run(async () => {
-        await billingAction(db!, "resume");
+        // The confirmation box shows the amount, card and date first.
+        await billingAction(db!, "resume", { agreed: true, amount: price });
         await refresh();
         setMessage("해지를 취소했어요. 다음 결제일에 자동으로 갱신돼요.");
       }),
@@ -278,7 +287,7 @@ const open: Entitlement = {
   result: null,
   dismiss: () => {},
   closeResult: () => {},
-  subscribe: async () => {},
+  subscribe: async (_agreed?: boolean) => {},
   cancel: async () => {},
   resume: async () => {},
 };

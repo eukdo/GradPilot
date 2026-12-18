@@ -1395,3 +1395,19 @@ main {
   padding: 14px 16px;
   gap: 12px;
 }
+.pro-consent {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pro-consent input {
+  margin-top: 3px;
+  flex: none;
+}
+.pro-consent a {
+  color: var(--accent);
+  text-decoration: underline;
+}

@@ -105,13 +105,17 @@ it("lets users read only their own plan and keeps billing keys server-only", asy
   const db = new PGlite();
   const a = "11ba0afe-d1da-4350-b0e0-7b452c42a000";
   const b = "11ba0afe-d1da-4350-b0e0-7b452c42b111";
-  const sql = readFileSync(
-    new URL(
-      "../supabase/migrations/20261218000100_subscriptions.sql",
-      import.meta.url,
-    ),
-    "utf8",
-  );
+  const sql = [
+    "20261218000100_subscriptions.sql",
+    "20261218000200_billing_consent_records.sql",
+  ]
+    .map((f) =>
+      readFileSync(
+        new URL("../supabase/migrations/" + f, import.meta.url),
+        "utf8",
+      ),
+    )
+    .join("\n");
   try {
     await db.exec(`
       create role authenticated;
@@ -129,8 +133,10 @@ it("lets users read only their own plan and keeps billing keys server-only", asy
         values ('${a}','active',now() + interval '10 days'),
                ('${b}','active',now() - interval '1 day');
       insert into public.billing_customers(user_id,billing_key) values ('${a}','bk_secret');
-      insert into public.billing_payments(order_id,user_id,period_end,amount,status,payment_key)
-        values ('pro-a-1','${a}',now(),4900,'done','pk_secret');
+      insert into public.billing_payments(order_id,user_id,period_end,amount,status,payment_key,account_id)
+        values ('pro-a-1','${a}',now(),4900,'done','pk_secret','alice');
+      insert into public.billing_payments(order_id,user_id,period_end,amount,status,account_id,retain_until)
+        values ('pro-old-1',null,now(),4900,'done','gone',now() - interval '1 day');
       reset role;
     `);
 
@@ -166,6 +172,12 @@ it("lets users read only their own plan and keeps billing keys server-only", asy
     await expect(
       db.query("select payment_key from public.billing_payments"),
     ).rejects.toThrow(/permission denied/);
+    await expect(
+      db.query("select account_id from public.billing_payments"),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      db.query("select public.purge_billing_records()"),
+    ).rejects.toThrow(/permission denied/);
     expect(
       (await db.query("select order_id, amount from public.billing_payments"))
         .rows,
@@ -179,11 +191,21 @@ it("lets users read only their own plan and keeps billing keys server-only", asy
       (await db.query("select order_id from public.billing_payments")).rows,
     ).toEqual([]);
 
-    // Payment records outlive the account.
+    // Payment records outlive the account and still say whose they were;
+    // expired records are purged.
     await db.exec(`reset role; delete from auth.users where id='${a}'`);
+    await db.exec("set role service_role");
     expect(
-      (await db.query("select user_id from public.billing_payments")).rows,
-    ).toEqual([{ user_id: null }]);
+      (await db.query("select public.purge_billing_records() as n")).rows,
+    ).toEqual([{ n: 1 }]);
+    expect(
+      (
+        await db.query(
+          "select user_id, account_id from public.billing_payments",
+        )
+      ).rows,
+    ).toEqual([{ user_id: null, account_id: "alice" }]);
+    await db.exec("reset role");
     expect(
       (await db.query("select * from public.subscriptions")).rows,
     ).toHaveLength(1);

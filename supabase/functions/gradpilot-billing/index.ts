@@ -60,6 +60,7 @@ async function charge(
   billingKey: string,
   periodEnd: Date,
   amount: number,
+  accountId: string | null,
 ) {
   const { count } = await admin
     .from("billing_payments")
@@ -73,6 +74,7 @@ async function charge(
     user_id: userId,
     period_end: periodEnd.toISOString(),
     amount,
+    account_id: accountId,
   });
   if (claim.error) return false;
   const paid = await tossPost(
@@ -106,7 +108,13 @@ async function renewAll(admin: Admin, amount: number) {
     .select("user_id,status,current_period_end,cancel_at_period_end")
     .neq("status", "canceled");
   if (error) throw error;
-  const result = { charged: 0, failed: 0, expired: 0 };
+  const result = {
+    charged: 0,
+    failed: 0,
+    expired: 0,
+    needsConsent: 0,
+    purged: 0,
+  };
   for (const sub of data ?? []) {
     const action = renewal(sub as Subscription);
     if (action === "skip") continue;
@@ -120,9 +128,22 @@ async function renewAll(admin: Admin, amount: number) {
     }
     const { data: customer } = await admin
       .from("billing_customers")
-      .select("customer_key,billing_key")
+      .select("customer_key,billing_key,account_id,consented_amount")
       .eq("user_id", sub.user_id)
       .maybeSingle();
+    if (customer && customer.consented_amount !== amount) {
+      // Price changed since the member agreed: never charge without fresh
+      // consent. The plan ends with the paid period unless they re-agree.
+      await admin
+        .from("subscriptions")
+        .update({
+          cancel_at_period_end: true,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("user_id", sub.user_id);
+      result.needsConsent++;
+      continue;
+    }
     const next = addMonth(new Date(sub.current_period_end));
     const ok =
       !!customer?.billing_key &&
@@ -133,6 +154,7 @@ async function renewAll(admin: Admin, amount: number) {
         customer.billing_key,
         next,
         amount,
+        customer?.account_id ?? null,
       ));
     if (ok) result.charged++;
     else {
@@ -143,6 +165,8 @@ async function renewAll(admin: Admin, amount: number) {
         .eq("user_id", sub.user_id);
     }
   }
+  const { data: purged } = await admin.rpc("purge_billing_records");
+  result.purged = typeof purged === "number" ? purged : 0;
   return result;
 }
 
@@ -210,12 +234,32 @@ Deno.serve(async (req) => {
 
     // Also used by Pro members to switch to another card.
     if (body.action === "checkout") {
-      await admin
+      const { data: existing } = await admin
         .from("billing_customers")
-        .upsert(
-          { user_id: user.id },
-          { onConflict: "user_id", ignoreDuplicates: true },
-        );
+        .select("consented_amount")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      const agreed = body.agreed === true && body.amount === amount;
+      // A card change by a member who already agreed to this price needs no
+      // new consent; anything else must carry an explicit agreement.
+      if (!agreed && !(pro && existing?.consented_amount === amount))
+        return reply(412, { code: "CONSENT_REQUIRED", amount });
+      const accountId =
+        (user.email ?? "").replace(/@accounts\.gradpilot\.invalid$/, "") ||
+        null;
+      await admin.from("billing_customers").upsert(
+        {
+          user_id: user.id,
+          account_id: accountId,
+          ...(agreed
+            ? {
+                consented_at: new Date().toISOString(),
+                consented_amount: amount,
+              }
+            : {}),
+        },
+        { onConflict: "user_id" },
+      );
       const { data: customer } = await admin
         .from("billing_customers")
         .select("customer_key")
@@ -236,7 +280,7 @@ Deno.serve(async (req) => {
         return reply(400);
       const { data: customer } = await admin
         .from("billing_customers")
-        .select("customer_key")
+        .select("customer_key,account_id")
         .eq("user_id", user.id)
         .maybeSingle();
       // The customerKey in the redirect must be this user's own.
@@ -264,6 +308,7 @@ Deno.serve(async (req) => {
           issued.json.billingKey,
           addMonth(new Date(sub.current_period_end)),
           amount!,
+          customer?.account_id ?? null,
         );
         return paid ? reply(200, { mode: "card" }) : reply(402);
       }
@@ -282,16 +327,29 @@ Deno.serve(async (req) => {
         issued.json.billingKey,
         addMonth(new Date()),
         amount!,
+        customer?.account_id ?? null,
       );
       return paid ? reply(200) : reply(402);
     }
 
     if (body.action === "cancel" || body.action === "resume") {
       if (!sub || !pro) return reply(409);
+      const resume = body.action === "resume";
+      // Turning renewal back on is consent to the amount shown on screen.
+      if (resume && !(body.agreed === true && body.amount === amount))
+        return reply(412, { code: "CONSENT_REQUIRED", amount });
+      if (resume)
+        await admin
+          .from("billing_customers")
+          .update({
+            consented_at: new Date().toISOString(),
+            consented_amount: amount,
+          })
+          .eq("user_id", user.id);
       await admin
         .from("subscriptions")
         .update({
-          cancel_at_period_end: body.action === "cancel",
+          cancel_at_period_end: !resume,
           updated_at: new Date().toISOString(),
         })
         .eq("user_id", user.id);

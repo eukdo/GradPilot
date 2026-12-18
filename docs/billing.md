@@ -21,6 +21,13 @@
 | 공통 규칙 | `supabase/functions/_shared/billing.ts` | Pro 판정, 갱신 시점, 주문번호 규칙. 앱과 함수가 같은 코드를 씁니다. |
 | 화면 | `lib/entitlement.tsx`, `components/Pro.tsx` | 구독 상태 조회, 결제창 호출, 기능 잠금 표시 |
 
+## 정기결제 동의와 결제 기록 보관
+
+- 구독 전에 "매월 N원(부가세 포함) 자동 결제, 언제든 해지, 이용약관·개인정보처리방침 동의" 체크를 받아야 구독 버튼이 켜집니다. 함수는 동의 없이 온 `checkout`을 412로 거절하고, 동의 일시와 금액을 `billing_customers.consented_at/consented_amount`에 남깁니다.
+- 해지 후 다시 켜거나 새 카드로 다시 켤 때도 금액·날짜·카드를 보여 준 뒤 동의 버튼으로만 진행합니다.
+- 가격(`PRO_PRICE_KRW`)이 동의한 금액과 다르면 갱신 결제를 하지 않고 기간 말 종료로 바꿉니다. 새 가격으로 계속하려면 다시 동의해야 합니다.
+- 결제 기록(`billing_payments`)은 결제일로부터 5년(`retain_until`) 보관합니다. 탈퇴하면 `user_id`는 비워지지만 `account_id`(아이디)가 남아 누구의 결제인지 확인할 수 있습니다. 이 열은 서버 전용입니다. 매일 갱신 호출이 기간이 지난 기록을 `purge_billing_records()`로 파기합니다.
+
 ## 결제 흐름
 
 1. 계정 창에서 **Pro 구독하기** → 함수가 사용자별 `customerKey`를 만들고 앱이 토스 결제창(`requestBillingAuth`)을 엽니다.
