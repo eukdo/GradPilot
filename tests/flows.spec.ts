@@ -102,14 +102,14 @@ test("직접 등록 계획, 자동 설계, 근거, 기기 백업과 복원", asy
   await modal.getByPlaceholder("과목명", { exact: true }).fill("임시과목");
   await modal.getByText("계획에 추가", { exact: true }).click();
   await expect(page.getByLabel("임시과목 이동")).toBeVisible();
-  await page.getByRole("button", { name: /게스트/ }).click();
+  await page.getByRole("button", { name: /계정 및 데이터/ }).click();
   const file = page.waitForEvent("download");
   await page.getByText("백업 다운로드").click();
   const path = await (await file).path();
   page.on("dialog", (dlg) => dlg.accept());
   await page.getByText("데이터 삭제").click();
   await expect(page.getByLabel("임시과목 이동")).toHaveCount(0);
-  await page.getByRole("button", { name: /게스트/ }).click();
+  await page.getByRole("button", { name: /계정 및 데이터/ }).click();
   await page.getByLabel("백업 JSON").setInputFiles(path);
   await expect(page.getByLabel("임시과목 이동")).toBeVisible();
   await page.goto("/#requirements");

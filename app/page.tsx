@@ -421,6 +421,7 @@ function Shell({ w }: { w: Workspace }) {
         </button>
         <div className="profile">
           <button onClick={() => show("account")}>
+            <span className="sr-only">계정 및 데이터</span>
             <span className="avatar">
               <UserRound size={18} />
             </span>
