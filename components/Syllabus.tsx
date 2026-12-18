@@ -5,6 +5,7 @@ import { handbook, offerings, type SectionRow } from "@/lib/timetable";
 import { history, source } from "@/lib/history";
 import { sourceLink } from "@/lib/catalog";
 import { useNoticeFeed } from "./TimePlan";
+import { ReviewPanel } from "./Reviews";
 import "./syllabus.css";
 
 // The handbook encrypts its queries and sits behind a traffic queue, so we do
@@ -45,11 +46,13 @@ export function CourseInfo({
   name,
   notices,
   label,
+  taken = false,
 }: {
   code: string;
   name: string;
   notices: SectionRow[];
   label: string;
+  taken?: boolean;
 }) {
   const id = code.trim().toUpperCase();
   const list = offerings(id, notices);
@@ -62,6 +65,7 @@ export function CourseInfo({
       <div>
         <strong>{name}</strong> <small className="muted">{id}</small>
       </div>
+      <ReviewPanel code={id} taken={taken} />
       <section className="stack">
         <h4>강의계획서</h4>
         <p className="muted">
@@ -120,12 +124,21 @@ export function CourseInfo({
   );
 }
 
-export function LiveCourseInfo({ code, name }: { code: string; name: string }) {
+export function LiveCourseInfo({
+  code,
+  name,
+  taken,
+}: {
+  code: string;
+  name: string;
+  taken?: boolean;
+}) {
   const feed = useNoticeFeed();
   return (
     <CourseInfo
       code={code}
       name={name}
+      taken={taken}
       notices={feed.rows}
       label={feed.label}
     />

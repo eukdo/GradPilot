@@ -1,0 +1,116 @@
+import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { badgesFor } from "../lib/reviews";
+
+describe("꿀강·명강 badges", () => {
+  const s = (reviews: number, rating: number, easy: number, great: number) => ({
+    reviews,
+    rating,
+    easy,
+    great,
+  });
+  it("waits for three reviews", () => {
+    expect(badgesFor(undefined)).toEqual([]);
+    expect(badgesFor(s(2, 5, 2, 2))).toEqual([]);
+    expect(badgesFor(s(3, 5, 3, 3))).toEqual(["꿀강", "명강"]);
+  });
+  it("needs half the reviewers, and a 4.0 average for 명강", () => {
+    expect(badgesFor(s(4, 3.5, 2, 4))).toEqual(["꿀강"]);
+    expect(badgesFor(s(5, 4.2, 2, 3))).toEqual(["명강"]);
+    expect(badgesFor(s(5, 4.8, 2, 2))).toEqual([]);
+  });
+});
+
+it("stores one review per completed course and shares only totals", async () => {
+  const db = new PGlite();
+  const a = "11ba0afe-d1da-4350-b0e0-7b452c42a000";
+  const b = "11ba0afe-d1da-4350-b0e0-7b452c42b111";
+  const c = "11ba0afe-d1da-4350-b0e0-7b452c42c222";
+  const read = (f: string) =>
+    readFileSync(new URL("../supabase/migrations/" + f, import.meta.url), "utf8");
+  const payload = (codes: string[]) =>
+    JSON.stringify({
+      profile: {},
+      courses: codes.map((code) => ({ code })),
+      plans: [],
+      active: "",
+      target: 4,
+    });
+  const as = (user: string | null, role = "authenticated") =>
+    `reset role; select set_config('test.sub', '${user ?? ""}', false); set role ${role};`;
+  try {
+    await db.exec(`
+      create role authenticated;
+      create role anon;
+      create schema auth;
+      grant usage on schema auth to authenticated, anon;
+      create function auth.uid() returns uuid language sql stable as
+       $$ select nullif(current_setting('test.sub', true), '')::uuid $$;
+      create table auth.users(id uuid primary key);
+      insert into auth.users values ('${a}'), ('${b}'), ('${c}');
+      grant usage on schema public to authenticated, anon;
+      ${read("20261216000100_workspaces.sql")}
+      ${read("20261218000400_course_reviews.sql")}
+      insert into public.workspaces(user_id,payload) values
+        ('${a}', '${payload(["CSI2100", "MAT1011-01-00"])}'),
+        ('${b}', '${payload(["csi 2100"])}'),
+        ('${c}', '${payload(["CSI2100"])}');
+    `);
+
+    await db.exec(as(a) + `
+      select public.save_course_review('CSI2100', 5::smallint, true, true);
+      select public.save_course_review('MAT1011', 2::smallint, false, false);
+      select public.save_course_review('CSI2100', 4::smallint, true, false);`);
+    await db.exec(as(b) + `select public.save_course_review('CSI2100', 3::smallint, false, true);`);
+    await db.exec(as(c) + `select public.save_course_review('CSI2100', 5::smallint, true, true);`);
+
+    // Not completed → refused.
+    await db.exec(as(b));
+    await expect(
+      db.exec(`select public.save_course_review('MAT1011', 5::smallint, true, true);`),
+    ).rejects.toThrow(/course not completed/);
+    await expect(
+      db.exec(`insert into public.course_reviews(user_id,course_code,rating) values ('${b}','MAT1011',5)`),
+    ).rejects.toThrow(/permission denied/);
+
+    // Each member sees only their own rows; the update replaced A's first review.
+    const own = await db.query<{ course_code: string; rating: number }>(
+      "select course_code, rating from public.course_reviews order by 1",
+    );
+    expect(own.rows).toEqual([{ course_code: "CSI2100", rating: 3 }]);
+    await db.exec(as(a));
+    expect(
+      (await db.query("select course_code, rating from public.course_reviews order by 1")).rows,
+    ).toEqual([
+      { course_code: "CSI2100", rating: 4 },
+      { course_code: "MAT1011", rating: 2 },
+    ]);
+
+    // Guests read totals only.
+    await db.exec(as(null, "anon"));
+    await expect(db.query("select * from public.course_reviews")).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(
+      db.exec(`select public.save_course_review('CSI2100', 5::smallint, true, true);`),
+    ).rejects.toThrow(/permission denied/);
+    const totals = await db.query(
+      "select * from public.course_review_summaries(array['CSI2100','MAT1011','ENG1001']) order by 1",
+    );
+    expect(totals.rows).toEqual([
+      { course_code: "CSI2100", reviews: 3, rating: "4.00", easy: 2, great: 2 },
+      { course_code: "MAT1011", reviews: 1, rating: "2.00", easy: 0, great: 0 },
+    ]);
+
+    // Deleting removes only the caller's review.
+    await db.exec(as(a) + `select public.delete_course_review('CSI2100');`);
+    await db.exec(as(null, "anon"));
+    const after = await db.query<{ reviews: number }>(
+      "select reviews from public.course_review_summaries(array['CSI2100'])",
+    );
+    expect(after.rows[0].reviews).toBe(2);
+  } finally {
+    await db.close();
+  }
+});

@@ -42,6 +42,7 @@ import {
 } from "@/lib/timetable";
 import {ChangeSection,SectionSelect,useSections} from "./SectionSelect";
 import { LiveCourseInfo, SyllabusButton } from "./Syllabus";
+import { ReviewBadges } from "./Reviews";
 import { Week } from "./TimePlan";
 import { departmentOf, programFor } from "@/lib/programs";
 import { crossCredits } from "@/lib/program-designations";
@@ -405,7 +406,7 @@ export function Planner({
                     >
                       <GripVertical className="muted" size={15} />
                       <span>
-                        {c.name}
+                        {c.name} <ReviewBadges code={c.code} />
                         <small className="muted block">
                           {c.code} · {c.category} · {c.credits}학점
                         </small>
@@ -607,7 +608,13 @@ export function Planner({
       )}
       {infoCourse && (
         <Modal title="강의 정보" close={close}>
-          <LiveCourseInfo code={infoCourse.code} name={infoCourse.name} />
+          <LiveCourseInfo
+            code={infoCourse.code}
+            name={infoCourse.name}
+            taken={d.courses.some(
+              (c) => normalCode(c.code) === normalCode(infoCourse.code),
+            )}
+          />
         </Modal>
       )}
       {sectionTerm && sectionCourse && (
@@ -1207,7 +1214,8 @@ export function Explore({
               <div>
                 <h3>
                   {c.name}{" "}
-                  <small className="muted">{c.code || "학정번호 확인"}</small>
+                  <small className="muted">{c.code || "학정번호 확인"}</small>{" "}
+                  {c.code && <ReviewBadges code={c.code} />}
                 </h3>
                 <div className="muted">
                   {hit && !c.department && hit.group

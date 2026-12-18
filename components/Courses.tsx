@@ -7,6 +7,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Star,
   Trash2,
   Upload,
 } from "lucide-react";
@@ -19,6 +20,10 @@ import { readFile } from "@/lib/import-reader";
 import { Modal } from "./ui";
 import { meetingText } from "@/lib/timetable";
 import Editor, { blank } from "./course-editor";
+import { LiveCourseInfo } from "./Syllabus";
+import { ReviewBadges } from "./Reviews";
+import { reviewCode } from "@/lib/reviews";
+import { normalCode } from "@/lib/import";
 import "./course-styles.css";
 
 type Props = {
@@ -267,6 +272,7 @@ export default function Courses({
   const [removing, setRemoving] = useState<string[]>([]);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [importing, setImporting] = useState(false);
+  const [reviewing, setReviewing] = useState<Course | null>(null);
   useEffect(() => {
     if (addOpen) setEditing({ mode: "add", initial: [blank()] });
   }, [addOpen]);
@@ -313,6 +319,7 @@ export default function Courses({
   }
   function close() {
     setRemoving([]);
+    setReviewing(null);
     setEditing(null);
     setImporting(false);
     if (importOpen || addOpen) onClose();
@@ -502,7 +509,7 @@ export default function Courses({
                       <td>
                         <button className="cr-link" onClick={() => edit([c])}>
                           {c.name}
-                        </button>
+                        </button> <ReviewBadges code={normalCode(c.code)} />
                         <div className="muted">
                           {c.code}
                           {c.retake ? " · 재수강" : ""}
@@ -516,6 +523,16 @@ export default function Courses({
                       <td>{c.grade}</td>
                       <td>
                         <div className="row">
+                          {reviewCode.test(normalCode(c.code)) && (
+                            <button
+                              className="icon-btn"
+                              aria-label={c.name + " 강의평"}
+                              title="강의평"
+                              onClick={() => setReviewing(c)}
+                            >
+                              <Star size={15} />
+                            </button>
+                          )}
                           <button
                             className="icon-btn"
                             aria-label={c.name + " 수정"}
@@ -562,6 +579,15 @@ export default function Courses({
           commit={commit}
           scale={scale}
         />
+      )}
+      {reviewing && (
+        <Modal title="강의 정보" close={close}>
+          <LiveCourseInfo
+            code={normalCode(reviewing.code)}
+            name={reviewing.name}
+            taken
+          />
+        </Modal>
       )}
       {removing.length > 0 && (
         <Modal title="과목 삭제" close={close}>

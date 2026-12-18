@@ -58,6 +58,11 @@ function connect() {
   ));
 }
 
+/** The shared client, or null when the app runs without Supabase. */
+export function cloudClient() {
+  return url && publicKey ? connect() : null;
+}
+
 // Supabase keeps the session under sb-<project>-auth-token. Reading the key is
 // synchronous, so pages can hide themselves before the client loads.
 export function mayHaveSession() {
