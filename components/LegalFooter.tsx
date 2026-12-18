@@ -1,6 +1,6 @@
-import { businessInfo, businessReady } from "@/lib/legal";
+import { operatorInfo, operatorReady } from "@/lib/legal";
 
-// 이용약관·개인정보처리방침 링크와 (정해졌을 때) 사업자 정보.
+// 이용약관·개인정보처리방침 링크와 (정해졌을 때) 운영자 정보.
 export function LegalFooter({ className = "" }: { className?: string }) {
   return (
     <div className={"legal-footer " + className}>
@@ -11,9 +11,9 @@ export function LegalFooter({ className = "" }: { className?: string }) {
           <strong>개인정보처리방침</strong>
         </a>
       </p>
-      {businessReady && (
+      {operatorReady && (
         <p>
-          {businessInfo.map(([k, v]) => (
+          {operatorInfo.map(([k, v]) => (
             <span key={k}>
               {k} {v}
             </span>

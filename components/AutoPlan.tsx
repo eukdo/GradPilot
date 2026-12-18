@@ -15,7 +15,7 @@ import { programFields } from "@/lib/program-model";
 import "./auto.css";
 import { TimePlan, useNoticeFeed, Week, weekSummary } from "./TimePlan";
 import { meetingText } from "@/lib/timetable";
-import { useAccess } from "@/lib/entitlement";
+import { useAccess } from "@/lib/access-context";
 import type { Draft } from "@/lib/server/design";
 import type { ReviewPreference } from "@/lib/review-badges";
 import { schoolOf } from "@/lib/schools";
@@ -117,7 +117,7 @@ export function AutoPlan({
     loading(true);
     fail("");
     try {
-      // Designed on the server, which checks the pass itself.
+      // Designed on the server, which checks the sign-in itself.
       const { drafts: list } = await access.pro<{ drafts: Draft[] }>({
         action: "design",
         data,

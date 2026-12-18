@@ -1378,109 +1378,16 @@ main {
   }
 }
 
-/* Free/Pro plan */
-.pro-tag {
+/* Feature that needs a signed-in account */
+.login-tag {
   display: inline-flex;
   align-items: center;
   margin-left: 6px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--soft);
-  color: var(--accent);
+  background: var(--track);
+  color: var(--muted);
   font-size: 11px;
   font-weight: 650;
   line-height: 18px;
-}
-.pro-tag.free {
-  background: var(--track);
-  color: var(--muted);
-}
-.pro-locked {
-  justify-items: start;
-  max-width: 560px;
-}
-.pro-locked h2 {
-  font-size: 18px;
-  font-weight: 650;
-}
-.pro-plan > * {
-  max-width: 100%;
-}
-.pro-plan > .split {
-  justify-self: stretch;
-}
-.pro-plan {
-  justify-items: start;
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
-}
-.pro-card b {
-  font-weight: 600;
-  margin-left: 6px;
-}
-.pro-confirm {
-  justify-self: stretch;
-  background: var(--soft);
-  border-radius: var(--r-md, 12px);
-  padding: 14px 16px;
-  gap: 12px;
-}
-.pro-consent {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.pro-consent input {
-  margin-top: 3px;
-  flex: none;
-}
-.pro-consent a {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.pro-test {
-  justify-self: stretch;
-  padding: 8px 12px;
-  border-radius: var(--r-sm, 8px);
-  background: color-mix(in srgb, var(--warning) 12%, transparent);
-  color: var(--warning);
-  font-size: 13px;
-  font-weight: 550;
-}
-.pro-options {
-  justify-self: stretch;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
-}
-.pro-option {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  column-gap: 8px;
-  row-gap: 2px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md, 12px);
-  cursor: pointer;
-}
-.pro-option.on {
-  border-color: var(--accent);
-  background: var(--soft);
-}
-.pro-option input {
-  margin: 0;
-}
-.pro-option-name {
-  font-weight: 600;
-}
-.pro-option b {
-  font-weight: 650;
-}
-.pro-option .muted {
-  grid-column: 2 / -1;
-  font-size: 13px;
 }

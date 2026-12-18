@@ -62,4 +62,4 @@ pnpm start -p 3100
 - [인증과 데이터](docs/cloud.md)에서 Supabase RLS, Google 및 이메일 로그인, 동기화와 회원 탈퇴 설정을 설명합니다.
 - [Vercel 배포](docs/deploy.md)에 빌드, 환경 변수, 배포 전 검증 절차가 있습니다.
 - [AI 수강 설계](docs/model.md)는 다국어 E5 임베딩과 브라우저에서 학습한 선호도 모델을 사용합니다. 학업 상담의 질문 분류는 규칙 기반이며, 졸업요건 판정은 lib/engine.ts가 담당합니다.
-- lib/access.ts는 Free와 Pro의 기능 구분입니다. `NEXT_PUBLIC_BILLING=1`일 때만 Pro 기능을 잠그며, 학기·평생 이용권 결제는 [요금제 가이드](docs/billing.md)를 따릅니다.
+- 막학기는 무료·비영리 서비스입니다. 모든 기능이 무료이고, 서버에서 계산하는 기능(계획 비교, 학업 상담, PDF 리포트, AI 수강 설계)만 로그인이 필요합니다(`lib/access.ts`, `lib/server/gate.ts`). 결제 기능을 뺀 경위와 운영에 남은 정리 항목은 [결제 기능 중단](docs/billing.md)에 있습니다.

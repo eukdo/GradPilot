@@ -1,4 +1,4 @@
-// Server only: every Pro computation behind app/api/pro.
+// Server only: every computation behind app/api/pro (AI 수강 설계, 상담, PDF, 계획 비교).
 import { z } from "zod";
 import { normalize } from "../cloudData";
 import { activePlan, estimate, planned } from "../academic";
