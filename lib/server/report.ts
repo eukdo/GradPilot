@@ -215,6 +215,26 @@ export async function buildReport(
       align: "center",
     });
   }
+  /** The app logo (components/ui.tsx), `size` points square, with the wordmark. */
+  function logo(x: number, top: number, size: number) {
+    const k = size / 36;
+    const r = (
+      rx: number,
+      ry: number,
+      w: number,
+      h: number,
+      rr: number,
+      c: RGB,
+    ) => box(x + rx * k, top + ry * k, w * k, h * k, rr * k, c);
+    r(0, 0, 36, 36, 9, hex("#1f2747"));
+    for (let i = 0; i < 7; i++)
+      r(4 + i * 3.4, 19 - i * 1.6, 2.4, 9 + i * 1.6, 1.2, hex("#3d6af0"));
+    r(28, 6, 4, 22, 2, hex("#ffc83d"));
+    const fs = size * 0.62;
+    text("막학기", x + size + size * 0.27, top + (size - fs) / 2 + 0.5, fs, {
+      f: bold,
+    });
+  }
   function newPage(first = false) {
     page = doc.addPage([W, H]);
     pages.push(page);
@@ -222,8 +242,8 @@ export async function buildReport(
       y = 40;
       return;
     }
-    text("막학기", M, 34, 10, { f: bold, color: C.accent });
-    text("졸업요건 분석 리포트 · " + basis, M + 40, 35, 8.5, {
+    logo(M, 31, 14);
+    text("졸업요건 분석 리포트 · " + basis, M + 58, 35, 8.5, {
       color: C.muted,
     });
     text(p.department + " · " + p.year + "학번", W - M, 35, 8.5, {
@@ -264,7 +284,7 @@ export async function buildReport(
 
   // ---- cover: title and overview ----------------------------------------
   newPage(true);
-  text("막학기", M, y, 15, { f: bold, color: C.accent });
+  logo(M, y - 4, 24);
   text(date + " 발행", W - M, y + 3, 9, { color: C.muted, align: "right" });
   y += 40;
   text("졸업요건 분석 리포트", M, y, 24, { f: bold });
