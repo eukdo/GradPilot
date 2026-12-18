@@ -52,19 +52,108 @@
 .schedule-week b {
   color: var(--accent);
 }
-.schedule-week > div {
+.schedule-days {
   display: flex;
-  gap: 12px;
-  margin-top: 7px;
-  align-items: baseline;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
-.schedule-week span {
-  display: inline-block;
-  margin-right: 12px;
+.schedule-days > span {
+  margin-right: 4px;
+}
+.schedule-days .btn {
+  min-height: 34px;
+  min-width: 40px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.schedule-days [aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.week-grid {
+  --week-row: 26px;
+  display: grid;
+  gap: 1px;
+  margin-top: 10px;
+  font-size: 11px;
+  line-height: 1.25;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 6px 6px 6px 0;
+  overflow: hidden;
+}
+.week-day {
+  text-align: center;
+  font-weight: 600;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+.week-hour {
+  text-align: right;
+  padding-right: 6px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-6px);
+}
+.week-cell {
+  border-top: 1px solid var(--line);
+}
+.week-block {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  margin: 1px;
+  padding: 3px 5px;
+  border-radius: var(--r-xs);
+  border-left: 3px solid var(--hue);
+  background: color-mix(in srgb, var(--hue) 14%, var(--surface));
+  color: var(--text);
+  overflow: hidden;
+}
+.week-block b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
-.schedule-week strong {
-  flex-shrink: 0;
+.week-block.short b {
+  -webkit-line-clamp: 1;
+}
+.week-block small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+.week-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.week-options .btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.week-options [aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (max-width: 480px) {
+  .week-grid {
+    --week-row: 24px;
+    font-size: 10px;
+  }
+  .week-block {
+    padding: 2px 3px;
+  }
 }
 .ai-result > span:first-child {
   min-width: 0;

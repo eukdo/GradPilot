@@ -14,7 +14,7 @@ import { termKey, type Data, type Plan, type Subject } from "@/lib/types";
 import { Modal, Button } from "./ui";
 import { programFields } from "@/lib/program-model";
 import "./auto.css";
-import { TimePlan, useNoticeFeed, Week } from "./TimePlan";
+import { TimePlan, useNoticeFeed, Week, weekSummary } from "./TimePlan";
 import { meetingText } from "@/lib/timetable";
 
 export function SemesterMix({ courses }: { courses: Subject[] }) {
@@ -51,8 +51,9 @@ export function AutoPlan({
     interests: [],
     extend,
     useGrades: false,
-    timetable: { mode: "practice" },
+    timetable: { mode: "practice", campus: "auto", style: "balanced" },
   });
+  const [, redraw] = useState(0);
   const [preview, show] = useState<ReturnType<typeof design>>();
   const [err, fail] = useState("");
   const [busy, loading] = useState(false);
@@ -323,6 +324,40 @@ export function AutoPlan({
               </div>
               <SemesterMix courses={s.courses} />
               <Week s={s} />
+              {(preview.alternatives[s.id]?.length ?? 0) > 1 && (
+                <div
+                  className="week-options"
+                  role="group"
+                  aria-label={period(s) + " 시간표 후보"}
+                >
+                  <small className="muted">같은 과목, 다른 분반 조합</small>
+                  {preview.alternatives[s.id].map((week, n) => {
+                    const on = s.courses.every(
+                      (c, j) => c.meeting?.section === week.meetings[j]?.section,
+                    );
+                    return (
+                      <button
+                        key={n}
+                        type="button"
+                        className="btn"
+                        aria-pressed={on}
+                        title={weekSummary(week.meetings)}
+                        onClick={() => {
+                          // Courses are shared with preview.plan, so the saved
+                          // plan keeps whichever week is shown.
+                          s.courses = s.courses.map((c, j) => ({
+                            ...c,
+                            meeting: week.meetings[j],
+                          }));
+                          redraw((x) => x + 1);
+                        }}
+                      >
+                        {n ? "후보 " + (n + 1) : "추천"}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               {creditMix(s.courses).liberalCredits <
                 liberalGoal(config.limit, config.liberalTarget) && (
                 <small className="muted block">
