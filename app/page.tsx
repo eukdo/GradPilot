@@ -35,7 +35,6 @@ import History from "@/components/History";
 import Start from "@/components/Start";
 import { schools } from "@/lib/engine";
 
-import { localAdvisor } from "@/lib/advisor";
 import { Modal, Button, Logo } from "@/components/ui";
 import {
   Dashboard,
@@ -47,7 +46,11 @@ import Account from "@/components/Account";
 import Courses from "@/components/Courses";
 import Simulator from "@/components/Simulator";
 import { BillingResultDialog, ProTag } from "@/components/Pro";
-import { EntitlementProvider, useAccess, useEntitlement } from "@/lib/entitlement";
+import {
+  EntitlementProvider,
+  useAccess,
+  useEntitlement,
+} from "@/lib/entitlement";
 import { Planner, Explore } from "@/components/Planner";
 const links = [
   "홈",
@@ -61,20 +64,37 @@ const paths = ["home", "requirements", "courses", "planner", "gpa", "explore"];
 const icons = [House, ChartPie, BookOpen, CalendarDays, Calculator, Search];
 function Advisor({ data }: { data: Data }) {
   const [q, set] = useState(""),
-    [reply, answer] = useState("");
+    [reply, answer] = useState(""),
+    [busy, wait] = useState(false);
+  const access = useAccess();
   const ask = async (v: string) => {
     set(v);
-    answer(await localAdvisor.answer(data, v));
+    wait(true);
+    try {
+      const r = await access.pro<{ answer: string }>({
+        action: "advisor",
+        data,
+        question: v.slice(0, 300),
+      });
+      answer(r.answer);
+    } catch (error) {
+      answer(error instanceof Error ? error.message : "답하지 못했어요.");
+    } finally {
+      wait(false);
+    }
   };
   return (
     <div className="stack">
-      <p className="muted">
-        이수 내역과 계획을 바탕으로 답합니다.
-      </p>
+      <p className="muted">이수 내역과 계획을 바탕으로 답합니다.</p>
       <div className="row wrap">
         {["다음 학기 추천", "재수강 후보", "학기별 부담", "전공필수 요건"].map(
           (x) => (
-            <button key={x} className="btn" onClick={() => ask(x)}>
+            <button
+              key={x}
+              className="btn"
+              disabled={busy}
+              onClick={() => ask(x)}
+            >
               {x}
             </button>
           ),
@@ -93,9 +113,10 @@ function Advisor({ data }: { data: Data }) {
           placeholder="궁금한 요건을 입력하세요"
           required
           value={q}
+          maxLength={300}
           onChange={(e) => set(e.target.value)}
         />
-        <Button>질문</Button>
+        <Button disabled={busy}>{busy ? "확인 중…" : "질문"}</Button>
       </form>
       {reply && (
         <div className="hint" role="status">
@@ -336,9 +357,7 @@ function Shell({ w }: { w: Workspace }) {
       setPage(
         Math.max(
           0,
-          paths.indexOf(
-            where === "explore/history" ? "explore" : where,
-          ),
+          paths.indexOf(where === "explore/history" ? "explore" : where),
         ),
       );
       // "시작하기" links (/#start) only ask for school details when they are
@@ -553,7 +572,9 @@ function Shell({ w }: { w: Workspace }) {
                     <Button
                       variant="outline"
                       onClick={() =>
-                        access.can("advisor") ? show("advisor") : access.upsell()
+                        access.can("advisor")
+                          ? show("advisor")
+                          : access.upsell()
                       }
                     >
                       <MessagesSquare />

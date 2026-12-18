@@ -1,5 +1,5 @@
 "use client";
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Plus,
   Trash2,
@@ -65,6 +65,7 @@ import History from "./History";
 import "./explore.css";
 import { useAccess } from "@/lib/entitlement";
 import { ProTag } from "./Pro";
+import type { Comparison } from "@/lib/server/pro";
 import { Bar, Button, Modal } from "./ui";
 type Props = {
   data: Data;
@@ -90,6 +91,59 @@ function summary(d: Data, p: Plan) {
         </span>
       </div>
     </div>
+  );
+}
+// 계획 비교 (Pro) asks the server for every plan's totals at once.
+function Compare({ d }: { d: Data }) {
+  const access = useAccess();
+  const [rows, set] = useState<Comparison>();
+  const [error, fail] = useState("");
+  useEffect(() => {
+    let live = true;
+    access
+      .pro<Comparison>({ action: "compare", data: d })
+      .then((r) => live && set(r))
+      .catch((e: Error) => live && fail(e.message));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d]);
+  if (error) return <p className="warning">{error}</p>;
+  if (!rows) return <p className="muted">계획을 비교하고 있어요…</p>;
+  return (
+    <>
+      {d.plans.map((x) => {
+        const r = rows.find((row) => row.id === x.id);
+        return (
+          <div key={x.id} className="panel stack">
+            <div className="split wrap">
+              <div>
+                <h3>{x.name}</h3>
+                <small className="muted">
+                  학점 도달 예상 · {r?.estimate ?? "–"}
+                </small>
+              </div>
+              {r && (
+                <div className="row wrap">
+                  <b>
+                    {r.current} / {r.required || "–"}학점
+                  </b>
+                  <span className="muted">
+                    미충족 {r.unmet}개 · 확인 필요 {r.review}개
+                  </span>
+                </div>
+              )}
+            </div>
+            {ordered(x.semesters).map((s) => (
+              <div key={s.id}>
+                {period(s)} · {s.leave ? "휴학" : sum(s.courses) + "학점"}
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </>
   );
 }
 function replace(d: Data, p: Plan) {
@@ -582,16 +636,7 @@ export function Planner({
           <div className="stack">
             {d.plans.length === 1 &&
               "새 계획을 추가하면 나란히 비교할 수 있어요."}
-            {d.plans.map((x) => (
-              <div key={x.id} className="panel stack">
-                {summary(d, x)}
-                {ordered(x.semesters).map((s) => (
-                  <div key={s.id}>
-                    {period(s)} · {s.leave ? "휴학" : sum(s.courses) + "학점"}
-                  </div>
-                ))}
-              </div>
-            ))}
+            <Compare d={d} />
           </div>
         </Modal>
       )}

@@ -166,8 +166,14 @@ export default function Privacy() {
               </tr>
               <tr>
                 <td>Vercel Inc.</td>
-                <td>웹사이트 호스팅 및 전송(접속 기록 처리)</td>
-                <td>미국 등 Vercel 글로벌 네트워크</td>
+                <td>
+                  웹사이트 호스팅 및 전송(접속 기록 처리), Pro 기능 계산(학업
+                  기록을 요청을 처리하는 동안만 쓰고 저장하지 않음)
+                </td>
+                <td>
+                  Pro 기능 계산은 대한민국(서울 리전), 전송은 미국 등 Vercel
+                  글로벌 네트워크
+                </td>
               </tr>
               <tr>
                 <td>(주)비바리퍼블리카(토스페이먼츠)</td>

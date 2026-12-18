@@ -30,7 +30,8 @@
 | 서버 권한 검사 | `public.has_pro()` | 호출한 사용자가 현재 Pro인지 반환합니다. Pro 전용 데이터를 서버에 둘 때 RLS 정책에서 `using (public.has_pro())`로 사용합니다. |
 | 결제 함수 | `supabase/functions/makhakgi-billing` | 주문 생성(`checkout`)과 결제 승인(`confirm`)만 합니다. |
 | 공통 규칙 | `supabase/functions/_shared/billing.ts` | 이용권 가격·기간, Pro 판정, 주문번호 규칙. 앱과 함수가 같은 코드를 씁니다. |
-| 화면 | `lib/entitlement.tsx`, `components/Pro.tsx` | 이용권 상태 조회, 결제창 호출, 기능 잠금 표시 |
+| Pro 계산 서버 | `app/api/pro/route.ts`, `lib/server/` | AI 수강 설계, 학업 상담, PDF 리포트, 계획 비교를 서버에서 계산합니다. 요청마다 사용자 토큰으로 `has_pro()`를 호출해 Pro일 때만 답합니다(아니면 402). 학업 기록은 요청을 처리하는 동안만 쓰고 저장하지 않습니다. |
+| 화면 | `lib/entitlement.tsx`, `components/Pro.tsx` | 이용권 상태 조회, 결제창 호출, 기능 잠금 표시, `/api/pro` 호출 |
 
 ## 결제 전 안내와 결제 기록 보관
 
@@ -86,6 +87,10 @@ update public.subscriptions set status = 'canceled', updated_at = now() where us
 
 ## 한계
 
-Pro 기능은 지금 브라우저에서 계산하므로 화면 잠금은 우회할 수 있습니다. 서버가 보장하는 것은 이용권 상태를 사용자가 바꿀 수 없다는 점과 `has_pro()` 검사입니다. 기능 자체를 막아야 한다면 해당 계산이나 데이터를 서버로 옮기고 `has_pro()`로 보호해야 합니다.
+Pro 계산 코드는 `lib/server/`에만 있고 브라우저 번들에는 들어가지 않습니다. `tests/pro-boundary.test.ts`가 화면 코드에서 `lib/server/`를 가져오면 실패합니다. 화면 잠금을 풀어도 서버가 402로 거절합니다.
+
+남는 한계는 두 가지입니다. 첫째, 무료 기능이 쓰는 데이터(과목 임베딩, 분반, 졸업 기준)는 여전히 브라우저로 내려가므로 누군가 같은 알고리즘을 직접 짜면 비슷한 결과를 낼 수 있습니다. 둘째, 계획 비교의 숫자는 무료인 현재 계획 요약과 같은 계산이라 계획을 하나씩 바꿔 보면 볼 수 있습니다. 나란히 보는 화면만 Pro입니다.
+
+`pnpm build:static` 정적 빌드에는 서버 경로가 없어서 Pro 기능을 쓸 수 없습니다. 운영 사이트는 Next.js 서버 빌드(`pnpm build`)라 해당하지 않습니다.
 
 환불 화면과 토스 웹훅 처리는 아직 없습니다. 카드 결제는 승인 응답으로 바로 확정하므로 웹훅 없이 동작합니다. 결제 직후 창을 닫아 승인 호출이 빠지면 주문이 `pending`으로 남고 토스에서도 승인되지 않은 상태라 청구되지 않습니다.
