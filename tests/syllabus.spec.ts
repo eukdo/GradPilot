@@ -7,7 +7,7 @@ test("계획 과목의 강의 정보에서 개설 기록과 강의계획서 바�
   );
   await page.goto("/");
   await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("입학년도").fill("2026");
+  await page.getByLabel("입학년도").selectOption("2026");
   await page.getByLabel("학과 목록").selectOption("경영학과");
   await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
   await page.goto("/#planner");
