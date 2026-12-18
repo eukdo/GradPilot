@@ -173,7 +173,12 @@ function subjects(p: Program, year: number) {
       c.area = undefined;
     }
     if (old?.offered && !c.offered) c.offered = old.offered;
-    if (!c.yearLevel) c.yearLevel = Math.min(4, c.level / 1000);
+    // Without a published 이수학년, the code's level digit is only a guess.
+    // 전공기초 courses are taught from the first year (e.g. EEE2113 ECE101 is
+    // offered on the 국제 campus for freshmen), so they never wait a year.
+    if (!c.yearLevel)
+      c.yearLevel =
+        c.category === "전공기초" ? 1 : Math.min(4, c.level / 1000);
     courses.push(c);
   }
   cache.set(k, courses);

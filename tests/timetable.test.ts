@@ -229,3 +229,16 @@ test("AI 설계는 학기마다 겹치지 않는 시간표 후보를 비용 순�
     }
   }
 });
+test("이수학년이 없는 전공기초는 1학년 첫 학기부터 추천하고 1학년은 국제캠퍼스 분반을 우선", () => {
+  const d = { ...emptyData, profile: { ...emptyData.profile, year: 2026 } };
+  const result = design(d, {
+    ...options,
+    interests: [],
+    timetable: { mode: "practice", campus: "auto" },
+  });
+  const first = result.chosen[0];
+  const ece = first.courses.find((c) => c.code === "EEE2113");
+  expect(ece?.category).toBe("전공기초");
+  expect(ece?.meeting?.campus).toBe("국제");
+  expect(first.courses.every((c) => c.meeting?.campus === "국제")).toBe(true);
+});
