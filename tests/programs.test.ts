@@ -1,6 +1,6 @@
 import { test, expect } from "vitest";
 import { emptyData } from "./transcript";
-import { programs, programFor } from "@/lib/programs";
+import { programs, programFor } from "@/lib/schools/yonsei/programs";
 import { candidates, catalogFor } from "@/lib/program-courses";
 import { evaluate, hasCurriculum } from "@/lib/engine";
 import { creditMix } from "@/lib/recommender";

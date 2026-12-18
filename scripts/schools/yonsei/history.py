@@ -1,8 +1,8 @@
 """Build offline transcript indexes from official Sinchon bulletins. Requires pdfplumber and pypdfium2."""
-import json,re,pathlib
+import json,re,pathlib,sys
 import pypdfium2 as pdfium
 import pdfplumber
-root=pathlib.Path("tmp/pdfs")
+root=pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "tmp/pdfs")
 # Viewer page numbers, stopping at the last pharmacy page before Mirae.
 years={2022:(982033,675,397,435),2023:(982035,690,398,436),2024:(982037,706,403,441),2025:(982039,717,412,449),2026:(1013218,290,196,198)}
 def read(path):return json.loads(path.read_text(encoding="utf8"))
@@ -139,4 +139,4 @@ for year,(file_id,stop,start,end) in years.items():
         programs={re.sub(r'\s+', '',n).replace('․','·') for p,t in pages.items() if 12<=int(p)<=stop for n in re.findall(r'【([^】\n]{1,40})】',t)}
         db[year]['programs']=sorted(programs|{'경영학과','신학과','의예과','의학과','치의예과','치의학과','간호학과','약학과','첨단컴퓨팅학부','첨단융합공학부','사회환경시스템공학부'})
     print(year,len(liberal_rows),len(records),len([c for c in records if c[:2] in ('YC','UC')]),len([c for c in records if c.startswith("EEE")]))
-pathlib.Path('lib/yonsei-history.json').write_text(json.dumps(db,ensure_ascii=False,separators=(',',':')),encoding='utf8')
+pathlib.Path('lib/schools/yonsei/data/history.json').write_text(json.dumps(db,ensure_ascii=False,separators=(',',':')),encoding='utf8')

@@ -4,6 +4,10 @@ import { LegalFooter } from "@/components/LegalFooter";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { hasSession, mayHaveSession } from "@/lib/storage";
+import {
+  supportedSchools as supported,
+  supportedYears as years,
+} from "@/lib/schools/meta";
 import "./intro.css";
 export default function Intro() {
   const [checking, check] = useState(false);
@@ -89,8 +93,8 @@ export default function Intro() {
         </section>
         <footer className="split wrap">
           <p className="muted">
-            연세대학교 신촌캠퍼스 전 학과 지원 · 졸업 기준 자동 판정과 AI 수강
-            설계는 2022~2026학번 대상입니다.
+            {supported} 전 학과 지원 · 졸업 기준 자동 판정과 AI 수강 설계는{" "}
+            {years}학번 대상입니다.
           </p>
           <a className="btn" href="/">
             시작하기

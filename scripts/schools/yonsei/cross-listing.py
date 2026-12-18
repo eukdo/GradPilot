@@ -1,8 +1,8 @@
 """Build other-department courses that count toward a major (전공 간 교차인정).
 
-Input:  tmp/pdfs/pages{2022..2026}.json (scripts/yonsei-history.py cache of the 대학요람),
-        lib/program-requirements.json (department curriculum table pages).
-Output: lib/cross-listing.json
+Input:  tmp/pdfs/pages{2022..2026}.json (scripts/schools/yonsei/history.py cache of the 대학요람),
+        lib/schools/yonsei/data/program-requirements.json (department curriculum table pages).
+Output: lib/schools/yonsei/data/cross-listing.json
 
 Two kinds of data:
 
@@ -25,8 +25,8 @@ import json, re, shutil, subprocess, sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "tmp/pdfs")
 read = lambda p: json.loads(Path(p).read_text(encoding="utf8"))
-sections = read("lib/program-requirements.json")
-db = read("lib/yonsei-history.json")
+sections = read("lib/schools/yonsei/data/program-requirements.json")
+db = read("lib/schools/yonsei/data/history.json")
 KIND = {"전기": "전공기초", "전필": "전공필수", "전선": "전공선택"}
 ROW = re.compile(r"(전기|전필|전선)\s+([A-Z]{3}\d{4})\s+(\S+)")
 squash = lambda s: re.sub(r"\s+", "", s)
@@ -175,6 +175,6 @@ def edition(year):
 
 
 out = {str(y): edition(y) for y in range(2022, 2027)}
-Path("lib/cross-listing.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
+Path("lib/schools/yonsei/data/cross-listing.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf8")
 for y, e in out.items():
     print(y, len(e["tables"]), "tables,", len(e["rules"]), "rules")

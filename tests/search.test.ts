@@ -2,7 +2,7 @@ import { test, expect } from "vitest";
 import { searchSubjects } from "@/lib/subject-search";
 import { history, years, normalizeTitle } from "@/lib/history";
 import { catalog, generalCatalog } from "@/lib/catalog";
-import index from "@/lib/program-index.json";
+import index from "@/lib/schools/yonsei/data/program-index.json";
 test("manual search covers the full bulletin archive irrespective of the active curriculum", () => {
   const hits = searchSubjects("", 2026, generalCatalog);
   const all = new Set(hits.map((x) => x.c.code).filter(Boolean));

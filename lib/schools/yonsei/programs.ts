@@ -1,5 +1,5 @@
-import { source } from "./history";
-import type { Profile } from "./types";
+import { source } from "../../history";
+import type { Profile } from "../../types";
 
 // Values in each row refer to entry cohorts 2022 to 2026, in order.
 // Department tables take precedence over summary totals (notably Engineering).

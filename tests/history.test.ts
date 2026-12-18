@@ -11,7 +11,7 @@ import {
   suggestedCategory,
 } from "@/lib/history";
 import { generalCatalog } from "@/lib/catalog";
-import { departmentOf } from "@/lib/programs";
+import { departmentOf } from "@/lib/schools/yonsei/programs";
 import { offeredTerms } from "@/lib/timetable";
 import { initialProfile } from "@/lib/types";
 import { evaluate, earned } from "@/lib/engine";

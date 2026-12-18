@@ -22,8 +22,9 @@ import {
 } from "../academic";
 import { preferenceFor } from "../program-model";
 import { candidates } from "../program-courses";
-import { programFor } from "../programs";
-import { programRules } from "../program-rules";
+import { rulesFor } from "../schools";
+// AI 수강 설계는 아직 연세대 학과표 필드(교양·RC 학점)를 쓴다.
+import { programFor } from "../schools/yonsei/programs";
 import { normalizeTitle, history, historicSubject } from "../history";
 import { evaluate } from "../engine";
 import {
@@ -73,7 +74,7 @@ export type DesignExtra = {
 export function design(d: Data, opt: Options, extra: DesignExtra = {}) {
   // Every department designs from the same annual program rules and candidate list.
   const program = programFor(d.profile);
-  const rules = program && programRules(d.profile);
+  const rules = program && rulesFor(d.profile);
   if (!program || !rules) throw new Error("학과 졸업 기준을 먼저 선택하세요.");
   const cohort = program;
   const available = candidates(cohort);

@@ -1,8 +1,8 @@
 import { programs, type Program } from "./programs";
-import { history, source } from "./history";
-import extracted from "./program-requirements.json";
-import overrideTable from "./program-overrides.json";
-import uicTable from "./uic-requirements.json";
+import { history, source } from "../../history";
+import extracted from "./data/program-requirements.json";
+import overrideTable from "./data/program-overrides.json";
+import uicTable from "./data/uic-requirements.json";
 
 // 대학요람 학부대학의 전공-교양 교차인정표. 각 학과 소속 학생만 적용한다.
 const shared: Record<string, string> = {
@@ -37,7 +37,7 @@ export function crossCredits(p: Program) {
   );
 }
 
-/** One department curriculum table, as scripts/program-requirements.py extracted it. */
+/** One department curriculum table, as scripts/schools/yonsei/program-requirements.py extracted it. */
 export type Section = {
   header: string | null;
   prefix: string;
@@ -90,7 +90,7 @@ type Override = {
   rules?: ExtraRule[];
   equivalents?: Record<string, string>;
 };
-/** UIC 공통교육과정 과목 묶음과 전공별 Major Requirements (scripts/uic-requirements.py). */
+/** UIC 공통교육과정 과목 묶음과 전공별 Major Requirements (scripts/schools/yonsei/uic-requirements.py). */
 export type UicYear = {
   cc: {
     lhp: string[];
@@ -136,7 +136,7 @@ const overrides = overrideTable as unknown as Record<string, Override> & {
 };
 /**
  * 요람 본문에만 이름이 나오고 그 판 과목 목록에 학정번호가 없는 지정 과목
- * (scripts/special-overrides.py). [이름, 학점, 이수 학년]
+ * (scripts/schools/yonsei/special-overrides.py). [이름, 학점, 이수 학년]
  */
 export const supplementCourses = overrides.$courses;
 const key = (s: string) =>

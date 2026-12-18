@@ -3,15 +3,8 @@ import { useState } from "react";
 import { ArrowRight, Plus, RotateCcw, X } from "lucide-react";
 import { activePlan, ordered, period, planned, termGPAs } from "@/lib/academic";
 import { forProgram } from "@/lib/major-scope";
-import {
-  earned,
-  evaluate,
-  gpa,
-  needed,
-  retakeBalance,
-  basePolicy,
-  schools,
-} from "@/lib/engine";
+import { earned, evaluate, gpa, needed, retakeBalance } from "@/lib/engine";
+import { schoolOf } from "@/lib/schools";
 import { grades, type Data, type Course, uid } from "@/lib/types";
 import "./simulator.css";
 
@@ -139,9 +132,8 @@ export default function Simulator({
   const plan = activePlan(data);
   const goal = target === null ? data.target : Number(target);
   const goalValid = target !== "" && goal >= 0 && goal <= scale;
-  const policy = schools.includes(profile.school)
-    ? basePolicy.gradePolicy
-    : undefined;
+  const school = schoolOf(profile);
+  const policy = school?.policy.gradePolicy;
   const total = evaluate(profile, courses).find(
     (r) => r.id === "total" && r.verified,
   )?.required;
@@ -157,7 +149,7 @@ export default function Simulator({
     ...courses.filter((c) => c.grade !== "이수 중"),
     ...simulation,
   ];
-  const balance = policy && retakeBalance(courses);
+  const balance = school && retakeBalance(courses, school.policy);
   const forecast = policy && retakeBalance(projected);
   const exhausted = forecast?.remaining === 0;
   const left = total ? Math.max(0, total - earned(projected)) : null;

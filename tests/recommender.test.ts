@@ -9,7 +9,7 @@ import {
 import { planned, sum, activePlan } from "@/lib/academic";
 import { sample } from "./transcript";
 import { emptyData } from "./transcript";
-import model from "@/lib/course-embeddings.json";
+import model from "@/lib/schools/yonsei/data/course-embeddings.json";
 import { catalog } from "@/lib/catalog";
 const config: Options = {
   start: { year: 2027, term: "1학기" },

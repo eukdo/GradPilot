@@ -18,6 +18,7 @@ import { meetingText } from "@/lib/timetable";
 import { useAccess } from "@/lib/access-context";
 import type { Draft } from "@/lib/server/design";
 import type { ReviewPreference } from "@/lib/review-badges";
+import { schoolOf } from "@/lib/schools";
 
 function InterestPicker({
   legend,
@@ -297,11 +298,13 @@ export function AutoPlan({
               조정합니다. 채플·RC는 기타로 표시합니다.
             </small>
           </div>
-          <TimePlan
-            config={config}
-            feed={feed}
-            onChange={(timetable) => change({ timetable })}
-          />
+          {schoolOf(data.profile)?.features.sections && (
+            <TimePlan
+              config={config}
+              feed={feed}
+              onChange={(timetable) => change({ timetable })}
+            />
+          )}
           <InterestPicker
             legend="전공 관심 분야"
             hint="전공선택 순서에 반영"

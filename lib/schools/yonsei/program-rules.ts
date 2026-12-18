@@ -5,12 +5,14 @@ import {
   uic,
   type Note,
 } from "./program-designations";
-import type { Profile } from "./types";
-import type { RuleSet } from "./engine";
+import type { Profile } from "../../types";
+import type { RuleSet } from "../../engine";
 import { programFor, sourcesFor, type Program } from "./programs";
-import { areas } from "./catalog";
-import { source } from "./history";
-import base from "./yonsei-policy.json";
+import { areas } from "../../catalog";
+import { source } from "../../history";
+import { commonRequirement, type CommonOverride } from "../common";
+import type { CommonRequirementId } from "../types";
+import { yonseiCommon, yonseiPolicy } from "./config";
 
 type Rule = RuleSet["requirements"][number];
 const cache = new Map<string, RuleSet>();
@@ -76,6 +78,11 @@ export function programRules(profile: Profile): RuleSet | undefined {
         unit: "학점",
         ...opts,
       });
+  }
+  /** 학교 설정(config.ts)에 켜진 공통 요건을 학과 예외와 함께 넣는다. */
+  function addCommon(id: CommonRequirementId, override: CommonOverride = {}) {
+    const rule = commonRequirement(yonseiCommon, id, override);
+    if (rule && rule.required > 0) requirements.push(rule);
   }
   const glc = p.college === "글로벌인재대학",
     med = p.department === "의예과",
@@ -180,49 +187,11 @@ export function programRules(profile: Profile): RuleSet | undefined {
       "채플과 공통기초 이수 학점을 합산합니다. 면제와 대체 이수는 학과에 확인하세요.",
       { categories: ["공통기초", "채플"] },
     );
-    add(
-      "chapel",
-      "채플",
-      med ? 2 : 4,
-      "통과한 채플을 학기별로 한 번씩 셉니다.",
-      {
-        unit: "회",
-        any: [
-          { categories: ["채플"] },
-          {
-            codes: [
-              "UCA1101",
-              ...Array.from({ length: 8 }, (_, i) => "YCA100" + (i + 1)),
-            ],
-          },
-        ],
-      },
-    );
-    if (basic >= 7 && !glc)
-      add("writing", "글쓰기", 3, "글쓰기와 글쓰기(심화) 중 한 과목입니다.", {
-        codes: ["UCA1203", "YCB1101", "YCB1201"],
-      });
-    add(
-      "religion",
-      "기독교의 이해",
-      3,
-      "기독교의 이해 영역 과목 중 한 과목입니다.",
-      {
-        any: [
-          { areas: ["기독교의 이해"] },
-          { codes: ["YCA1101", "YCA1102", "YCA1103"] },
-        ],
-      },
-    );
+    addCommon("chapel", med ? { required: 2 } : {});
+    if (basic >= 7 && !glc) addCommon("writing");
+    addCommon("religion");
   }
-  if (p.department === "사회복지학과")
-    add(
-      "service",
-      "사회봉사",
-      1,
-      "자율선택 사회봉사 이수 시 사회참여도 인정합니다.",
-      { codes: ["UCI2001"], unit: "과목" },
-    );
+  if (p.department === "사회복지학과") addCommon("service");
   if (p.rc) {
     const ids =
       med && p.year === 2026
@@ -236,31 +205,14 @@ export function programRules(profile: Profile): RuleSet | undefined {
               : p.rc === 3
                 ? ["UCR1007", "UCR1015", "UCR1013", "UCR1014"]
                 : ["UCR1007", "UCR1015"];
-    add(
-      "rc",
-      "RC교육",
-      p.rc,
-      "이수 대상은 " +
-        ids
-          .map(
-            (code) =>
-              ({
-                UCR1007: "YONSEI RC 101",
-                UCR1015: "사회참여",
-                UCR1013: "RC자기주도활동(1)",
-                UCR1014: "RC자기주도활동(2)",
-              })[code],
-          )
-          .join(", ") +
-        "입니다.",
-      {
-        slots: ids.map((code) =>
-          code === "UCR1015" && (p.department === "사회복지학과" || med)
-            ? ["UCR1015", "UCI2001"]
-            : [code],
-        ),
-      },
-    );
+    addCommon("residential", {
+      required: p.rc,
+      slots: ids.map((code) =>
+        code === "UCR1015" && (p.department === "사회복지학과" || med)
+          ? ["UCR1015", "UCI2001"]
+          : [code],
+      ),
+    });
   }
   /** UIC Common Curriculum. 소속(인문사회·이공)에 따라 과목 수가 다르다. */
   function addUic(p: Program) {
@@ -277,25 +229,17 @@ export function programRules(profile: Profile): RuleSet | undefined {
     const literacy = [
       ...new Set(Object.values(uic).flatMap((y) => y.cc.literacy)),
     ];
-    add("chapel", "채플", 4, "통과한 채플을 학기별로 한 번씩 셉니다.", {
-      unit: "회",
+    // UIC 채플은 UCA1101을 세지 않는다.
+    addCommon("chapel", {
       any: [
         { categories: ["채플"] },
         { codes: Array.from({ length: 8 }, (_, i) => "YCA100" + (i + 1)) },
       ],
     });
-    add(
-      "religion",
-      "Understanding Christianity",
-      3,
-      cc + "의 기독교 과목 중 한 과목입니다.",
-      {
-        any: [
-          { areas: ["기독교의 이해"] },
-          { codes: ["YCA1101", "YCA1102", "YCA1103"] },
-        ],
-      },
-    );
+    addCommon("religion", {
+      title: "Understanding Christianity",
+      description: cc + "의 기독교 과목 중 한 과목입니다.",
+    });
     add("rc", "Yonsei RC101", 1, "RC 필수 과목입니다.", { codes: ["UCR1007"] });
     add(
       "writing",
@@ -612,8 +556,8 @@ export function programRules(profile: Profile): RuleSet | undefined {
       ...designated.pages.slice(0, 1).map((page) => source(p.year, page)),
     ],
     equivalents: { YCB1101: "UCA1203", ...extra.equivalents },
-    areaAliases: base.areaAliases,
-    gradePolicy: base.gradePolicy,
+    areaAliases: yonseiPolicy.areaAliases,
+    gradePolicy: yonseiPolicy.gradePolicy,
     requirements,
   };
   cache.set(key, rules);

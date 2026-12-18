@@ -44,8 +44,9 @@ import {ChangeSection,SectionSelect,useSections} from "./SectionSelect";
 import { LiveCourseInfo, SyllabusButton } from "./Syllabus";
 import { ReviewBadges } from "./Reviews";
 import { Week } from "./TimePlan";
-import { departmentOf, programFor } from "@/lib/programs";
-import { crossCredits } from "@/lib/program-designations";
+import { departmentOf, programFor } from "@/lib/schools/yonsei/programs";
+import { crossCredits } from "@/lib/schools/yonsei/program-designations";
+import { schoolOf } from "@/lib/schools";
 import { searchSubjects, type Hit } from "@/lib/subject-search";
 import { candidates, catalogFor } from "@/lib/program-courses";
 import { source as bulletinLink, history } from "@/lib/history";
@@ -738,6 +739,8 @@ export function Explore({
     [dest, select] = useState(destination || upcoming(p)[0]?.id || "");
   // 모든 학과가 선택한 학적의 연도별 후보를 같은 방식으로 탐색한다.
   const program = programFor(d.profile);
+  const school = schoolOf(d.profile);
+  const portal = school?.links.portal;
   const catalog = useMemo(() => (program ? candidates(program) : []), [program]);
   const list = useMemo(() => suggestions(d, catalog), [d, catalog]);
   const disciplines = (x: Subject) =>
@@ -892,14 +895,16 @@ export function Explore({
                 </a>
               )
             )}
-            <a
-              className="catalog-link"
-              href="https://portal.yonsei.ac.kr/ui/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              연세포탈 수강편람 <ExternalLink />
-            </a>
+            {portal && (
+              <a
+                className="catalog-link"
+                href={portal.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {portal.name} 수강편람 <ExternalLink />
+              </a>
+            )}
           </div>
         </div>
         <div className="row wrap catalog-groups">
@@ -1247,7 +1252,9 @@ export function Explore({
                   >
                     {source} <ExternalLink />
                   </a>
-                  {c.code && <SyllabusButton code={c.code} />}
+                  {c.code && school?.features.syllabus && (
+                    <SyllabusButton code={c.code} />
+                  )}
                   {ref?.aiName && (
                     <a
                       className="catalog-link"

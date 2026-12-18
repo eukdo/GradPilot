@@ -1,8 +1,8 @@
 """Extract per-department graduation designations from the Sinchon bulletin text cache.
 
-Input:  tmp/pdfs/pages{2022..2026}.json (scripts/yonsei-history.py cache of the 대학요람),
-        lib/yonsei-history.json (course names/credits per edition).
-Output: lib/program-requirements.json
+Input:  tmp/pdfs/pages{2022..2026}.json (scripts/schools/yonsei/history.py cache of the 대학요람),
+        lib/schools/yonsei/data/history.json (course names/credits per edition).
+Output: lib/schools/yonsei/data/program-requirements.json
 
 Each department curriculum table is located by the page runs that list
 "전기/전필/전선 + 학정번호" rows. For every run the script records the
@@ -15,7 +15,7 @@ import collections, json, re, sys
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "tmp/pdfs")
 read = lambda p: json.loads(Path(p).read_text(encoding="utf8"))
-db = read("lib/yonsei-history.json")
+db = read("lib/schools/yonsei/data/history.json")
 LAST = {2022: 675, 2023: 690, 2024: 706, 2025: 717, 2026: 290}
 TAG = {"전기": 1, "전공기초": 1, "전필": 2, "전공필수": 2, "전선": 3, "전공선택": 3}
 ROW = re.compile(
@@ -211,7 +211,7 @@ def build(year):
 
 
 result = {year: build(year) for year in range(2022, 2027)}
-Path("lib/program-requirements.json").write_text(
+Path("lib/schools/yonsei/data/program-requirements.json").write_text(
     json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf8"
 )
 for year, groups in result.items():

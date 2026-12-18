@@ -1,4 +1,4 @@
-import model from "./program-vectors.json";
+import model from "./schools/yonsei/data/program-vectors.json";
 import { termKey, type Data, type Subject } from "./types";
 
 export const programFields = model.fields;

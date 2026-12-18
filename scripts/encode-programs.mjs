@@ -13,14 +13,14 @@ const encoder = await pipeline("feature-extraction", "e5", {
 });
 
 // Derive a common topic space from the public titles, with no student inputs.
-const data = JSON.parse(fs.readFileSync("lib/yonsei-history.json", "utf8"));
+const data = JSON.parse(fs.readFileSync("lib/schools/yonsei/data/history.json", "utf8"));
 const courses = Object.assign({}, ...Object.values(data).map((d) => d.records));
 Object.assign(
   courses,
-  JSON.parse(fs.readFileSync("lib/program-index.json", "utf8"))[2026].extra,
+  JSON.parse(fs.readFileSync("lib/schools/yonsei/data/program-index.json", "utf8"))[2026].extra,
 );
 const fields = [
-  ...JSON.parse(fs.readFileSync("lib/course-embeddings.json", "utf8")).fields,
+  ...JSON.parse(fs.readFileSync("lib/schools/yonsei/data/course-embeddings.json", "utf8")).fields,
   "문학과 창작",
   "외국어와 언어학",
   "한국사와 세계사",
@@ -84,7 +84,7 @@ const features = Object.fromEntries(
   ]),
 );
 fs.writeFileSync(
-  "lib/program-vectors.json",
+  "lib/schools/yonsei/data/program-vectors.json",
   JSON.stringify({ model: "Xenova/multilingual-e5-small", fields, features }),
 );
 await encoder.dispose();

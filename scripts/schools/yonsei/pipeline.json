@@ -1,0 +1,39 @@
+{
+  "school": "yonsei",
+  "description": "연세대 신촌캠퍼스 2022~2026 대학요람 → 졸업 기준 JSON",
+  "input": "요람 PDF와 텍스트 캐시 폴더(yonsei2022~2025.pdf, yonsei26.pdf, pages{연도}.json 등). docs/catalog.md 참고",
+  "data": "lib/schools/yonsei/data",
+  "steps": [
+    {
+      "name": "요람 과목 색인",
+      "run": ["python3", "-I", "scripts/schools/yonsei/history.py", "{input}"],
+      "output": "history.json",
+      "optional": "pdfplumber와 pypdfium2가 필요합니다. 캐시가 최신이면 --skip history"
+    },
+    {
+      "name": "학과 교과과정표",
+      "run": ["python3", "-I", "scripts/schools/yonsei/program-requirements.py", "{input}"],
+      "output": "program-requirements.json"
+    },
+    {
+      "name": "UIC 전공 요건",
+      "run": ["python3", "-I", "scripts/schools/yonsei/uic-requirements.py", "{input}"],
+      "output": "uic-requirements.json"
+    },
+    {
+      "name": "수기 확인 학과(음악·의예·치의예·건축)",
+      "run": ["python3", "-I", "scripts/schools/yonsei/special-overrides.py"],
+      "output": "program-overrides.json"
+    },
+    {
+      "name": "전공 간 교차인정",
+      "run": ["python3", "-I", "scripts/schools/yonsei/cross-listing.py", "{input}"],
+      "output": "cross-listing.json"
+    },
+    {
+      "name": "과목 분류 색인",
+      "run": ["python3", "-I", "scripts/schools/yonsei/program-index.py", "{input}"],
+      "output": "program-index.json"
+    }
+  ]
+}

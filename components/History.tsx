@@ -10,6 +10,7 @@ import {
 import "./explore.css";
 
 import { catalogFor } from "@/lib/program-courses";
+import { defaultSchool, schoolOf } from "@/lib/schools";
 import { areaFor, suggestedCategory } from "@/lib/history";
 import { type Data, type Subject } from "@/lib/types";
 import type { Entry } from "@/lib/import";
@@ -24,6 +25,9 @@ export default function History({
   save: (d: Data, msg: string) => void;
 }) {
   const catalog = catalogFor(data.profile);
+  // 요람 과목 목록은 아직 연세대 데이터뿐이라 다른 학교면 기본 학교 이름을 쓴다.
+  const school = schoolOf(data.profile) ?? defaultSchool;
+  const portal = school.links.portal;
   const [selected, edit] = useState<Entry | null>(null);
   const [year, choose] = useState(years[0]);
   const [liberal, toggle] = useState(true);
@@ -68,7 +72,10 @@ export default function History({
     <div className="stack">
       <section className="catalog-tools stack">
         <div className="split wrap">
-          <h3>연세대 신촌캠퍼스 대학요람</h3>
+          <h3>
+            {school.shortName} {school.features.campuses[0]}캠퍼스{" "}
+            {school.links.bulletin}
+          </h3>
           {picker ? (
             <button className="catalog-link" onClick={() => picker()}>
               과목 찾기로 돌아가기
@@ -147,16 +154,20 @@ export default function History({
           {liberal
             ? "교양기초, 11개 교양 영역, RC교육과 자율선택을 포함하며 여러 영역에 걸친 과목은 영역마다 표시합니다."
             : "학정번호와 과목명이 모두 확인된 항목입니다. 번호 없는 교양은 교양 전체에서 찾으세요."}{" "}
-          실제 개설 학기와 분반은{" "}
-          <a
-            className="catalog-link"
-            href="https://portal.yonsei.ac.kr/ui/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            연세포탈 <ExternalLink />
-          </a>
-          에서 확인하세요.
+          {portal && (
+            <>
+              실제 개설 학기와 분반은{" "}
+              <a
+                className="catalog-link"
+                href={portal.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {portal.name} <ExternalLink />
+              </a>
+              에서 확인하세요.
+            </>
+          )}
         </small>
       </section>
       <div className="split wrap">
