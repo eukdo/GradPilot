@@ -1,7 +1,7 @@
 import { beforeAll, describe, it, expect } from "vitest";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import { serverGate } from "@/lib/server/gate";
+import { isOwner, serverGate } from "@/lib/server/gate";
 import { runPro } from "@/lib/server/pro";
 import { sample } from "./transcript";
 
@@ -11,7 +11,6 @@ const root = resolve(".");
 const entries = [
   "app/page.tsx",
   "app/layout.tsx",
-  ...readdirSync("app/intro").map((f) => "app/intro/" + f),
   ...readdirSync("components", { recursive: true })
     .map(String)
     .filter((f) => /\.tsx?$/.test(f))
@@ -155,5 +154,19 @@ describe("Pro computations", () => {
       runPro({ action: "report", data: { profile: 1 }, project: true }),
     ).rejects.toThrow();
     await expect(runPro({ action: "nope", data: sample })).rejects.toThrow();
+  });
+});
+
+describe("owner-only access", () => {
+  const owner = { id: "AAAA-1", email: "mine@accounts.gradpilot.invalid" };
+  const other = { id: "bbbb-2", email: "someone@accounts.gradpilot.invalid" };
+  it("lets any account in when no owner is set", () => {
+    expect(isOwner(other, undefined)).toBe(true);
+    expect(isOwner(other, " ")).toBe(true);
+  });
+  it("matches the owner by login ID or user id", () => {
+    expect(isOwner(owner, "mine")).toBe(true);
+    expect(isOwner(owner, "x, aaaa-1")).toBe(true);
+    expect(isOwner(other, "mine,aaaa-1")).toBe(false);
   });
 });

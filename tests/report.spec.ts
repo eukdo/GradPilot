@@ -14,9 +14,8 @@ test("PDF 생성과 전체 메뉴 접근성", async ({ page }) => {
     "planner",
     "explore",
     "explore/history",
-    "intro",
   ]) {
-    await page.goto(path === "intro" ? "/intro" : "/#" + path);
+    await page.goto("/#" + path);
     await page.waitForTimeout(480);
     await page.screenshot({ path: "tmp/" + path.replace("/", "-") + ".png" });
     const result = await new AxeBuilder({ page })

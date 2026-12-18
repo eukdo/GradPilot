@@ -8,7 +8,6 @@
 | --- | --- |
 | `lib/schools/types.ts` | `School` 타입: 이름, 전공 유형, 학과 기준, 규칙, 성적 정책, 공통 요건, 링크, 기능 |
 | `lib/schools/index.ts` | 지원 학교 목록과 `schoolOf`·`programFor`·`rulesFor` |
-| `lib/schools/meta.ts` | 소개 페이지용 가벼운 목록(이름·지원 학번). 목록과 같게 유지(테스트가 확인) |
 | `lib/schools/common.ts` | 학교 설정의 공통 요건을 요건 한 줄로 만드는 함수 |
 | `lib/schools/<id>/` | 학교별 설정(`config.ts`), 학과 기준, 규칙 코드, `data/` JSON |
 | `scripts/schools/<id>/` | 요람 → JSON 스크립트와 `pipeline.json` |
@@ -41,7 +40,7 @@ node scripts/school-data.mjs check                        # PDF 없이 저장소
 
 1. `lib/schools/<id>/data/`에 데이터를, `scripts/schools/<id>/`에 파서와 `pipeline.json`을 둡니다. 단계마다 `run`(명령)과 `output`(data 폴더 안 파일)을 적습니다.
 2. `lib/schools/<id>/index.ts`에서 `School`을 채웁니다. `programs`의 각 항목은 `ProgramBase`(학과, 단과대학, 입학년도, 총학점, 전공 학점)를 가져야 합니다. `rules(profile)`는 `RuleSet`을 돌려줍니다. 공통 규칙(총학점·전공)은 연세대 `program-rules.ts`를 참고하고, 공통 요건은 `commonRequirement`로 넣습니다.
-3. `lib/schools/index.ts`의 `schools`와 `lib/schools/meta.ts`에 추가합니다.
+3. `lib/schools/index.ts`의 `schools`에 추가합니다.
 4. `node scripts/school-data.mjs check <id>`와 `pnpm test`를 돌립니다.
 
 ## 아직 연세대 전용인 부분

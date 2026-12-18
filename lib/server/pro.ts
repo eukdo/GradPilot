@@ -8,10 +8,6 @@ import type { Data } from "../types";
 import type { Options } from "../recommender";
 import { advise } from "./advisor";
 import { designDrafts } from "./design";
-import { reviewSummaries } from "./reviews";
-import { candidates } from "../program-courses";
-import { programFor } from "../schools/yonsei/programs";
-import sections from "../schools/yonsei/data/sections.json";
 import { buildReport } from "./report";
 
 const year = z.number().int().min(2000).max(2200);
@@ -34,7 +30,6 @@ const options = z.object({
   limit: z.number().int().min(1).max(30),
   interests: z.array(short).max(20),
   liberalInterests: z.array(short).max(20).optional(),
-  reviewPreference: z.enum(["none", "easy", "great", "both"]).optional(),
   useGrades: z.boolean(),
   extend: z.boolean(),
   liberalTarget: z.union([z.literal(3), z.literal(6), z.literal(9)]).optional(),
@@ -99,22 +94,7 @@ export async function runPro(
       return { json: { answer: advise(data, r.question) } };
     case "design": {
       const opt = r.options as Options;
-      const program = programFor(data.profile);
-      // Every course the planner may rank: the program's list plus 교양
-      // that appears only in section tables.
-      const codes = new Set(
-        program ? candidates(program).map((c) => c.code) : [],
-      );
-      for (const row of [
-        ...(sections as unknown[][]),
-        ...(opt.timetable?.notices ?? []),
-        ...(opt.timetable?.imported ?? []),
-      ]) {
-        const code = String(row[1]).split("-")[0];
-        if (/^(YC|UC)/.test(code)) codes.add(code);
-      }
-      const reviews = await reviewSummaries(codes);
-      return { json: { drafts: designDrafts(data, opt, { reviews }) } };
+      return { json: { drafts: designDrafts(data, opt) } };
     }
     case "compare":
       return { json: compare(data) };

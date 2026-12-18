@@ -17,6 +17,7 @@ import {
   Moon,
   Bell,
   School,
+  LogIn,
   ChevronRight,
   Menu,
   MessagesSquare,
@@ -33,7 +34,6 @@ import {
 import { defaultSchool, schoolLabel, schoolOf } from "@/lib/schools";
 import History from "@/components/History";
 import Start from "@/components/Start";
-import { schools } from "@/lib/engine";
 
 import { Modal, Button, Logo } from "@/components/ui";
 import {
@@ -45,7 +45,7 @@ import {
 import Account from "@/components/Account";
 import Courses from "@/components/Courses";
 import Simulator from "@/components/Simulator";
-import { LoginTag } from "@/components/LoginTag";
+import { SignIn } from "@/components/Credentials";
 import { AccessProvider, accessFor, useAccess } from "@/lib/access-context";
 import { Planner, Explore } from "@/components/Planner";
 const links = [
@@ -166,23 +166,6 @@ function ProfileForm({
           value={p.nickname ?? ""}
           onChange={(e) => set({ ...p, nickname: e.target.value })}
         />
-      </label>
-      <label>
-        대학교
-        <select
-          value={p.school}
-          onChange={(e) =>
-            set({
-              ...p,
-              school: e.target.value,
-              department: "학과 미설정",
-            })
-          }
-        >
-          {schools.map((name) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
       </label>
       <label>
         입학년도
@@ -314,7 +297,6 @@ function ProfileForm({
           "졸업 기준은 2022~2026학번만 제공합니다. 다른 학번은 성적 관리와 수동 계획을 쓸 수 있습니다."
         )}{" "}
         {p.scale === 4.5 && "4.5 환산은 모의 계산입니다."}
-        {start && " 이 기기에 저장합니다."}
       </p>
       <Button>{start ? "이수 내역 등록하기" : "변경사항 저장"}</Button>
     </form>
@@ -334,11 +316,10 @@ function Shell({ w }: { w: Workspace }) {
     [archive, setArchive] = useState(false),
     [notice, notify] = useState<{ msg: string; previous?: Data } | null>(null);
   const close = () => show("");
-  const access = useAccess();
   // Nickname, or department with the admission year on the status line.
   const [name, year] = displayParts(
     p,
-    w.mode === "account" ? "내 계정" : "게스트",
+    w.mode === "account" ? "내 계정" : "이 기기",
   );
   useEffect(() => {
     theme(document.documentElement.dataset.theme === "dark");
@@ -356,11 +337,9 @@ function Shell({ w }: { w: Workspace }) {
       const profileSet = p.department !== "학과 미설정";
       show(
         where === "start"
-          ? empty && w.mode === "guest" && !w.hasGuest
-            ? "onboard"
-            : profileSet
-              ? ""
-              : "school"
+          ? profileSet
+            ? ""
+            : "school"
           : where === "login"
             ? "account"
             : "",
@@ -451,7 +430,7 @@ function Shell({ w }: { w: Workspace }) {
   return (
     <div className={"shell " + (collapsed ? "collapsed" : "")}>
       <aside>
-        <a href="/intro?about" aria-label="막학기 소개">
+        <a href="/" aria-label="막학기 홈">
           <Logo />
         </a>
         {nav}
@@ -475,22 +454,13 @@ function Shell({ w }: { w: Workspace }) {
             </button>
             <span className="sep desktop" />
             <span className="desktop">{links[page]}</span>
-            <a className="mobile" href="/intro?about">
+            <a className="mobile" href="/">
               <Logo />
             </a>
           </div>
           <div className="row tools">
-            <button
-              className={
-                w.mode === "guest" && w.cloud && !w.unsaved
-                  ? "btn primary gp-signin"
-                  : "muted"
-              }
-              onClick={() => show("account")}
-            >
-              {w.mode === "guest" && w.cloud && !w.unsaved
-                ? "로그인"
-                : w.status}
+            <button className="muted" onClick={() => show("account")}>
+              {w.status}
             </button>
             <span className="sep" />
             <button
@@ -510,15 +480,6 @@ function Shell({ w }: { w: Workspace }) {
           </div>
         </header>
         <main>
-          {w.fresh && w.hasGuest && w.sync === "synced" && (
-            <button
-              className="hint gp-transfer"
-              onClick={() => show("account")}
-            >
-              이 기기에 게스트 기록이 있습니다. 내 계정으로 가져오기{" "}
-              <ChevronRight size={16} />
-            </button>
-          )}
           {(w.unsaved || w.sync === "unavailable" || w.sync === "conflict") && (
             <button className="hint warning" onClick={() => show("account")}>
               {w.status} · 계정 확인
@@ -527,9 +488,7 @@ function Shell({ w }: { w: Workspace }) {
           {page === 0 && empty ? (
             <Start
               profile={p}
-              setup={() =>
-                show(!w.hasGuest && w.mode === "guest" ? "onboard" : "school")
-              }
+              setup={() => show("school")}
               go={go}
               account={() => show("account")}
             />
@@ -562,15 +521,10 @@ function Shell({ w }: { w: Workspace }) {
                   page !== 2 && (
                     <Button
                       variant="outline"
-                      onClick={() =>
-                        access.can("advisor")
-                          ? show("advisor")
-                          : access.signIn()
-                      }
+                      onClick={() => show("advisor")}
                     >
                       <MessagesSquare />
                       학업 상담
-                      {!access.can("advisor") && <LoginTag />}
                     </Button>
                   )
                 )}
@@ -620,21 +574,14 @@ function Shell({ w }: { w: Workspace }) {
           <div className="mobile-nav">{nav}</div>
         </Modal>
       )}
-      {(modal === "school" || modal === "onboard") && (
-        <Modal
-          title={
-            modal === "school" ? "학교 및 학과 정보" : "내 정보로 시작하기"
-          }
-          close={close}
-        >
+      {modal === "school" && (
+        <Modal title="학교 및 학과 정보" close={close}>
           <ProfileForm
-            start={modal === "onboard"}
+            start={empty}
             initial={p}
             done={(profile) => {
-              if (modal === "onboard") {
-                location.hash = "courses";
-                save({ ...d, profile }, "학적 정보를 저장했습니다.");
-              } else save({ ...d, profile }, "학적 정보를 저장했습니다.");
+              if (empty) location.hash = "courses";
+              save({ ...d, profile }, "학적 정보를 저장했습니다.");
               close();
             }}
           />
@@ -650,11 +597,8 @@ function Shell({ w }: { w: Workspace }) {
               학적 및 평점 체계
             </button>
             <button className="btn" onClick={() => show("account")}>
-              계정 관리 · 백업 및 복원
+              계정 · 백업 및 복원
             </button>
-            <a className="btn" href="/intro?about">
-              막학기 소개
-            </a>
           </div>
         </Modal>
       )}
@@ -699,12 +643,29 @@ function Shell({ w }: { w: Workspace }) {
     </div>
   );
 }
+// The site has one owner. Signed out, only the sign-in form shows.
+function SignInScreen({ w }: { w: Workspace }) {
+  return (
+    <main className="signin-screen">
+      <div className="panel stack">
+        <Logo />
+        <p className="muted row">
+          <LogIn size={16} />
+          로그인하면 동기화된 기록으로 바로 시작합니다.
+        </p>
+        <SignIn w={w} />
+      </div>
+    </main>
+  );
+}
 export default function App() {
   const w = useWorkspace();
   const access = useMemo(() => accessFor(w), [w]);
   return (
     <MotionConfig reducedMotion="user">
-      {w.ready ? (
+      {w.ready && w.cloud && w.mode !== "account" ? (
+        <SignInScreen w={w} />
+      ) : w.ready ? (
         <AccessProvider value={access}>
           <Shell key={w.scope} w={w} />
         </AccessProvider>

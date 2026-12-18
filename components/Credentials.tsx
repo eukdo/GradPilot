@@ -1,244 +1,160 @@
 "use client";
-import { useState } from "react";
-import { Cloud, LockKeyhole, UserRoundPlus } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Cloud, LockKeyhole } from "lucide-react";
 import type { Workspace } from "@/lib/storage";
 
-export function Credentials({ w, close }: { w: Workspace; close: () => void }) {
-  const account = w.mode === "account";
-  const [step, setStep] = useState<
-    "login" | "register" | "change" | "delete" | "idle"
-  >(account ? "idle" : "login");
+function useForm(task: (get: (name: string) => string) => Promise<void>) {
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const creating = step === "register",
-    changing = step === "change",
-    deleting = step === "delete";
-  const move = (s: typeof step) => {
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const form = new FormData(e.currentTarget);
     setError("");
-    setNotice("");
-    setStep(s);
-  };
+    setBusy(true);
+    try {
+      await task((name) => String(form.get(name) ?? ""));
+    } catch (err) {
+      setError(
+        err instanceof TypeError
+          ? "연결을 확인하고 다시 시도하세요."
+          : err instanceof Error
+            ? err.message
+            : "요청을 완료하지 못했습니다.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  return { busy, error, submit };
+}
+
+/** The one sign-in form: this site has a single owner account. */
+export function SignIn({ w }: { w: Workspace }) {
+  const { busy, error, submit } = useForm((get) =>
+    w.signIn(get("id"), get("password")),
+  );
   return (
-    <div className="gp-credentials stack">
-      {account ? (
-        step === "idle" && (
-          <div className="row wrap">
-            <button
-              className="btn"
-              disabled={w.unsaved}
-              onClick={() => move("change")}
-            >
-              <LockKeyhole size={15} />
-              비밀번호 변경
-            </button>
-            <button
-              className="btn danger"
-              disabled={w.unsaved}
-              onClick={() => move("delete")}
-            >
-              회원 탈퇴
-            </button>
-          </div>
-        )
-      ) : (
-        <>
-          <div className="tabs">
-            <button
-              aria-pressed={!creating}
-              disabled={busy}
-              onClick={() => move("login")}
-            >
-              로그인
-            </button>
-            <button
-              aria-pressed={creating}
-              disabled={busy}
-              onClick={() => move("register")}
-            >
-              회원가입
-            </button>
-          </div>
-          <p className="muted">
-            로그인하면 다른 기기에서도 성적과 계획을 이어서 볼 수 있습니다.
-          </p>
-        </>
+    <form className="gp-credentials stack" onSubmit={submit}>
+      <label>
+        아이디
+        <input
+          autoComplete="username"
+          name="id"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={24}
+          required
+        />
+      </label>
+      <label>
+        비밀번호
+        <input
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          maxLength={72}
+        />
+      </label>
+      {error && (
+        <p className="warning" role="alert">
+          {error}
+        </p>
       )}
-      {step !== "idle" && (
-        <form
-          key={step}
-          className="stack"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (busy) return;
-            const form = new FormData(e.currentTarget);
-            const get = (name: string) => String(form.get(name) ?? "");
-            setError("");
-            setBusy(true);
-            try {
-              if ((creating || changing) && get("new") !== get("confirm"))
-                throw new Error("비밀번호 확인이 일치하지 않습니다.");
-              if (changing) {
-                await w.changePassword(get("password"), get("new"));
-                move("idle");
-                setNotice("비밀번호를 변경했습니다.");
-              } else if (deleting) {
-                await w.logout(true, get("password"));
-                close();
-              } else {
-                await w.signIn(
-                  get("id"),
-                  get(creating ? "new" : "password"),
-                  creating,
-                );
-              }
-            } catch (err) {
-              setError(
-                err instanceof TypeError
-                  ? "연결을 확인하고 다시 시도하세요."
-                  : err instanceof Error
-                    ? err.message
-                    : "요청을 완료하지 못했습니다.",
-              );
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          {account ? (
-            <>
-              <h3>{changing ? "비밀번호 변경" : "회원 탈퇴"}</h3>
-              <input
-                name="id"
-                type="hidden"
-                value={w.email}
-                autoComplete="username"
-              />
-              {deleting && (
-                <p className="warning">
-                  계정과 서버의 모든 학업 기록이 영구 삭제됩니다. 이 기기의
-                  게스트 기록은 유지됩니다.
-                </p>
-              )}
-            </>
-          ) : (
-            <label>
-              아이디
-              <input
-                autoComplete="username"
-                name="id"
-                autoCapitalize="none"
-                spellCheck={false}
-                maxLength={24}
-                required
-                placeholder="영문으로 시작하는 영문·숫자·밑줄 4~24자"
-              />
-            </label>
-          )}
-          {!creating && (
-            <label>
-              {account ? "현재 비밀번호" : "비밀번호"}
-              <input
-                type="password"
-                name="password"
-                autoComplete="current-password"
-                required
-                maxLength={72}
-              />
-            </label>
-          )}
-          {(creating || changing) && (
-            <>
-              <label>
-                {changing ? "새 비밀번호" : "비밀번호"}
-                <input
-                  type="password"
-                  name="new"
-                  required
-                  minLength={12}
-                  maxLength={72}
-                  autoComplete="new-password"
-                  placeholder="12자 이상 · 최대 72바이트"
-                />
-              </label>
-              <label>
-                비밀번호 확인
-                <input
-                  type="password"
-                  name="confirm"
-                  required
-                  autoComplete="new-password"
-                  maxLength={72}
-                />
-              </label>
-            </>
-          )}
-          {creating && (
-            <>
-              <p className="muted">
-                학번이나 실명이 아닌 아이디를 쓰세요. 이메일을 받지 않아
-                비밀번호를 잊으면 복구하기 어렵습니다.
-              </p>
-              <label className="gp-consent">
-                <input type="checkbox" required />{" "}
-                <span>
-                  계정 동기화를 위해 아이디, 학적, 성적, 계획, 설정을 탈퇴할
-                  때까지 저장하는 데 동의합니다. 성적표 원본은 서버로 보내지
-                  않으며, 동의하지 않아도 게스트로 쓸 수 있습니다.
-                </span>
-              </label>
-              <p className="gp-policy">
-                <a href="/terms" target="_blank">
-                  이용약관
-                </a>{" "}
-                ·{" "}
-                <a href="/privacy" target="_blank">
-                  개인정보처리방침
-                </a>
-              </p>
-            </>
-          )}
-          {deleting && (
-            <label className="gp-consent">
-              <input type="checkbox" required /> 계정과 서버 기록을 영구
-              삭제하는 데 동의합니다.
-            </label>
-          )}
-          {error && (
-            <p className="warning" role="alert">
-              {error}
-            </p>
-          )}
+      <button type="submit" className="btn primary" disabled={busy}>
+        <Cloud size={17} />
+        {busy ? "확인 중…" : "로그인"}
+      </button>
+    </form>
+  );
+}
+
+export function ChangePassword({ w }: { w: Workspace }) {
+  const [open, setOpen] = useState(false);
+  const [notice, setNotice] = useState("");
+  const { busy, error, submit } = useForm(async (get) => {
+    if (get("new") !== get("confirm"))
+      throw new Error("비밀번호 확인이 일치하지 않습니다.");
+    await w.changePassword(get("password"), get("new"));
+    setOpen(false);
+    setNotice("비밀번호를 변경했습니다.");
+  });
+  if (!open)
+    return (
+      <div className="gp-credentials stack">
+        <div className="row wrap">
           <button
-            type="submit"
-            className={deleting ? "btn danger" : "btn primary"}
-            disabled={busy || w.unsaved}
+            className="btn"
+            disabled={w.unsaved}
+            onClick={() => {
+              setNotice("");
+              setOpen(true);
+            }}
           >
-            {!account &&
-              (creating ? <UserRoundPlus size={17} /> : <Cloud size={17} />)}
-            {busy
-              ? "처리 중…"
-              : creating
-                ? "계정 만들기"
-                : deleting
-                  ? "계정 영구 삭제"
-                  : changing
-                    ? "비밀번호 저장"
-                    : "내 계정으로 로그인"}
+            <LockKeyhole size={15} />
+            비밀번호 변경
           </button>
-          {account && (
-            <button
-              type="button"
-              disabled={busy}
-              className="btn"
-              onClick={() => move("idle")}
-            >
-              취소
-            </button>
-          )}
-        </form>
+        </div>
+        {notice && <p role="status">{notice}</p>}
+      </div>
+    );
+  return (
+    <form className="gp-credentials stack" onSubmit={submit}>
+      <h3>비밀번호 변경</h3>
+      <input name="id" type="hidden" value={w.email} autoComplete="username" />
+      <label>
+        현재 비밀번호
+        <input
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          maxLength={72}
+        />
+      </label>
+      <label>
+        새 비밀번호
+        <input
+          type="password"
+          name="new"
+          required
+          minLength={12}
+          maxLength={72}
+          autoComplete="new-password"
+          placeholder="12자 이상 · 최대 72바이트"
+        />
+      </label>
+      <label>
+        비밀번호 확인
+        <input
+          type="password"
+          name="confirm"
+          required
+          autoComplete="new-password"
+          maxLength={72}
+        />
+      </label>
+      {error && (
+        <p className="warning" role="alert">
+          {error}
+        </p>
       )}
-      {notice && <p role="status">{notice}</p>}
-    </div>
+      <button
+        type="submit"
+        className="btn primary"
+        disabled={busy || w.unsaved}
+      >
+        {busy ? "처리 중…" : "비밀번호 저장"}
+      </button>
+      <button
+        type="button"
+        disabled={busy}
+        className="btn"
+        onClick={() => setOpen(false)}
+      >
+        취소
+      </button>
+    </form>
   );
 }

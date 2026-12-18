@@ -53,36 +53,7 @@ Deno.serve(async (req) => {
       new TextEncoder().encode(password).length > 72
     )
       return reply(400);
-    if (action === "register") {
-      if (
-        typeof id !== "string" ||
-        !/^[a-z][a-z0-9_]{3,23}$/.test(id) ||
-        password.trim().length < 12
-      )
-        return reply(400);
-      const ip =
-        req.headers.get("cf-connecting-ip") ||
-        req.headers.get("x-forwarded-for")?.split(",").pop()?.trim() ||
-        "unknown";
-      const bytes = await crypto.subtle.digest(
-        "SHA-256",
-        new TextEncoder().encode(key + ":" + ip),
-      );
-      const { data, error } = await admin.rpc("allow_registration", {
-        client: Array.from(new Uint8Array(bytes)).join("."),
-      });
-      if (error) return reply(503);
-      if (!data) return reply(429);
-      const created = await admin.auth.admin.createUser({
-        email: id + "@accounts.gradpilot.invalid",
-        password,
-        email_confirm: true,
-        app_metadata: { gradpilot: true },
-      });
-      return reply(
-        created.error ? (created.error.status === 422 ? 409 : 400) : 200,
-      );
-    }
+    // Personal site: the owner account already exists, so sign-up is closed.
     if (action !== "delete") return reply(400);
     const token = req.headers
       .get("authorization")

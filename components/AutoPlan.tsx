@@ -17,7 +17,6 @@ import { TimePlan, useNoticeFeed, Week, weekSummary } from "./TimePlan";
 import { meetingText } from "@/lib/timetable";
 import { useAccess } from "@/lib/access-context";
 import type { Draft } from "@/lib/server/design";
-import type { ReviewPreference } from "@/lib/review-badges";
 import { schoolOf } from "@/lib/schools";
 
 function InterestPicker({
@@ -93,7 +92,6 @@ export function AutoPlan({
     count: 2,
     interests: [],
     liberalInterests: [],
-    reviewPreference: "none",
     extend,
     useGrades: false,
     timetable: { mode: "practice", campus: "auto", style: "balanced" },
@@ -317,26 +315,6 @@ export function AutoPlan({
             value={config.liberalInterests ?? []}
             onChange={(liberalInterests) => change({ liberalInterests })}
           />
-          <label>
-            강의평 선호
-            <select
-              value={config.reviewPreference ?? "none"}
-              onChange={(e) =>
-                change({
-                  reviewPreference: e.target.value as ReviewPreference,
-                })
-              }
-            >
-              <option value="none">반영하지 않음</option>
-              <option value="easy">꿀강 우선 · 성적 받기 수월한 수업</option>
-              <option value="great">명강 우선 · 잘 가르치는 수업</option>
-              <option value="both">꿀강·명강 모두</option>
-            </select>
-          </label>
-          <small className="muted block">
-            GradPilot 강의평이 3개 이상인 과목만 반영합니다. 졸업요건과 시간
-            조건을 채우는 과목 안에서 순서만 바꿉니다.
-          </small>
           {data.courses.length > 0 && (
             <label className="row">
               <input

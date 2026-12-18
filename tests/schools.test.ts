@@ -10,7 +10,6 @@ import {
   schools,
 } from "@/lib/schools";
 import { commonRequirement } from "@/lib/schools/common";
-import { schoolMeta } from "@/lib/schools/meta";
 import type { CommonRequirements } from "@/lib/schools/types";
 import { uid, type Course, type Profile } from "@/lib/types";
 
@@ -23,17 +22,6 @@ const yonseiProfile: Profile = {
 };
 
 describe("학교 목록", () => {
-  test("가벼운 학교 목록과 실제 목록의 순서·이름이 같다", () => {
-    expect(schoolMeta.map((s) => [s.id, s.name])).toEqual(
-      schools.map((s) => [s.id, s.name]),
-    );
-    for (const meta of schoolMeta) {
-      const years = schoolOf({ school: meta.name })!.programs.map(
-        (p) => p.year,
-      );
-      expect([Math.min(...years), Math.max(...years)]).toEqual([...meta.years]);
-    }
-  });
   test("학적의 학교 이름으로 학교·학과·규칙을 찾는다", () => {
     expect(schoolOf(yonseiProfile)?.id).toBe("yonsei");
     expect(programFor(yonseiProfile)?.department).toBe("경영학과");

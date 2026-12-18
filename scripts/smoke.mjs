@@ -40,11 +40,6 @@ try {
     .getByRole("heading", { name: "AI 수강 계획 2" })
     .waitFor({ timeout: 12000 });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(url.origin + "/intro/");
-  await page.getByText("무료로 시작하기").waitFor();
-  assert(
-    await page.evaluate(() => document.documentElement.scrollWidth <= 390),
-  );
   await page.goto(url.href);
   await page.getByRole("heading", { name: "학업 대시보드" }).waitFor();
   await page.getByText("성적표 가져오기", { exact: true }).click();

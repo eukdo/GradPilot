@@ -1,18 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-  Download,
-  Upload,
-  LogOut,
-  Mail,
-  RefreshCw,
-  Trash2,
-} from "lucide-react";
-import { backup, maxBytes, readLocal, restore } from "@/lib/cloudData";
-import { guestTransfer } from "@/lib/guestTransfer";
+import { Download, Upload, LogOut, RefreshCw, Trash2 } from "lucide-react";
+import { backup, maxBytes, restore } from "@/lib/cloudData";
 import type { Workspace } from "@/lib/storage";
-import { Credentials } from "./Credentials";
+import { ChangePassword } from "./Credentials";
 
 function download(w: Workspace) {
   const file = new Blob([backup(w.data, false)], { type: "application/json" });
@@ -32,16 +24,14 @@ export default function Account({
   workspace: Workspace;
   close: () => void;
 }) {
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [preview, setPreview] = useState<ReturnType<typeof guestTransfer>>();
   const file = useRef<HTMLInputElement>(null);
   const account = w.mode === "account";
 
   const blocked = w.sync === "unavailable";
   const cannotSave = blocked || w.sync === "conflict";
-  const caption = account ? "계정" : "게스트";
+  const caption = account ? "계정" : "이 기기";
 
   async function run(task: () => unknown) {
     if (busy) return;
@@ -85,7 +75,7 @@ export default function Account({
   return (
     <div className="stack" style={{ fontSize: 14, overflowWrap: "anywhere" }}>
       <div className="gp-identity">
-        <h3>{account ? w.email : caption + " 모드"}</h3>
+        <h3>{account ? w.email : "이 기기에 저장"}</h3>
         <p className="muted" role="status">
           {w.status} · 이수 내역 {w.data.courses.length}개 · 계획{" "}
           {w.data.plans.length}개
@@ -96,7 +86,7 @@ export default function Account({
         <div className="stack">
           {w.sync === "synced" && (
             <p className="muted">
-              변경은 자동 저장됩니다. 공용 기기에서는 사용 후 로그아웃하세요.
+              변경은 자동 저장되고 다른 기기와 동기화됩니다.
             </p>
           )}
           {w.sync === "failed" && (
@@ -131,68 +121,6 @@ export default function Account({
               </button>
             </>
           )}
-          {w.hasGuest && !cannotSave && !preview && (
-            <button
-              className="btn"
-              disabled={busy || w.unsaved}
-              onClick={() =>
-                run(() => {
-                  const guest = readLocal(localStorage, "guest");
-                  if (!guest)
-                    throw new Error("이 기기의 게스트 데이터가 없습니다.");
-                  try {
-                    setPreview(guestTransfer(w.data, guest, w.fresh));
-                  } catch {
-                    throw new Error(
-                      "데이터 용량이나 형식을 확인해 주세요. 게스트 원본은 그대로 유지됩니다.",
-                    );
-                  }
-                })
-              }
-            >
-              이 기기의 게스트 데이터 가져오기
-            </button>
-          )}
-          {preview && !cannotSave && (
-            <section className="gp-transfer-preview stack">
-              <h3>가져올 기록 확인</h3>
-              <p>
-                과목 {preview.added}개와 계획 {preview.plans}개를 추가합니다.
-              </p>
-              <p>
-                {preview.fresh
-                  ? "새 계정에 게스트 학적과 목표 평점도 복사합니다."
-                  : "계정의 학적과 목표 평점을 유지합니다. 중복 " +
-                    preview.skipped +
-                    "개 중 내용이 다른 " +
-                    preview.conflicts +
-                    "개는 기존 계정 기록을 유지합니다."}
-              </p>
-              <p>
-                이 기기에 게스트 원본이 남습니다. 본인 기록인지 확인한 뒤
-                진행하세요.
-              </p>
-              <div className="row wrap">
-                <button className="btn" onClick={() => setPreview(undefined)}>
-                  돌아가기
-                </button>
-                <button
-                  className="btn primary"
-                  disabled={
-                    busy ||
-                    w.unsaved ||
-                    (!preview.added && !preview.plans && !preview.fresh)
-                  }
-                  onClick={() => {
-                    if (w.save(preview.data, true)) close();
-                    else setMessage("저장 상태를 확인해 주세요.");
-                  }}
-                >
-                  계정에 가져오기
-                </button>
-              </div>
-            </section>
-          )}
           <button
             className="btn"
             disabled={busy}
@@ -215,59 +143,11 @@ export default function Account({
           </button>
         </div>
       ) : (
-        <>
-          {w.cloud && w.idAccounts ? (
-            <Credentials w={w} close={close} />
-          ) : w.cloud ? (
-            <div className="stack">
-              <button
-                className="btn"
-                disabled={busy || w.unsaved}
-                onClick={() => run(() => w.login())}
-              >
-                Google로 계속하기
-              </button>
-              <form
-                className="row"
-                style={{ flexWrap: "wrap" }}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void run(async () => {
-                    await w.login(email);
-                    setMessage(
-                      "이메일로 받은 로그인 링크를 이 브라우저에서 열어 주세요.",
-                    );
-                  });
-                }}
-              >
-                <input
-                  style={{ minWidth: 0, flex: "1 1 160px" }}
-                  autoComplete="email"
-                  aria-label="이메일 주소"
-                  placeholder="이메일 주소"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-                <button className="btn primary" disabled={busy || w.unsaved}>
-                  <Mail size={16} />
-                  로그인 링크 받기
-                </button>
-              </form>
-              <p className="muted">
-                처음 로그인하면 계정이 만들어지고, 게스트 기록을 가져올 수
-                있습니다.
-              </p>
-            </div>
-          ) : (
-            <p className="muted">
-              {w.configError
-                ? "로그인 서버 설정을 확인해 주세요."
-                : "이 브라우저에만 저장됩니다. 기기를 바꾸기 전에 백업하세요."}
-            </p>
-          )}
-        </>
+        <p className="muted">
+          {w.configError
+            ? "로그인 서버 설정을 확인해 주세요."
+            : "이 브라우저에만 저장됩니다. 기기를 바꾸기 전에 백업하세요."}
+        </p>
       )}
 
       {!blocked && (
@@ -334,37 +214,8 @@ export default function Account({
           </div>
         </div>
       )}
-      {account && w.idAccounts && <Credentials w={w} close={close} />}
-      {account && !w.idAccounts && (
-        <button
-          className="btn danger"
-          disabled={busy}
-          onClick={() =>
-            run(async () => {
-              if (
-                prompt(
-                  "계정과 서버의 학업 기록이 영구 삭제됩니다. 이 기기의 게스트 기록은 유지됩니다. 진행하려면 ‘탈퇴’를 입력하세요.",
-                ) !== "탈퇴"
-              )
-                return;
-              await w.logout(true);
-              close();
-            })
-          }
-        >
-          회원 탈퇴
-        </button>
-      )}
+      {account && <ChangePassword w={w} />}
       {message && <p role="status">{message}</p>}
-      <p className="gp-policy">
-        <a href="/terms" target="_blank">
-          이용약관
-        </a>{" "}
-        ·{" "}
-        <a href="/privacy" target="_blank">
-          개인정보처리방침
-        </a>
-      </p>
     </div>
   );
 }
