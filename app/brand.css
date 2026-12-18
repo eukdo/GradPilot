@@ -3,8 +3,11 @@
   --sun: #ffc83d;
   --sun-soft: #fff4d1;
   --sun-ink: #7a5500;
-  --ink: #121521;
+  /* Blue-tinted charcoal from the logo tile, so dark parts read as navy, not black. */
+  --ink: #1f2747;
+  --ink-hover: #2c3766;
   --on-ink: #ffffff;
+  --nav-on: color-mix(in srgb, var(--ink) 7%, var(--surface));
   --r-lg: 16px;
   --r-xl: 22px;
 }
@@ -12,7 +15,9 @@
   --sun-soft: #3a3115;
   --sun-ink: #ffd76b;
   --ink: #ffc83d;
+  --ink-hover: #ffd466;
   --on-ink: #121521;
+  --nav-on: color-mix(in srgb, #ffffff 8%, var(--surface));
 }
 .brand {
   font-weight: 800;
@@ -25,13 +30,11 @@
   background: var(--ink);
   border-color: var(--ink);
   color: var(--on-ink);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 22%, transparent);
 }
 .btn.primary:hover {
-  background: var(--ink);
-  filter: brightness(1.25);
-}
-[data-theme="dark"] .btn.primary:hover {
-  filter: brightness(1.08);
+  background: var(--ink-hover);
+  border-color: var(--ink-hover);
 }
 .tabs,
 .tabs button {
@@ -42,14 +45,23 @@ nav button,
   border-radius: var(--r-lg);
 }
 nav button[aria-current="page"] {
-  background: var(--ink);
-  color: var(--on-ink);
+  position: relative;
+  background: var(--nav-on);
+  color: var(--text);
+  font-weight: 700;
 }
 nav button[aria-current="page"] svg {
-  color: var(--sun);
+  color: var(--accent);
 }
-[data-theme="dark"] nav button[aria-current="page"] svg {
-  color: var(--on-ink);
+/* The logo's yellow "last bar" marks where you are. */
+nav button[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--sun);
 }
 .panel {
   border-color: transparent;
@@ -86,7 +98,7 @@ nav button[aria-current="page"] svg {
   padding-inline: 11px;
 }
 .empty-state > svg {
-  background: #121521;
+  background: #1f2747;
   color: var(--sun);
   border-radius: 14px;
 }
