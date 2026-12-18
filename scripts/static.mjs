@@ -28,7 +28,6 @@ if (
 mkdirSync("tmp", { recursive: true });
 const dir = mkdtempSync("tmp/export-");
 for (const file of [
-  "app/intro",
   "app/icon.svg",
   "app/page.tsx",
   "app/layout.tsx",

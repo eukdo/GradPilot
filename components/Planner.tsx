@@ -42,7 +42,6 @@ import {
 } from "@/lib/timetable";
 import {ChangeSection,SectionSelect,useSections} from "./SectionSelect";
 import { LiveCourseInfo, SyllabusButton } from "./Syllabus";
-import { ReviewBadges } from "./Reviews";
 import { Week } from "./TimePlan";
 import { departmentOf, programFor } from "@/lib/schools/yonsei/programs";
 import { crossCredits } from "@/lib/schools/yonsei/program-designations";
@@ -66,7 +65,6 @@ import { ExternalLink, Search } from "lucide-react";
 import History from "./History";
 import "./explore.css";
 import { useAccess } from "@/lib/access-context";
-import { LoginTag } from "./LoginTag";
 import type { Comparison } from "@/lib/server/pro";
 import { Bar, Button, Modal } from "./ui";
 type Props = {
@@ -315,7 +313,6 @@ export function Planner({
             }
           >
             계획 비교
-            {!access.can("compare") && <LoginTag />}
           </button>
           {hasCurriculum(d.profile) && (
             <button
@@ -325,7 +322,6 @@ export function Planner({
               }
             >
               AI 수강 설계
-              {!access.can("autoPlan") && <LoginTag />}
             </button>
           )}
           <Button onClick={() => edit(nextSemester(d))}>
@@ -407,7 +403,7 @@ export function Planner({
                     >
                       <GripVertical className="muted" size={15} />
                       <span>
-                        {c.name} <ReviewBadges code={c.code} />
+                        {c.name}
                         <small className="muted block">
                           {c.code} · {c.category} · {c.credits}학점
                         </small>
@@ -1219,8 +1215,7 @@ export function Explore({
               <div>
                 <h3>
                   {c.name}{" "}
-                  <small className="muted">{c.code || "학정번호 확인"}</small>{" "}
-                  {c.code && <ReviewBadges code={c.code} />}
+                  <small className="muted">{c.code || "학정번호 확인"}</small>
                 </h3>
                 <div className="muted">
                   {hit && !c.department && hit.group

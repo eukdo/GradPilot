@@ -29,10 +29,7 @@ test("계획 과목의 강의 정보에서 개설 기록과 강의계획서 바�
   await expect(
     info.getByText("교양 공지 연결 실패 · 저장된 자료 사용"),
   ).toBeVisible();
-  await expect(info.getByText(/아직 평가가 없습니다/)).toBeVisible();
-  await expect(
-    info.getByText("로그인하면 이수한 과목을 평가할 수 있어요."),
-  ).toBeVisible();
+  await expect(info.getByText(/평가/)).toHaveCount(0);
   const link = info.getByRole("link", { name: /강의계획서 보기$/ });
   await expect(link).toHaveAttribute("href", /underwood1\.yonsei\.ac\.kr/);
   await expect(link).toHaveAttribute("target", "_blank");

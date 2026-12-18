@@ -5,7 +5,6 @@ import { handbook, offerings, type SectionRow } from "@/lib/timetable";
 import { history, source } from "@/lib/history";
 import { sourceLink } from "@/lib/catalog";
 import { useNoticeFeed } from "./TimePlan";
-import { ReviewPanel } from "./Reviews";
 import "./syllabus.css";
 
 // The handbook encrypts its queries and sits behind a traffic queue, so we do
@@ -65,7 +64,6 @@ export function CourseInfo({
       <div>
         <strong>{name}</strong> <small className="muted">{id}</small>
       </div>
-      <ReviewPanel code={id} taken={taken} />
       <section className="stack">
         <h4>강의계획서</h4>
         <p className="muted">

@@ -7,7 +7,8 @@ import { loginRequired } from "../access";
  *
  * Every feature is free. When accounts exist (Supabase configured) the
  * caller must send a valid Supabase access token, so the server is not an
- * open endpoint; without accounts everything stays open.
+ * open endpoint; without accounts everything stays open. The site has one
+ * owner: with MAKHAKGI_OWNER set, only that account gets through.
  */
 export async function serverGate(
   request: Request,
@@ -40,8 +41,26 @@ async function signedIn(token: string) {
     const { data, error } = await db.auth.getUser(token);
     if (error)
       return error.status && error.status >= 500 ? undefined : false;
-    return !!data.user;
+    return !!data.user && isOwner(data.user);
   } catch {
     return undefined;
   }
+}
+
+/**
+ * MAKHAKGI_OWNER lists the accounts allowed in, comma-separated: login IDs
+ * (the part before @accounts.gradpilot.invalid) or user UUIDs. Unset, any
+ * signed-in account is allowed.
+ */
+export function isOwner(
+  user: { id: string; email?: string | null },
+  owners = process.env.MAKHAKGI_OWNER,
+) {
+  const list = (owners ?? "")
+    .split(",")
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean);
+  if (!list.length) return true;
+  const login = (user.email ?? "").toLowerCase().split("@")[0];
+  return list.includes(user.id.toLowerCase()) || (!!login && list.includes(login));
 }

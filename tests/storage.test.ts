@@ -2,7 +2,6 @@ import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { sample, emptyData } from "./transcript";
-import { guestTransfer } from "../lib/guestTransfer";
 import { checkPassword, loginAddress } from "../lib/accountId";
 import {
   backup,
@@ -15,24 +14,6 @@ import { Sync, Conflict, type Remote } from "../lib/cloudSync";
 import type { Data } from "../lib/types";
 
 describe("workspace storage", () => {
-  it("keeps the account version of conflicting grades and imports each plan once", () => {
-    const existing = {
-      ...emptyData,
-      courses: [{ ...sample.courses[0], grade: "W" }],
-    };
-    const merged = guestTransfer(existing, sample, false);
-    expect(merged.data.courses[0].grade).toBe("W");
-    expect(merged.conflicts).toBe(1);
-    expect(merged.added).toBe(sample.courses.length - 1);
-    expect(existing.courses).toHaveLength(1);
-    expect(guestTransfer(merged.data, sample, false)).toMatchObject({
-      added: 0,
-      plans: 0,
-    });
-    expect(guestTransfer(emptyData, sample, true).data).toEqual(
-      normalize(sample),
-    );
-  });
   it("accepts only normalized private IDs and a bounded password length", () => {
     expect(loginAddress(" Pilot_01 ")).toBe(
       "pilot_01@accounts.gradpilot.invalid",

@@ -46,7 +46,6 @@ import {
   openRequirements,
   type Options,
 } from "../recommender";
-import { badgesFor, reviewBonus, type ReviewSummary } from "../review-badges";
 
 // Leave room for remaining requirements when an elective would only add total credits.
 function electiveRoom(open: Result[]) {
@@ -66,8 +65,6 @@ function electiveRoom(open: Result[]) {
   );
 }
 export type DesignExtra = {
-  /** Course review totals by code, fetched by the caller. */
-  reviews?: Record<string, ReviewSummary>;
   /** Optional picks of an earlier draft, left out to offer another mix. */
   avoid?: Set<string>;
 };
@@ -83,12 +80,8 @@ export function design(d: Data, opt: Options, extra: DesignExtra = {}) {
   const generalPref = opt.liberalInterests
     ? preferenceFor(d, available, opt.liberalInterests, opt.useGrades)
     : pref;
-  const reviews = extra.reviews ?? {};
   const avoid = extra.avoid ?? new Set<string>();
-  const bonus = (code: string) =>
-    reviewBonus(reviews[code], opt.reviewPreference);
-  const rank = (c: Subject) =>
-    (liberal(c) ? generalPref : pref)(c.code) * 32 + bonus(c.code);
+  const rank = (c: Subject) => (liberal(c) ? generalPref : pref)(c.code) * 32;
   // Courses this draft picked without a requirement naming them.
   const optional: string[] = [];
   const target = liberalGoal(opt.limit, opt.liberalTarget);
@@ -456,7 +449,6 @@ export function design(d: Data, opt: Options, extra: DesignExtra = {}) {
           (meaningful.length ? 40 : 0) +
           Number(gains.some((r) => r.id === "upper")) * 8 +
           similarity * 32 +
-          bonus(c.code) +
           (c.offered?.length === 1 ? 2 : 0) -
           // Prefer courses that keep the week compact and humane, and avoid
           // stacking several long lab sections into one semester.
@@ -473,7 +465,6 @@ export function design(d: Data, opt: Options, extra: DesignExtra = {}) {
             .length
             ? "관심 분야 연관"
             : null,
-          badgesFor(reviews[c.code]).join("·") || null,
           !schedule && !c.offered?.length ? "개설 확인 필요" : null,
         ]
           .filter(Boolean)

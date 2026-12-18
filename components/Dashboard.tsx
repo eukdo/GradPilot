@@ -1,6 +1,5 @@
 "use client";
 import { useAccess } from "@/lib/access-context";
-import { LoginTag } from "./LoginTag";
 import { useId, useState } from "react";
 import { forProgram } from "@/lib/major-scope";
 import {
@@ -642,7 +641,6 @@ export function Requirements({
         <button className="btn no-print" disabled={busy} onClick={download}>
           <Download />
           {busy ? "생성 중…" : "PDF 다운로드"}
-          {!access.can("report") && <LoginTag />}
         </button>
         {failed && (
           <button className="btn no-print" onClick={() => window.print()}>
