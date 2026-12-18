@@ -345,11 +345,16 @@ function Shell({ w }: { w: Workspace }) {
           ),
         ),
       );
+      // "시작하기" links (/#start) only ask for school details when they are
+      // still missing; a returning user just lands on the dashboard.
+      const profileSet = p.department !== "학과 미설정";
       show(
         where === "start"
           ? empty && w.mode === "guest" && !w.hasGuest
             ? "onboard"
-            : "school"
+            : profileSet
+              ? ""
+              : "school"
           : where === "login"
             ? "account"
             : "",
