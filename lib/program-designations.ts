@@ -2,6 +2,7 @@ import { programs, type Program } from "./programs";
 import { history, source } from "./history";
 import extracted from "./program-requirements.json";
 import overrideTable from "./program-overrides.json";
+import uicTable from "./uic-requirements.json";
 
 // 대학요람 학부대학의 전공-교양 교차인정표. 각 학과 소속 학생만 적용한다.
 const shared: Record<string, string> = {
@@ -79,6 +80,8 @@ export type ExtraRule = {
 type Override = {
   core?: string[][] | "computing";
   required?: string[][];
+  /** 전공선택이지만 학과가 필수로 정한 과목(전선필수). 지정 과목 칸에는 넣고 이수 구분은 바꾸지 않는다. */
+  elective?: string[][];
   note?: string;
   /** 지정하면 rules·equivalents는 이 학적 과정에만 적용한다. */
   tracks?: string[];
@@ -86,11 +89,37 @@ type Override = {
   rules?: ExtraRule[];
   equivalents?: Record<string, string>;
 };
+/** UIC 공통교육과정 과목 묶음과 전공별 Major Requirements (scripts/uic-requirements.py). */
+export type UicYear = {
+  cc: {
+    lhp: string[];
+    seminar: string[];
+    literacy: string[];
+    language: string[];
+    page: number;
+  };
+  majors: Record<
+    string,
+    {
+      core: string[][];
+      required: string[][];
+      credits: number;
+      page: number;
+      note?: string;
+      /** 필수지만 전공 학점에 넣지 않는 UIC 선택 과목 */
+      outside?: string[];
+      lhp?: string[];
+    }
+  >;
+};
+export const uic = uicTable as unknown as Record<string, UicYear>;
 export type Designations = {
   /** 전공기초 지정 슬롯. 한 슬롯 안의 과목은 서로 대체한다. */
   core: string[][];
   /** 전공필수 지정 슬롯. */
   required: string[][];
+  /** 전선필수 슬롯: 지정 과목 판정에만 쓰고 이수 구분은 전공선택으로 둔다. */
+  elective: string[][];
   lab?: { codes: string[]; courses?: number; credits?: number };
   notes: Note[];
   remarks: string[];
@@ -187,6 +216,20 @@ export function designationsFor(p: Program): Designations {
   const id = p.year + "/" + p.department;
   const hit = cache.get(id);
   if (hit) return hit;
+  if (p.department.startsWith("UIC ")) {
+    const major = uic[p.year]?.majors[p.prefixes[0]];
+    const result: Designations = {
+      core: major?.core ?? [],
+      required: major?.required ?? [],
+      elective: [],
+      notes: [],
+      remarks: major?.note ? [major.note] : [],
+      pages: major ? [major.page] : [],
+      corrected: false,
+    };
+    cache.set(id, result);
+    return result;
+  }
   const s = sectionFor(p);
   const fix = overrideFor(p);
   const computing =
@@ -204,6 +247,7 @@ export function designationsFor(p: Program): Designations {
   const result: Designations = {
     core,
     required,
+    elective: fix?.elective ?? [],
     lab,
     notes: s?.extras ?? [],
     remarks: [computing?.note, fix?.note].filter(Boolean) as string[],
@@ -216,6 +260,7 @@ export function designationsFor(p: Program): Designations {
 
 /** 지정 과목의 이수 구분. 과목 분류와 판정이 같은 표를 쓰도록 한다. */
 export function designatedCategory(p: Program, code: string) {
+  if (uic[p.year]?.majors[p.prefixes[0]]?.outside?.includes(code)) return;
   const d = designationsFor(p);
   if (d.core.some((slot) => slot.includes(code))) return "전공기초";
   if (d.required.some((slot) => slot.includes(code))) return "전공필수";

@@ -26,7 +26,18 @@ function sampleStudent(p: Program, skip?: string) {
   const courses: Course[] = [];
   for (const slot of [...d.core, ...d.required]) {
     if (slot[0] === skip) continue;
-    const subject = catalog.find((c) => slot.includes(c.code));
+    // UIC 전공이 필수로 요구하는 UIC 선택 과목(Introduction to Economics 등)은 전공 목록에 없다.
+    const subject =
+      catalog.find((c) => slot.includes(c.code)) ??
+      (p.department.startsWith("UIC ")
+        ? {
+            code: slot[0],
+            name: slot[0],
+            category: "선택교양",
+            credits: 3,
+            level: 1000,
+          }
+        : undefined);
     expect(subject, p.year + p.department + " " + slot.join("/")).toBeDefined();
     courses.push({
       ...subject!,
@@ -87,10 +98,14 @@ test("every college has at least one sample student judged by its own designatio
       "생활과학대학",
       "교육과학대학",
       "음악대학",
+      "간호대학",
+      "글로벌인재대학",
+      "언더우드국제대학",
+      "약학대학",
     ].sort(),
   );
-  // 간호·약학·의과·치과·글로벌인재·UIC는 학과 표의 지정 과목 합계가 공시 학점과 맞지 않거나
-  // 전공 학점 배분이 없어 지정 과목을 추정하지 않고 확인 필요 메모만 보여 준다.
+  // 의과·치과는 예과 표에 본과 과목이 섞여 지정 과목 합계가 공시 학점과 맞지 않으므로
+  // 지정 과목을 추정하지 않고 학점 규칙과 진급·졸업 조건 메모만 보여 준다.
   for (const college of colleges.filter((c) => !covered.includes(c)))
     for (const p of programs.filter((p) => p.college === college))
       expect(
@@ -250,4 +265,64 @@ test("footnoted substitutions count in place of the designated course", () => {
   expect(
     evaluate(profileOf(ee), courses).find((r) => r.id === "specified")?.status,
   ).toBe("충족");
+});
+
+test("UIC programs use the Common Curriculum and the stated major requirements", () => {
+  const ids = (dep: string, year: number) =>
+    evaluate(
+      profileOf(programs.find((p) => p.department === dep && p.year === year)!),
+      [],
+    );
+  const econ = ids("UIC 경제학전공", 2024);
+  for (const id of [
+    "chapel",
+    "religion",
+    "rc",
+    "writing",
+    "civilization",
+    "lhp",
+    "reasoning",
+    "literacy",
+    "seminar",
+  ])
+    expect(
+      econ.some((r) => r.id === id),
+      id,
+    ).toBe(true);
+  expect(econ.find((r) => r.id === "seminar")?.required).toBe(4);
+  expect(econ.find((r) => r.id === "specified")?.required).toBe(7);
+  const nano = ids("UIC 나노과학공학전공", 2024);
+  expect(nano.find((r) => r.id === "seminar")?.required).toBe(2);
+  expect(nano.find((r) => r.id === "science")?.required).toBe(6);
+  expect(nano.some((r) => r.id === "literacy")).toBe(false);
+  // CLC와 PSIR은 필수 과목 없이 전공 학점만 요구한다.
+  expect(
+    ids("UIC 비교문학과문화전공", 2026).some((r) => r.id === "specified"),
+  ).toBe(false);
+  // 2025~2026 JCL은 네 과목 중 세 과목이다.
+  const jcl = programs.find(
+    (p) => p.department === "UIC 사회정의리더십전공" && p.year === 2026,
+  )!;
+  expect(designationsFor(jcl).required).toHaveLength(3);
+  expect(new Set(designationsFor(jcl).required.flat()).size).toBe(4);
+});
+
+test("medical and nursing programs show their progression conditions", () => {
+  const notes = (dep: string, year: number) =>
+    evaluate(
+      profileOf(programs.find((p) => p.department === dep && p.year === year)!),
+      [],
+    );
+  const med = notes("의예과", 2024);
+  expect(med.find((r) => r.id === "progress")?.verified).toBe(false);
+  expect(med.find((r) => r.id === "med-statistics")?.required).toBe(3);
+  expect(
+    notes("의학과", 2022).find((r) => r.id === "progress")?.description,
+  ).toContain("160학점");
+  expect(
+    notes("간호학과", 2025).find((r) => r.id === "specified"),
+  ).toBeDefined();
+  expect(
+    notes("약학과", 2022).find((r) => r.id === "pharmacy-science")?.required,
+  ).toBe(5);
 });

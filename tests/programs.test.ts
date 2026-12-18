@@ -81,7 +81,7 @@ test("all annual single-major profiles can preview a plan within the credit limi
     expect(sum(rows)).toBeLessThanOrEqual(opts.limit);
     expect(new Set(rows.map((c) => c.code)).size).toBe(rows.length);
   }
-  expect(seen.size).toBe(437);
+  expect(seen.size).toBe(438);
   expect(failed).toEqual([]);
   expect(noMajor).toEqual([]);
 }, 90000);
@@ -157,7 +157,7 @@ test("cross-credit fulfills two categories with one entry and never doubles tota
 });
 test("all dual profiles with published first major credits keep their separate review", () => {
   const dual = programs.filter((p) => p.double);
-  expect(dual).toHaveLength(393);
+  expect(dual).toHaveLength(394);
   for (const p of dual) {
     const data = student(p.department, p.year);
     const results = evaluate({ ...data.profile, track: "복수전공" }, []);
