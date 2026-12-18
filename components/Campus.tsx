@@ -538,16 +538,18 @@ export function Mileage({ data }: { data: Data }) {
           보장하지 않아요.
         </p>
         <div className="mileage-table" role="table" aria-label="마일리지 배분">
-          <div className="mileage-row head" role="row">
-            <span>과목</span>
-            <span>정원</span>
-            <span>신청</span>
-            <span>지난 커트</span>
-            <span>중요도</span>
-            <span>조건</span>
-            <span>추천</span>
-            <span />
-          </div>
+          {!!rows.length && (
+            <div className="mileage-row head" role="row">
+              <span>과목</span>
+              <span>정원</span>
+              <span>신청</span>
+              <span>지난 커트</span>
+              <span>중요도</span>
+              <span>조건</span>
+              <span>추천</span>
+              <span />
+            </div>
+          )}
           {rows.map((r) => {
             const a = advice.get(r.id);
             return (

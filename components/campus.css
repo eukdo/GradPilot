@@ -353,9 +353,11 @@
 .mileage-budget label {
   white-space: nowrap;
 }
-.mileage-budget input {
-  width: 80px;
+/* Beats the global "label > input" full-width rule. */
+.mileage .mileage-budget label > input {
+  width: 84px;
   flex: none;
+  margin-top: 0;
 }
 .mileage-table {
   display: flex;
