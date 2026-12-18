@@ -52,7 +52,7 @@ pnpm build
 pnpm start -p 3100
 ```
 
-Playwright는 Windows의 Microsoft Edge를 사용합니다. 다른 환경에서는 `pnpm exec playwright install chromium`으로 번들 브라우저를 설치하거나 PW_CHANNEL을 설치된 채널로 지정합니다. 테스트는 격리된 브라우저를 사용합니다. 진행 중인 3000번 개발 서버가 있으면 재사용합니다. 스크린샷과 예시 PDF는 tmp에 생성됩니다. PGlite 테스트는 모의 auth.uid()로 RLS를 검증합니다. 실제 Supabase 로그인과 메일 발송은 실행하지 않습니다.
+@playwright/test는 1.66.0으로 고정되어 있으며 브라우저 빌드도 이 버전에 맞아야 합니다. Windows에서는 Microsoft Edge를 사용합니다. 다른 환경에서는 `pnpm e2e:install`로 버전에 맞는 Chromium을 설치하거나, PW_CHANNEL로 설치된 채널(msedge, chrome)을, PW_EXECUTABLE_PATH로 특정 브라우저 실행 파일을 지정합니다. Playwright를 올릴 때는 package.json의 버전을 바꾼 뒤 `pnpm e2e:install`을 다시 실행하세요. GitHub Actions의 CI 워크플로가 PR마다 타입 검사, 단위 테스트, E2E, 빌드를 실행합니다. 테스트는 격리된 브라우저를 사용합니다. 진행 중인 3000번 개발 서버가 있으면 재사용합니다. 스크린샷과 예시 PDF는 tmp에 생성됩니다. PGlite 테스트는 모의 auth.uid()로 RLS를 검증합니다. 실제 Supabase 로그인과 메일 발송은 실행하지 않습니다.
 
 ## 구성과 확장
 
