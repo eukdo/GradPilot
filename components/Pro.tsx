@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Lock, Sparkles } from "lucide-react";
 import { featureNames, features, type Feature } from "@/lib/access";
 import { useAccess, type Entitlement } from "@/lib/entitlement";
@@ -40,6 +41,7 @@ export function ProLocked({ feature }: { feature: Feature }) {
 /** Plan section of the account dialog. */
 export function PlanPanel() {
   const a = useAccess();
+  const [keep, setKeep] = useState(false);
   if (!a.enabled) return null;
   const sub = a.sub;
   const pro = a.tier === "pro";
@@ -70,39 +72,88 @@ export function PlanPanel() {
                   date(sub.current_period_end) +
                   (price ? ` · 월 ${price.toLocaleString("ko-KR")}원` : "")}
           </p>
-          <div className="row wrap">
-            {sub.status === "past_due" && (
-              <button
-                className="btn primary"
-                disabled={a.busy}
-                onClick={a.subscribe}
-              >
-                카드 다시 등록
-              </button>
-            )}
-            {sub.cancel_at_period_end ? (
-              <button className="btn" disabled={a.busy} onClick={a.resume}>
-                해지 취소하고 계속 이용
-              </button>
-            ) : (
-              <button
-                className="btn"
-                disabled={a.busy}
-                onClick={() => {
-                  if (
-                    confirm(
-                      "Pro 구독을 해지할까요? " +
-                        date(sub.current_period_end) +
-                        "까지는 계속 쓸 수 있어요.",
-                    )
-                  )
-                    void a.cancel();
-                }}
-              >
-                구독 해지
-              </button>
-            )}
-          </div>
+          <p className="pro-card">
+            결제 카드 <b>{a.card ?? "확인 중"}</b>
+          </p>
+          {keep ? (
+            <div className="pro-confirm stack">
+              <p>
+                {date(sub.current_period_end)}부터 매달
+                {price ? ` ${price.toLocaleString("ko-KR")}원이` : ""}{" "}
+                {a.card ?? "등록한 카드"}로 결제돼요.
+              </p>
+              <div className="row wrap">
+                <button
+                  className="btn primary"
+                  disabled={a.busy}
+                  onClick={() => {
+                    setKeep(false);
+                    void a.resume();
+                  }}
+                >
+                  이 카드로 구독 유지
+                </button>
+                <button className="btn" onClick={() => setKeep(false)}>
+                  취소
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="row wrap">
+              {sub.status === "past_due" ? (
+                <button
+                  className="btn primary"
+                  disabled={a.busy}
+                  onClick={a.subscribe}
+                >
+                  다른 카드로 결제
+                </button>
+              ) : sub.cancel_at_period_end ? (
+                <>
+                  <button
+                    className="btn primary"
+                    disabled={a.busy}
+                    onClick={() => setKeep(true)}
+                  >
+                    이 카드로 구독 유지
+                  </button>
+                  <button
+                    className="btn"
+                    disabled={a.busy}
+                    onClick={a.subscribe}
+                  >
+                    다른 카드로 변경
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    className="btn"
+                    disabled={a.busy}
+                    onClick={a.subscribe}
+                  >
+                    카드 변경
+                  </button>
+                  <button
+                    className="btn"
+                    disabled={a.busy}
+                    onClick={() => {
+                      if (
+                        confirm(
+                          "Pro 구독을 해지할까요? " +
+                            date(sub.current_period_end) +
+                            "까지는 계속 쓸 수 있어요.",
+                        )
+                      )
+                        void a.cancel();
+                    }}
+                  >
+                    구독 해지
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </>
       ) : (
         <>
@@ -138,6 +189,7 @@ export function PlanPanel() {
 const resultTitles = {
   pending: "결제 확인 중",
   done: "Pro 구독을 시작했어요",
+  card: "결제 카드를 바꿨어요",
   failed: "카드 등록에 실패했어요",
 } as const;
 
@@ -164,10 +216,10 @@ export function BillingResultDialog({ e }: { e: Entitlement }) {
           )}
           {r.kind !== "pending" && (
             <button
-              className={"btn" + (r.kind === "done" ? " primary" : "")}
+              className={"btn" + (r.kind === "failed" ? "" : " primary")}
               onClick={e.closeResult}
             >
-              {r.kind === "done" ? "확인" : "닫기"}
+              {r.kind === "failed" ? "닫기" : "확인"}
             </button>
           )}
         </div>

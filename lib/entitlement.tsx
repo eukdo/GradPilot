@@ -33,7 +33,7 @@ type Toss = (clientKey: string) => {
 };
 
 export type BillingResult = {
-  kind: "pending" | "done" | "failed";
+  kind: "pending" | "done" | "card" | "failed";
   detail: string;
 };
 
@@ -117,6 +117,7 @@ export function useEntitlement(w: Workspace) {
   const [sub, setSub] = useState<Subscription | null>(null);
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<BillingResult | null>(null);
+  const [card, setCard] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const confirming = useRef(false);
 
@@ -128,6 +129,10 @@ export function useEntitlement(w: Workspace) {
       .eq("user_id", w.userId!)
       .maybeSingle();
     setSub((data as Subscription | null) ?? null);
+    if (data)
+      billingAction(db!, "card")
+        .then((r) => setCard(typeof r.card === "string" ? r.card : null))
+        .catch(() => setCard(null));
   }, [account, db, w.userId]);
 
   useEffect(() => {
@@ -164,19 +169,27 @@ export function useEntitlement(w: Workspace) {
     setBusy(true);
     setResult({
       kind: "pending",
-      detail: "카드를 등록하고 첫 달 결제를 확인하고 있어요.",
+      detail: "카드를 등록하고 결제 정보를 확인하고 있어요.",
     });
     billingAction(db!, "confirm", {
       authKey: query.get("authKey") ?? "",
       customerKey: query.get("customerKey") ?? "",
     })
-      .then(async () => {
+      .then(async (r) => {
         await refresh();
-        setResult({
-          kind: "done",
-          detail:
-            "이제 모든 Pro 기능을 쓸 수 있어요. 해지는 계정 창에서 언제든 할 수 있어요.",
-        });
+        setResult(
+          r.mode === "card"
+            ? {
+                kind: "card",
+                detail:
+                  "앞으로 새로 등록한 카드로 자동 결제돼요. 자동 갱신도 켜져 있어요.",
+              }
+            : {
+                kind: "done",
+                detail:
+                  "이제 모든 Pro 기능을 쓸 수 있어요. 해지는 계정 창에서 언제든 할 수 있어요.",
+              },
+        );
       })
       .catch((error: Error) =>
         setResult({ kind: "failed", detail: error.message }),
@@ -206,6 +219,7 @@ export function useEntitlement(w: Workspace) {
     account,
     tier,
     sub,
+    card,
     busy,
     message,
     can: (feature: Feature) => canUse(feature, tier),
@@ -248,6 +262,7 @@ const open: Entitlement = {
   account: false,
   tier: "free",
   sub: null,
+  card: null,
   busy: false,
   message: "",
   can: () => true,

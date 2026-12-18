@@ -1384,3 +1384,14 @@ main {
   border-top: 1px solid var(--line);
   padding-top: 16px;
 }
+.pro-card b {
+  font-weight: 600;
+  margin-left: 6px;
+}
+.pro-confirm {
+  justify-self: stretch;
+  background: var(--soft);
+  border-radius: var(--r-md, 12px);
+  padding: 14px 16px;
+  gap: 12px;
+}

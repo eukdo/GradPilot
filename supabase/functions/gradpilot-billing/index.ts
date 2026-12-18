@@ -207,8 +207,8 @@ Deno.serve(async (req) => {
       .maybeSingle();
     const pro = tierOf(sub as Subscription | null) === "pro";
 
+    // Also used by Pro members to switch to another card.
     if (body.action === "checkout") {
-      if (pro && !sub?.cancel_at_period_end) return reply(409);
       await admin
         .from("billing_customers")
         .upsert(
@@ -256,13 +256,25 @@ Deno.serve(async (req) => {
           card_label: card || null,
         })
         .eq("user_id", user.id);
+      if (pro && sub?.status === "past_due") {
+        // Retry the missed renewal right away with the new card.
+        const paid = await charge(
+          admin,
+          user.id,
+          body.customerKey,
+          issued.json.billingKey,
+          addMonth(new Date(sub.current_period_end)),
+          amount!,
+        );
+        return paid ? reply(200, { mode: "card" }) : reply(402);
+      }
       if (pro) {
-        // Already paid through this period: new card, resume auto-renewal.
+        // Already paid through this period: new card, keep auto-renewal on.
         await admin
           .from("subscriptions")
           .update({ cancel_at_period_end: false, status: "active" })
           .eq("user_id", user.id);
-        return reply(200);
+        return reply(200, { mode: "card" });
       }
       const paid = await charge(
         admin,
