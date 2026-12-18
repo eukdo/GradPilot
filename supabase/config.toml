@@ -1,2 +1,7 @@
 [functions.gradpilot-account]
 verify_jwt = true
+
+# The daily renewal cron calls without a user JWT (x-cron-secret instead).
+# The function checks the cron secret or the user's token itself.
+[functions.gradpilot-billing]
+verify_jwt = false
