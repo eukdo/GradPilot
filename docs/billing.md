@@ -57,6 +57,22 @@
    ```
 6. 테스트 카드로 구독 → 해지 → 재개, 그리고 `subscriptions.current_period_end`를 과거로 바꾼 뒤 갱신 호출을 확인합니다.
 
+## Vercel Preview에서 테스트하기
+
+운영 DB와 운영 환경은 건드리지 않고 미리보기 사이트에서만 켭니다.
+
+1. Supabase에서 테스트 전용 프로젝트를 새로 만듭니다(무료 플랜 가능).
+2. [토스페이먼츠 개발자센터](https://developers.tosspayments.com/)에 로그인해 **API 개별 연동 키**의 테스트 클라이언트 키(test_ck_)와 시크릿 키(test_sk_)를 확인합니다. 결제위젯 키로는 자동결제 카드 등록창이 열리지 않습니다.
+3. 미리보기 주소를 정합니다. 브랜치마다 바뀌지 않는 `https://<프로젝트>-git-<브랜치>-<팀>.vercel.app` 형태를 권장합니다.
+4. `npx supabase login` 후 실행합니다.
+   ```sh
+   TOSS_SECRET_KEY=test_sk_... scripts/billing-test-setup.sh <테스트 project-ref> https://<미리보기 주소>
+   ```
+   마이그레이션 적용, 함수 비밀값(`ALLOWED_ORIGINS` 포함), 두 함수 배포를 한 번에 합니다. 시크릿 키가 test_sk_가 아니면 중단합니다.
+5. 스크립트가 출력한 변수를 Vercel 환경 변수의 **Preview**에만 추가하고 미리보기를 다시 배포합니다. Preview에 운영 Supabase 값이 이미 있다면 테스트 프로젝트 값으로 덮어써야 합니다.
+6. 미리보기 사이트에서 회원가입 → 계정 창 **Pro 구독하기** → 아무 카드 번호로 등록합니다. 테스트 모드라 실제 결제는 일어나지 않습니다. Pro 표시가 사라지는지, 해지·재개가 되는지 확인합니다.
+7. 갱신을 시험하려면 테스트 프로젝트 SQL Editor에서 `update subscriptions set current_period_end = now()`로 바꾼 뒤 `curl -X POST -H "x-cron-secret: <값>" https://<ref>.supabase.co/functions/v1/gradpilot-billing`를 호출합니다.
+
 ## 한계
 
 Pro 기능은 지금 브라우저에서 계산하므로 화면 잠금은 우회할 수 있습니다. 서버가 보장하는 것은 구독 상태를 사용자가 바꿀 수 없다는 점과 `has_pro()` 검사입니다. 기능 자체를 막아야 한다면 해당 계산이나 데이터를 서버로 옮기고 `has_pro()`로 보호해야 합니다.

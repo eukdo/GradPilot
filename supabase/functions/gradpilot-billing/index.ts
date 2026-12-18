@@ -17,10 +17,15 @@ import {
 //   BILLING_CRON_SECRET  shared secret for the daily renewal call
 const toss = "https://api.tosspayments.com/v1";
 const orderName = "GradPilot Pro 1개월";
+// ALLOWED_ORIGINS adds exact origins (comma separated), e.g. a test preview.
 const origins = [
   "https://gradpilot-yonsei.vercel.app",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
+  ...(Deno.env.get("ALLOWED_ORIGINS") ?? "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter((o) => /^https:\/\/[a-z0-9.-]+$/.test(o)),
 ];
 
 // deno-lint-ignore no-explicit-any
