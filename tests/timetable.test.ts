@@ -5,6 +5,8 @@ import { normalize } from "@/lib/cloudData";
 import { periods, parseSectionTable } from "@/lib/section-rows.mjs";
 import {
   arrange,
+  bestArrangements,
+  weekStats,
   scheduleFor,
   collisionWarnings,
   asSections,
@@ -155,4 +157,88 @@ test("강의 정보는 최신 학기부터 보여 주고 실시간 교양 공지
   expect(spring.source).toBe("교양 공지");
   expect(spring.sections.map((s) => s.section)).toEqual(["ANT2101-02-00"]);
   expect(offerings("ZZZ0000")).toEqual([]);
+});
+
+const subjectsFor = (codes: string[]) =>
+  codes.map((code) => ({ ...sample.courses[0], code, credits: 3 }));
+test("같은 날 신촌과 국제 캠퍼스 수업을 함께 배정하지 않는다", () => {
+  const imported: SectionRow[] = [
+    ["2027-1학기", "EEE2010-01-00", 3, "신촌", "월1,2,3"],
+    ["2027-1학기", "EEE2030-01-00", 3, "국제", "월5,6,7"],
+    ["2027-1학기", "EEE2030-02-00", 3, "국제", "화5,6,7"],
+  ];
+  const data = scheduleFor(2027, "1학기", { mode: "only", imported })!;
+  const week = arrange(subjectsFor(["EEE2010", "EEE2030"]), data)!;
+  expect(week.map((m) => m.section)).toEqual(["EEE2010-01-00", "EEE2030-02-00"]);
+  expect(weekStats(week).moves).toBe(0);
+  const only = scheduleFor(2027, "1학기", {
+    mode: "only",
+    imported: imported.slice(0, 2),
+  })!;
+  expect(arrange(subjectsFor(["EEE2010", "EEE2030"]), only)).toBeUndefined();
+});
+test("공강 요일·시작 시각은 지키고 스타일에 따라 몰아 듣기와 균형 배치를 고른다", () => {
+  const imported: SectionRow[] = [
+    ["2027-1학기", "EEE2010-01-00", 3, "신촌", "월2,3,4"],
+    ["2027-1학기", "EEE2030-01-00", 3, "신촌", "월5,6,7"],
+    ["2027-1학기", "EEE2030-02-00", 3, "신촌", "화2,3,4"],
+    ["2027-1학기", "EEE2040-01-00", 3, "신촌", "금2,3,4"],
+    ["2027-1학기", "EEE2040-02-00", 3, "신촌", "월1,2,3"],
+    ["2027-1학기", "EEE2060-01-00", 3, "신촌", "수1,2,3"],
+  ];
+  const codes = subjectsFor(["EEE2010", "EEE2030"]);
+  const compact = scheduleFor(2027, "1학기", { mode: "only", imported, style: "compact" })!;
+  const balanced = scheduleFor(2027, "1학기", { mode: "only", imported, style: "balanced" })!;
+  const [tight] = bestArrangements(codes, compact);
+  const [even] = bestArrangements(codes, balanced);
+  expect(weekStats(tight.meetings).days).toEqual(["월"]);
+  expect(weekStats(even.meetings).days).toEqual(["월", "화"]);
+  expect(bestArrangements(codes, balanced).map((w) => w.cost)).toEqual(
+    [...bestArrangements(codes, balanced).map((w) => w.cost)].sort((a, b) => a - b),
+  );
+  const prefs = scheduleFor(2027, "1학기", {
+    mode: "only",
+    imported,
+    freeDays: ["금"],
+    startAfter: 2,
+  })!;
+  expect(prefs.index.get("EEE2040")).toBeUndefined();
+  expect(prefs.excluded.has("EEE2040")).toBe(true);
+  expect(prefs.index.has("EEE2060")).toBe(false);
+  expect(prefs.index.get("EEE2010")!.map((x) => x.section)).toEqual(["EEE2010-01-00"]);
+});
+test("AI 설계는 학기마다 겹치지 않는 시간표 후보를 비용 순으로 제시하고 선호 조건을 지킨다", () => {
+  const d = { ...emptyData, courses: sample.courses.filter((c) => c.year < 2026) };
+  const result = design(d, {
+    ...options,
+    timetable: { mode: "only", freeDays: ["금"], startAfter: 2, endBefore: 9, style: "compact" },
+  });
+  expect(result.chosen.length).toBe(2);
+  for (const s of result.chosen) {
+    const weeks = result.alternatives[s.id];
+    expect(weeks.length).toBeGreaterThan(0);
+    expect(weeks.map((w) => w.cost)).toEqual([...weeks.map((w) => w.cost)].sort((a, b) => a - b));
+    expect(s.courses.map((c) => c.meeting?.section)).toEqual(weeks[0].meetings.map((m) => m.section));
+    for (const w of weeks) {
+      const stats = weekStats(w.meetings);
+      expect(stats.days).not.toContain("금");
+      expect(stats.first).toBeGreaterThanOrEqual(2);
+      expect(stats.last).toBeLessThanOrEqual(9);
+      expect(stats.moves).toBe(0);
+      expect(collisionWarnings(s.courses.map((c, i) => ({ ...c, meeting: w.meetings[i] })))).toEqual([]);
+    }
+  }
+});
+test("이수학년이 없는 전공기초는 1학년 첫 학기부터 추천하고 1학년은 국제캠퍼스 분반을 우선", () => {
+  const d = { ...emptyData, profile: { ...emptyData.profile, year: 2026 } };
+  const result = design(d, {
+    ...options,
+    interests: [],
+    timetable: { mode: "practice", campus: "auto" },
+  });
+  const first = result.chosen[0];
+  const ece = first.courses.find((c) => c.code === "EEE2113");
+  expect(ece?.category).toBe("전공기초");
+  expect(ece?.meeting?.campus).toBe("국제");
+  expect(first.courses.every((c) => c.meeting?.campus === "국제")).toBe(true);
 });

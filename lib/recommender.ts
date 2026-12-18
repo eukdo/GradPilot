@@ -1,7 +1,11 @@
 import model from "./course-embeddings.json";
 import {
+  addedCost,
   arrange,
+  bestArrangements,
+  heavy,
   scheduleFor,
+  type Arrangement,
   timetablePool,
   type TimetableOptions,
   type Meeting,
@@ -180,6 +184,9 @@ export function design(d: Data, opt: Options) {
   if (last) plan.semesters = plan.semesters.filter((s) => s !== last);
   const reasons: Record<string, string> = {};
   const scheduleNotes: string[] = [];
+  // Up to three valid weeks per semester, cheapest first; index 0 is applied.
+  const alternatives: Record<string, Arrangement[]> = {};
+  const skippedByTime = new Map<string, string>();
   const totals = () => evaluate(d.profile, d.courses, planned(plan));
   const key = (code: string) => {
     const eq = rules.equivalents;
@@ -255,8 +262,13 @@ export function design(d: Data, opt: Options) {
         )
         .map((c) => key(c.code)),
     );
+    // First-year students live on the 국제 campus for residential college.
     const schedule =
-      opt.timetable && scheduleFor(s.year, s.term, opt.timetable);
+      opt.timetable &&
+      scheduleFor(s.year, s.term, {
+        ...opt.timetable,
+        home: standing === 1 ? "국제" : undefined,
+      });
     const locked = new Map<string, string>();
     if (i === 0 && last) {
       if (!schedule)
@@ -330,6 +342,13 @@ export function design(d: Data, opt: Options) {
     for (;;) {
       const seen = new Set<string>();
       const current = totals();
+      const weekNow =
+        schedule && s.courses.length
+          ? (addedCost(s.courses, schedule, locked)?.cost ?? 0)
+          : 0;
+      const heavyCount = s.courses.filter(
+        (c) => c.meeting && heavy(c.meeting, c.credits),
+      ).length;
       const open = openRequirements(current);
       if (!open.length) break;
       const used = sum(s.courses);
@@ -379,10 +398,16 @@ export function design(d: Data, opt: Options) {
         }
         if (c.name.includes("(심화)")) continue;
         const row = assign(c, s);
-        const meetings = schedule
-          ? arrange([...s.courses, row], schedule, locked)
-          : undefined;
-        if (schedule && !meetings) continue;
+        let weekDelta = 0;
+        let meetings: Meeting[] | undefined;
+        if (schedule) {
+          // A short search ranks how well the course fits this week; fall
+          // back to a plain feasibility search before giving up on it.
+          const fit = addedCost([...s.courses, row], schedule, locked);
+          meetings = fit?.meetings ?? arrange([...s.courses, row], schedule, locked);
+          if (!meetings) continue;
+          weekDelta = fit ? Math.max(0, fit.cost - weekNow) : 12;
+        }
         if (meetings) row.meeting = meetings.at(-1);
         if (!program && warnings({ ...s, courses: [row] }, d, plan).length)
           continue;
@@ -500,7 +525,11 @@ export function design(d: Data, opt: Options) {
           (meaningful.length ? 40 : 0) +
           Number(gains.some((r) => r.id === "upper")) * 8 +
           similarity * 32 +
-          (c.offered?.length === 1 ? 2 : 0);
+          (c.offered?.length === 1 ? 2 : 0) -
+          // Prefer courses that keep the week compact and humane, and avoid
+          // stacking several long lab sections into one semester.
+          weekDelta * 1.2 -
+          (row.meeting && heavy(row.meeting, c.credits) ? heavyCount * 30 : 0);
         const specific = meaningful.at(-1) ?? gains.at(-1)!;
         const why = [
           c.category,
@@ -528,6 +557,32 @@ export function design(d: Data, opt: Options) {
       });
       blocked.add(key(best.row.code));
       titles.add(normalizeTitle(best.row.name));
+    }
+    if (schedule && s.courses.length) {
+      const weeks = bestArrangements(s.courses, schedule, locked, 3);
+      if (weeks.length) {
+        weeks[0].meetings.forEach((meeting, index) => {
+          s.courses[index].meeting = meeting;
+        });
+        alternatives[s.id] = weeks;
+      }
+    }
+    if (schedule) {
+      // Remember required courses this term could have taken but for the
+      // user's time preferences; report those still missing at the end.
+      const label = s.year + "년 " + s.term;
+      for (const r of openRequirements(totals()))
+        for (const code of r.missing) {
+          const c = available.find((x) => x.code === code);
+          if (
+            c &&
+            schedule.excluded.has(code) &&
+            !skippedByTime.has(code) &&
+            !same(c) &&
+            (!c.yearLevel || c.yearLevel <= standing)
+          )
+            skippedByTime.set(code, label + " · " + c.name);
+        }
     }
     if (s.courses.length) chosen.push(s);
     else {
@@ -588,7 +643,24 @@ export function design(d: Data, opt: Options) {
       if (review.length === 6) break;
     }
   }
-  return { plan, chosen, reasons, results, review, scheduleNotes };
+  const stillMissing = new Set(openRequirements(results).flatMap((r) => r.missing));
+  for (const code of skippedByTime.keys())
+    if (!stillMissing.has(code)) skippedByTime.delete(code);
+  if (skippedByTime.size)
+    scheduleNotes.push(
+      "선택한 시간 조건 때문에 제외한 필수 과목 · " +
+        [...skippedByTime.values()].slice(0, 4).join(", ") +
+        (skippedByTime.size > 4 ? " 외 " + (skippedByTime.size - 4) + "개" : ""),
+    );
+  return {
+    plan,
+    chosen,
+    reasons,
+    results,
+    review,
+    scheduleNotes,
+    alternatives,
+  };
 }
 export function generate(d: Data) {
   return design(d, {

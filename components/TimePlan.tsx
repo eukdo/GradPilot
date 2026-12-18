@@ -1,11 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Papa from "papaparse";
 import {
   asSections,
+  clock,
   collisionWarnings,
   handbook,
   scheduleFor,
+  weekStats,
+  weekdays,
+  type Meeting,
   type SectionRow,
   type TimetableOptions,
 } from "@/lib/timetable";
@@ -14,7 +18,7 @@ import {
   periods,
   workbookRows,
 } from "@/lib/section-rows.mjs";
-import type { Semester } from "@/lib/types";
+import type { Course, Semester } from "@/lib/types";
 import type { Options } from "@/lib/recommender";
 
 export function useNoticeFeed() {
@@ -178,6 +182,7 @@ export function TimePlan({
             value={t.campus ?? ""}
             onChange={(e) => change({ campus: e.target.value })}
           >
+            <option value="auto">자동 · 1학년은 국제 우선</option>
             <option value="">신촌 + 국제</option>
             <option>신촌</option>
             <option>국제</option>
@@ -192,7 +197,91 @@ export function TimePlan({
             onChange={(e) => change({ unavailable: e.target.value })}
           />
         </label>
+        <label>
+          수업 시작
+          <select
+            value={t.startAfter ?? ""}
+            onChange={(e) =>
+              change({
+                startAfter: e.target.value ? +e.target.value : undefined,
+              })
+            }
+          >
+            <option value="">제한 없음</option>
+            <option value="2">10시부터 · 1교시 빼기</option>
+            <option value="3">11시부터</option>
+            <option value="5">13시부터 · 오후만</option>
+          </select>
+        </label>
+        <label>
+          수업 종료
+          <select
+            value={t.endBefore ?? ""}
+            onChange={(e) =>
+              change({
+                endBefore: e.target.value ? +e.target.value : undefined,
+              })
+            }
+          >
+            <option value="">제한 없음</option>
+            <option value="9">18시 전 · 야간 빼기</option>
+            <option value="8">17시 전</option>
+            <option value="7">16시 전</option>
+          </select>
+        </label>
       </div>
+      <div className="schedule-days" role="group" aria-label="공강 요일">
+        <span>공강 요일</span>
+        {Array.from(weekdays.slice(0, 5)).map((day) => {
+          const on = !!t.freeDays?.includes(day);
+          return (
+            <button
+              key={day}
+              type="button"
+              className="btn"
+              aria-pressed={on}
+              aria-label={day + "요일 공강"}
+              disabled={!on && (t.freeDays?.length ?? 0) >= 2}
+              onClick={() =>
+                change({
+                  freeDays: on
+                    ? t.freeDays!.filter((x) => x !== day)
+                    : [...(t.freeDays ?? []), day],
+                })
+              }
+            >
+              {day}
+            </button>
+          );
+        })}
+      </div>
+      <label>
+        시간표 스타일
+        <select
+          value={t.style ?? "balanced"}
+          onChange={(e) =>
+            change({ style: e.target.value as TimetableOptions["style"] })
+          }
+        >
+          <option value="balanced">
+            균형 · 하루 6시간 이하, 점심시간 비우기
+          </option>
+          <option value="compact">몰아 듣기 · 등교일과 빈 시간 줄이기</option>
+        </select>
+      </label>
+      <label className="row">
+        <input
+          type="checkbox"
+          checked={!!t.weekend}
+          onChange={(e) => change({ weekend: e.target.checked })}
+        />
+        주말 수업도 넣기
+      </label>
+      <small className="muted">
+        겹치는 분반과 같은 날 신촌·국제를 오가는 조합은 만들지 않습니다. 공강
+        요일과 시작·종료 시각은 꼭 지키고, 스타일은 가능한 조합 가운데 고르는
+        기준입니다.
+      </small>
       <details>
         <summary>
           최신 편람 가져오기{" "}
@@ -286,6 +375,152 @@ export function TimePlan({
     </fieldset>
   );
 }
+const hues = [
+  "var(--accent)",
+  "var(--success)",
+  "var(--violet)",
+  "var(--warning)",
+  "var(--danger)",
+  "#0e8aa8",
+  "#b3488f",
+  "#6f7d12",
+];
+type Block = {
+  course: Course;
+  hue: string;
+  day: number;
+  start: number;
+  end: number;
+};
+// Consecutive periods of one course on one day become a single block.
+function blocks(courses: Course[]) {
+  const list: Block[] = [];
+  courses.forEach((course, index) => {
+    if (!course.meeting) return;
+    const byDay = new Map<number, number[]>();
+    for (const n of periods(course.meeting.time) as number[]) {
+      const day = Math.floor(n / 32);
+      byDay.set(day, [...(byDay.get(day) ?? []), (n % 32) - 1]);
+    }
+    for (const [day, hours] of byDay) {
+      hours.sort((a, b) => a - b);
+      let start = hours[0];
+      hours.forEach((h, i) => {
+        if (i === hours.length - 1 || hours[i + 1] !== h + 1) {
+          list.push({ course, hue: hues[index % hues.length], day, start, end: h });
+          start = hours[i + 1];
+        }
+      });
+    }
+  });
+  return list;
+}
+export function WeekGrid({ courses }: { courses: Course[] }) {
+  const list = blocks(courses);
+  if (!list.length) return null;
+  const days = Array.from({ length: 7 }, (_, i) => i).filter(
+    (d) => d < 5 || list.some((b) => b.day === d),
+  );
+  const from = Math.min(1, ...list.map((b) => b.start));
+  const to = Math.max(9, ...list.map((b) => b.end));
+  const hours = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  const mixed = new Set(list.map((b) => b.course.meeting!.campus)).size > 1;
+  return (
+    <div
+      className="week-grid"
+      style={{
+        gridTemplateColumns: `2.4em repeat(${days.length}, minmax(0, 1fr))`,
+        gridTemplateRows: `auto repeat(${hours.length}, var(--week-row))`,
+      }}
+      role="img"
+      aria-label={
+        "주간 시간표 · " +
+        list
+          .map(
+            (b) =>
+              weekdays[b.day] +
+              " " +
+              clock(b.start) +
+              " " +
+              b.course.name,
+          )
+          .join(", ")
+      }
+    >
+      <span />
+      {days.map((d, i) => (
+        <span
+          key={d}
+          className="week-day"
+          style={{ gridColumn: i + 2, gridRow: 1 }}
+        >
+          {weekdays[d]}
+        </span>
+      ))}
+      {hours.map((h, r) => (
+        <span
+          key={h}
+          className="week-hour"
+          style={{ gridColumn: 1, gridRow: r + 2 }}
+        >
+          {h + 8}
+        </span>
+      ))}
+      {hours.flatMap((h, r) =>
+        days.map((d, i) => (
+          <span
+            key={d + "-" + h}
+            className="week-cell"
+            style={{ gridColumn: i + 2, gridRow: r + 2 }}
+          />
+        )),
+      )}
+      {list.map((b) => (
+        <span
+          key={b.course.id + b.day + "-" + b.start}
+          className={"week-block" + (b.end === b.start ? " short" : "")}
+          title={
+            b.course.name +
+            " · " +
+            b.course.meeting!.section +
+            " · " +
+            b.course.meeting!.time +
+            " · " +
+            b.course.meeting!.campus
+          }
+          style={
+            {
+              "--hue": b.hue,
+              gridColumn: days.indexOf(b.day) + 2,
+              gridRow: `${b.start - from + 2} / span ${b.end - b.start + 1}`,
+            } as CSSProperties
+          }
+        >
+          <b>{b.course.name}</b>
+          {b.end > b.start && (
+            <small>
+              {mixed ? b.course.meeting!.campus : clock(b.start)}
+            </small>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+}
+export function weekSummary(meetings: Pick<Meeting, "time" | "campus">[]) {
+  const w = weekStats(meetings);
+  if (!w.days.length) return "";
+  return [
+    "주 " + w.days.length + "일 등교",
+    w.freeDays.length ? w.freeDays.join("·") + " 공강" : null,
+    "주 " + w.hours + "시간",
+    clock(w.first!) + "–" + clock(w.last! + 1),
+    w.gaps ? "빈 시간 " + w.gaps + "시간" : "빈 시간 없음",
+    w.campuses.length > 1 ? "신촌·국제 요일 분리" : w.campuses[0],
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 export function Week({ s }: { s: Semester }) {
   const slots = s.courses.map(
     (c) => periods(c.meeting?.time ?? "") as number[],
@@ -313,39 +548,19 @@ export function Week({ s }: { s: Semester }) {
     : missing
       ? "배정된 과목끼리 겹침 없음"
       : "시간 겹침 없음";
+  const meetings = s.courses.flatMap((c) => (c.meeting ? [c.meeting] : []));
   return (
     <div className="schedule-week">
       <b>
         {source} · {status}
       </b>
+      <small className="block muted">{weekSummary(meetings)}</small>
       {missing > 0 && (
         <small className="block warning">
           {missing}과목은 분반이 없어 검사에서 제외했습니다.
         </small>
       )}
-      {Array.from("월화수목금토일").map((day, i) => {
-        const entries = s.courses
-          .map((c, j) => ({
-            c,
-            hours: slots[j]
-              .filter((n) => Math.floor(n / 32) === i)
-              .map((n) => (n % 32) - 1),
-          }))
-          .filter((item) => item.hours.length)
-          .sort((a, b) => a.hours[0] - b.hours[0]);
-        return entries.length ? (
-          <div key={day}>
-            <strong>{day}</strong>
-            <div>
-              {entries.map(({ c, hours }) => (
-                <span key={c.id}>
-                  {hours.join(",")}교시 {c.name} · {c.meeting?.campus}
-                </span>
-              ))}
-            </div>
-          </div>
-        ) : null;
-      })}
+      <WeekGrid courses={s.courses} />
     </div>
   );
 }
