@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import {
   addMonth,
+  cardLabel,
   orderId,
   price,
   renewal,
@@ -82,6 +83,14 @@ describe("subscription rules", () => {
     expect(price("4900")).toBe(4900);
     expect(price("")).toBeNull();
     expect(price("49.5")).toBeNull();
+  });
+
+  it("labels cards without the full number", () => {
+    expect(cardLabel({ issuerCode: "41", number: "51184500****864*" })).toBe(
+      "신한카드 ••••864*",
+    );
+    expect(cardLabel({ number: "51184500****864*" })).toBe("카드 ••••864*");
+    expect(cardLabel(undefined)).toBe("카드");
   });
 
   it("keeps every feature open unless billing is enforced", () => {

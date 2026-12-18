@@ -4,6 +4,7 @@ import {
 } from "npm:@supabase/supabase-js@2.120.1";
 import {
   addMonth,
+  cardLabel,
   orderId,
   price,
   renewal,
@@ -246,9 +247,7 @@ Deno.serve(async (req) => {
       });
       if (!issued.ok || typeof issued.json.billingKey !== "string")
         return reply(402, { code: issued.json.code });
-      const card = [issued.json.cardCompany, issued.json.card?.number]
-        .filter(Boolean)
-        .join(" ");
+      const card = cardLabel(issued.json.card);
       await admin
         .from("billing_customers")
         .update({

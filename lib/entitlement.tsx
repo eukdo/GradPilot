@@ -131,7 +131,16 @@ export function useEntitlement(w: Workspace) {
     setSub((data as Subscription | null) ?? null);
     if (data)
       billingAction(db!, "card")
-        .then((r) => setCard(typeof r.card === "string" ? r.card : null))
+        .then((r) =>
+          setCard(
+            typeof r.card !== "string"
+              ? null
+              : // Older rows hold the raw masked number only.
+                /^[0-9*]+$/.test(r.card)
+                ? "카드 ••••" + r.card.slice(-4)
+                : r.card,
+          ),
+        )
         .catch(() => setCard(null));
   }, [account, db, w.userId]);
 
