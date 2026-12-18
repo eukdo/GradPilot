@@ -1,8 +1,28 @@
 "use client";
 import { Logo } from "@/components/ui";
 import { ArrowRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { hasSession, mayHaveSession } from "@/lib/storage";
 import "./intro.css";
 export default function Intro() {
+  const [checking, check] = useState(false);
+  useEffect(() => {
+    // Signed-in visitors go straight to the dashboard. Links from inside the
+    // app add ?about so the intro can still be opened on purpose.
+    if (new URLSearchParams(location.search).has("about")) return;
+    if (!mayHaveSession()) return;
+    check(true);
+    let active = true;
+    void hasSession().then((signed) => {
+      if (!active) return;
+      if (signed) location.replace("/");
+      else check(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (checking) return <div className="intro" aria-busy="true" />;
   return (
     <div className="intro">
       <header className="split">
