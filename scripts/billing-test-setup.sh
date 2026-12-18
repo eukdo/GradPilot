@@ -4,12 +4,11 @@
 #
 #   TOSS_SECRET_KEY=test_sk_... scripts/billing-test-setup.sh <test-project-ref> <preview-origin>
 #
-# Needs: `npx supabase login` done once. Optional: PRO_PRICE_KRW (default 4900).
+# Needs: `npx supabase login` done once.
 set -euo pipefail
 
 ref="${1:?test Supabase project ref}"
 origin="${2:?preview origin, e.g. https://makhakgi-git-billing-me.vercel.app}"
-price="${PRO_PRICE_KRW:-4900}"
 supabase=(npx --yes supabase@latest)
 
 [[ "${TOSS_SECRET_KEY:-}" == test_sk_* ]] || {
@@ -28,8 +27,6 @@ read -r -p "Type the TEST project ref again to confirm ($ref): " again
 "${supabase[@]}" db push
 "${supabase[@]}" secrets set --project-ref "$ref" \
   TOSS_SECRET_KEY="$TOSS_SECRET_KEY" \
-  PRO_PRICE_KRW="$price" \
-  BILLING_CRON_SECRET="$(openssl rand -hex 32)" \
   ALLOWED_ORIGINS="$origin"
 "${supabase[@]}" functions deploy makhakgi-account --project-ref "$ref"
 "${supabase[@]}" functions deploy makhakgi-billing --project-ref "$ref"
@@ -44,5 +41,4 @@ add these for the **Preview** environment only, then redeploy the preview:
   NEXT_PUBLIC_ACCOUNT_IDS=1
   NEXT_PUBLIC_BILLING=1
   NEXT_PUBLIC_TOSS_CLIENT_KEY=<test_ck_... paired with the secret key>
-  NEXT_PUBLIC_PRO_PRICE_KRW=$price
 MSG

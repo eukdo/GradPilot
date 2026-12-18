@@ -1,35 +1,49 @@
-// Pure subscription rules shared by the billing Edge Function (Deno) and the
+// Pure pass (이용권) rules shared by the billing Edge Function (Deno) and the
 // web client. No runtime-specific imports.
 
 export type Tier = "free" | "pro";
+/** semester and lifetime are one-time passes; pro is a legacy monthly plan. */
+export type Plan = "pro" | "semester" | "lifetime";
 export type SubscriptionStatus = "active" | "past_due" | "canceled";
 export type Subscription = {
+  plan: Plan;
   status: SubscriptionStatus;
-  current_period_end: string;
+  /** null for the lifetime pass. */
+  current_period_end: string | null;
   cancel_at_period_end: boolean;
 };
+
+/** One-time passes. Prices include VAT; change them here and in lib/legal.ts. */
+export const passes = {
+  semester: { name: "학기 이용권", price: 3900, months: 6 },
+  lifetime: { name: "평생 이용권", price: 14900, months: null },
+} as const;
+export type Pass = keyof typeof passes;
+export const isPass = (v: unknown): v is Pass =>
+  v === "semester" || v === "lifetime";
 
 export const graceDays = 3;
 const day = 86_400_000;
 
-/** Mirrors public.has_pro() in the subscriptions migration. */
+/** Mirrors public.has_pro() in the migrations. */
 export function tierOf(
   sub: Subscription | null | undefined,
   now = new Date(),
 ): Tier {
   if (!sub || sub.status === "canceled") return "free";
-  const end = Date.parse(sub.current_period_end);
+  if (sub.plan === "lifetime") return "pro";
+  const end = Date.parse(sub.current_period_end ?? "");
   if (!Number.isFinite(end)) return "free";
   const limit = end + (sub.status === "past_due" ? graceDays * day : 0);
   return now.getTime() < limit ? "pro" : "free";
 }
 
-/** Same day next month, clamped to the month's last day (Jan 31 → Feb 28). */
-export function addMonth(from: Date): Date {
+/** Same day n months later, clamped to the month's last day (Aug 31 → Feb 28). */
+export function addMonths(from: Date, months: number): Date {
   const next = new Date(from);
   const date = next.getUTCDate();
   next.setUTCDate(1);
-  next.setUTCMonth(next.getUTCMonth() + 1);
+  next.setUTCMonth(next.getUTCMonth() + months);
   const last = new Date(
     Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0),
   ).getUTCDate();
@@ -37,28 +51,26 @@ export function addMonth(from: Date): Date {
   return next;
 }
 
-export type Renewal = "charge" | "expire" | "skip";
-
-/** What the daily renewal job does with one subscription. */
-export function renewal(sub: Subscription, now = new Date()): Renewal {
-  if (sub.status === "canceled") return "skip";
-  const end = Date.parse(sub.current_period_end);
-  if (sub.cancel_at_period_end) return now.getTime() >= end ? "expire" : "skip";
-  if (now.getTime() >= end + graceDays * day) return "expire";
-  // Charge from one day before the period ends so a card failure still
-  // leaves the grace period for retries.
-  return now.getTime() >= end - day ? "charge" : "skip";
+/**
+ * Where a newly bought pass ends: null for lifetime. A semester pass bought
+ * while Pro is still running starts when the current period ends.
+ */
+export function passEnd(
+  pass: Pass,
+  current: Subscription | null | undefined,
+  now = new Date(),
+): Date | null {
+  const months = passes[pass].months;
+  if (months === null) return null;
+  const end = Date.parse(current?.current_period_end ?? "");
+  const running =
+    current?.status === "active" && Number.isFinite(end) && end > now.getTime();
+  return addMonths(running ? new Date(end) : now, months);
 }
 
-/** Toss orderId: 6–64 chars of [A-Za-z0-9_=.-], unique per attempt. */
-export function orderId(userId: string, periodEnd: Date, attempt: number) {
-  const stamp = periodEnd.toISOString().slice(0, 10).replaceAll("-", "");
-  return `pro-${userId}-${stamp}-${attempt}`;
-}
-
-export function price(raw: string | undefined) {
-  const amount = Number(raw);
-  return Number.isInteger(amount) && amount >= 100 ? amount : null;
+/** Toss orderId: letters, digits and -_= , unique per checkout. */
+export function orderId(pass: Pass, random: string) {
+  return `${pass}-${random.replace(/[^A-Za-z0-9]/g, "")}`;
 }
 
 // Toss card issuer codes (card.issuerCode) to display names.
