@@ -65,9 +65,8 @@ export function CourseInfo({
       <section className="stack">
         <h4>강의계획서</h4>
         <p className="muted">
-          연세포탈 수강편람에서 학년도와 학기를 고른 뒤 통합검색에 학정번호를
-          붙여넣고 조회하세요. 결과의 계획 열에서 분반별 강의계획서를 볼 수
-          있습니다.
+          연세포탈 수강편람에서 학기를 고르고 학정번호로 검색하면 계획 열에서
+          강의계획서를 볼 수 있습니다.
         </p>
         <div className="row wrap">
           <SyllabusButton code={id} />
@@ -113,8 +112,7 @@ export function CourseInfo({
           </ul>
         ) : (
           <p className="muted">
-            보유한 편람과 교양 공지에 이 과목의 분반이 없습니다. 수강편람에서
-            개설 여부를 확인하세요.
+            보유한 자료에 이 과목의 분반이 없습니다. 수강편람에서 확인하세요.
           </p>
         )}
       </section>

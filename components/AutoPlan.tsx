@@ -101,8 +101,7 @@ export function AutoPlan({
         >
           <p className="muted">
             {data.profile.department} · {data.profile.year}학번의 남은 요건을
-            기준으로 추천합니다. 수강편람은 아래 시작 연도와 학기를 기준으로
-            선택합니다.
+            기준으로 추천합니다.
           </p>
           {extend && (
             <label className="row">
@@ -232,8 +231,8 @@ export function AutoPlan({
               </select>
             </label>
             <small className="muted block">
-              미이수 교양 영역을 먼저 찾고, 전공 필수 과목과 남은 학점에 따라
-              조정합니다. 채플·RC 활동은 기타로 표시합니다.
+              미이수 교양 영역을 먼저 채우고 전공 필수와 남은 학점에 맞춰
+              조정합니다. 채플·RC는 기타로 표시합니다.
             </small>
           </div>
           <TimePlan
@@ -281,9 +280,7 @@ export function AutoPlan({
             </label>
           )}
           <small className="muted">
-            다국어 E5 모델로 분석한 과목 정보를 사용합니다. 추천은 이 브라우저
-            안에서 계산합니다. 대학요람과 학부대학 공지에서 학점을 확인한 과목을
-            사용합니다. 실제 개설 학기와 전공 인정은 수강편람을 확인하세요.
+            학점이 확인된 과목만 사용하며, 추천은 이 브라우저 안에서 계산합니다.
           </small>
           {err && (
             <p role="alert" className="warning">
@@ -326,14 +323,12 @@ export function AutoPlan({
               {creditMix(s.courses).liberalCredits <
                 liberalGoal(config.limit, config.liberalTarget) && (
                 <small className="muted block">
-                  남은 요건과 추천 가능한 과목을 고려해 교양을 목표보다 적게
-                  배정했습니다.
+                  남은 요건과 후보를 고려해 교양을 목표보다 적게 담았습니다.
                 </small>
               )}
               {creditMix(s.courses).majorCredits === 0 && (
                 <small className="muted block">
-                  이 학기의 학년·개설 조건과 남은 학점에 맞는 전공 추천이
-                  없습니다.
+                  이 학기에 조건에 맞는 전공 추천이 없습니다.
                 </small>
               )}
               {s.courses.map((c) => (
@@ -363,8 +358,8 @@ export function AutoPlan({
             <section className="hint">
               <h3>학점 확인 후 추가할 교양 후보</h3>
               <small>
-                아래 과목은 계획과 예상 학점에서 제외했습니다. 수강편람에서
-                확인한 뒤 직접 추가하세요.
+                학점이 확인되지 않아 계획에서 뺐습니다. 수강편람 확인 후 직접
+                추가하세요.
               </small>
               {preview.review.map((c) => (
                 <div key={c.code} className="ai-result">
@@ -377,10 +372,8 @@ export function AutoPlan({
             </section>
           )}
           <small className="muted">
-            전공 구분은 입학년도별 교과과정표를 바탕으로 추정합니다. 복수전공은
-            제1전공 기준입니다. 편람에 표시된 강의·실습 교시로만 시간을
-            대조합니다. 캠퍼스 간 이동, 시험, 수강 자격, 정원과 변경 사항은
-            수강편람에서 확인하세요.
+            전공 구분은 교과과정표로 추정하며 복수전공은 제1전공 기준입니다.
+            수강 자격, 정원, 캠퍼스 간 이동은 수강편람에서 확인하세요.
           </small>
           <div className="split">
             <Button variant="outline" onClick={() => show(undefined)}>

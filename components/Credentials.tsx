@@ -60,8 +60,7 @@ export function Credentials({ w, close }: { w: Workspace; close: () => void }) {
             </button>
           </div>
           <p className="muted">
-            개인 계정으로 로그인하면 다른 기기에서도 내 성적과 수강 계획을
-            이어서 볼 수 있습니다.
+            로그인하면 다른 기기에서도 성적과 계획을 이어서 볼 수 있습니다.
           </p>
         </>
       )}
@@ -177,8 +176,8 @@ export function Credentials({ w, close }: { w: Workspace; close: () => void }) {
           {creating && (
             <>
               <p className="muted">
-                학번이나 실명 대신 별도의 아이디를 사용하세요. 이메일을 수집하지
-                않아 비밀번호 분실 시 복구가 어렵습니다.
+                학번이나 실명이 아닌 아이디를 쓰세요. 이메일을 받지 않아
+                비밀번호를 잊으면 복구하기 어렵습니다.
               </p>
               <label className="gp-consent">
                 <input type="checkbox" required />{" "}

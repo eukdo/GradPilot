@@ -64,7 +64,7 @@ function Advisor({ data }: { data: Data }) {
   return (
     <div className="stack">
       <p className="muted">
-        현재 이수 내역과 계획을 바탕으로 규칙에 따라 답합니다.
+        이수 내역과 계획을 바탕으로 답합니다.
       </p>
       <div className="row wrap">
         {["다음 학기 추천", "재수강 후보", "학기별 부담", "전공필수 요건"].map(
@@ -264,9 +264,9 @@ function ProfileForm({
                 "지정 과목과 졸업시험 등은 학과별로 확인하세요."}
           </>
         ) : choices.length ? (
-          "단일전공 기준은 학과 목록에서 선택하세요. 전공 진입 전이거나 해당 이수 유형의 기준이 없으면 성적 관리와 수동 계획만 이용할 수 있습니다."
+          "단일전공 기준은 학과 목록에서 선택하세요. 기준이 없으면 성적 관리와 수동 계획만 쓸 수 있습니다."
         ) : (
-          "2022~2026학번의 졸업 기준을 제공합니다. 다른 학번은 성적 관리와 수동 계획을 이용할 수 있습니다."
+          "졸업 기준은 2022~2026학번만 제공합니다. 다른 학번은 성적 관리와 수동 계획을 쓸 수 있습니다."
         )}{" "}
         {p.scale === 4.5 && "4.5 환산은 모의 계산입니다."}
         {start && " 이 기기에 저장합니다."}
@@ -345,7 +345,7 @@ function Shell({ w }: { w: Workspace }) {
   };
   const save = (value: Data, msg: string) => {
     if (w.save(value)) notify({ msg, previous: d });
-    else notify({ msg: "저장 실패 · 계정 및 저장 상태를 확인하세요." });
+    else notify({ msg: "저장하지 못했습니다. 계정 상태를 확인하세요." });
   };
   const toggle = () => {
     const next = dark ? "light" : "dark";
