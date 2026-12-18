@@ -1,14 +1,13 @@
 import { ZodError } from "zod";
-import { proGate } from "@/lib/server/gate";
+import { serverGate } from "@/lib/server/gate";
 import { runPro } from "@/lib/server/pro";
 
 export const maxDuration = 30;
 
 const limit = 4_000_000;
 const messages: Record<number, string> = {
-  401: "다시 로그인한 뒤 시도해 주세요.",
-  402: "Pro 이용권이 필요한 기능이에요.",
-  503: "이용권을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
+  401: "로그인한 뒤 시도해 주세요.",
+  503: "로그인을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
 };
 const fail = (status: number, error = messages[status]) =>
   Response.json(
@@ -17,7 +16,7 @@ const fail = (status: number, error = messages[status]) =>
   );
 
 export async function POST(request: Request) {
-  const denied = await proGate(request);
+  const denied = await serverGate(request);
   if (denied) return fail(denied);
   if (Number(request.headers.get("content-length") || 0) > limit)
     return fail(413, "기록이 너무 커서 처리할 수 없어요.");

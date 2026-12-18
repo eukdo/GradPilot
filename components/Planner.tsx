@@ -64,8 +64,8 @@ import { fields, fitPreferences } from "@/lib/recommender";
 import { ExternalLink, Search } from "lucide-react";
 import History from "./History";
 import "./explore.css";
-import { useAccess } from "@/lib/entitlement";
-import { ProTag } from "./Pro";
+import { useAccess } from "@/lib/access-context";
+import { LoginTag } from "./LoginTag";
 import type { Comparison } from "@/lib/server/pro";
 import { Bar, Button, Modal } from "./ui";
 type Props = {
@@ -94,7 +94,7 @@ function summary(d: Data, p: Plan) {
     </div>
   );
 }
-// 계획 비교 (Pro) asks the server for every plan's totals at once.
+// 계획 비교 asks the server for every plan's totals at once.
 function Compare({ d }: { d: Data }) {
   const access = useAccess();
   const [rows, set] = useState<Comparison>();
@@ -310,21 +310,21 @@ export function Planner({
           <button
             className="btn"
             onClick={() =>
-              access.can("compare") ? set("compare") : access.upsell()
+              access.can("compare") ? set("compare") : access.signIn()
             }
           >
             계획 비교
-            {!access.can("compare") && <ProTag />}
+            {!access.can("compare") && <LoginTag />}
           </button>
           {hasCurriculum(d.profile) && (
             <button
               className="btn"
               onClick={() =>
-                access.can("autoPlan") ? set("auto") : access.upsell()
+                access.can("autoPlan") ? set("auto") : access.signIn()
               }
             >
               AI 수강 설계
-              {!access.can("autoPlan") && <ProTag />}
+              {!access.can("autoPlan") && <LoginTag />}
             </button>
           )}
           <Button onClick={() => edit(nextSemester(d))}>

@@ -1,34 +1,31 @@
 import { createClient } from "@supabase/supabase-js";
-import { billingEnabled } from "../access";
+import { loginRequired } from "../access";
 
 /**
- * Decides whether a request may use Pro computations. Returns null when it
- * may, otherwise the HTTP status to answer with.
+ * Decides whether a request may use the server features. Returns null when
+ * it may, otherwise the HTTP status to answer with.
  *
- * Billing off (preview, local, guest-only builds): everything stays open.
- * Billing on: the caller must send a Supabase access token, and
- * public.has_pro() must say true for that user. The function runs as the
- * user (RLS), so no server secret is needed and the client cannot pick
- * whose entitlement is checked.
+ * Every feature is free. When accounts exist (Supabase configured) the
+ * caller must send a valid Supabase access token, so the server is not an
+ * open endpoint; without accounts everything stays open.
  */
-export async function proGate(
+export async function serverGate(
   request: Request,
-  enforce = billingEnabled,
-  check = hasPro,
+  enforce = loginRequired,
+  check = signedIn,
 ): Promise<number | null> {
   if (!enforce) return null;
   const token = request.headers
     .get("authorization")
     ?.match(/^Bearer (\S{20,4096})$/i)?.[1];
   if (!token) return 401;
-  const allowed = await check(token);
-  if (allowed === undefined) return 503;
-  if (allowed === null) return 401;
-  return allowed ? null : 402;
+  const ok = await check(token);
+  if (ok === undefined) return 503;
+  return ok ? null : 401;
 }
 
-/** true or false from has_pro(); null for a bad token; undefined if unreachable. */
-async function hasPro(token: string) {
+/** true for a valid user token, false for a bad one, undefined if unreachable. */
+async function signedIn(token: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return undefined;
@@ -38,15 +35,12 @@ async function hasPro(token: string) {
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
-    global: { headers: { Authorization: "Bearer " + token } },
   });
   try {
-    const { data, error } = await db.rpc("has_pro");
+    const { data, error } = await db.auth.getUser(token);
     if (error)
-      return /JWT|401|403|permission/i.test(error.message + error.code)
-        ? null
-        : undefined;
-    return data === true;
+      return error.status && error.status >= 500 ? undefined : false;
+    return !!data.user;
   } catch {
     return undefined;
   }

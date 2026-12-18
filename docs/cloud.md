@@ -22,9 +22,9 @@
 3. .env.example을 .env.local로 복사한 뒤 NEXT_PUBLIC_SUPABASE_URL과 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY에 프로젝트 URL과 공개 키를 넣습니다. SUPABASE_SECRET_KEY는 탈퇴용 서버 키로만 사용합니다. [Supabase 키 설명](https://supabase.com/docs/guides/getting-started/api-keys)에 따라 이 키를 클라이언트나 저장소에 공개하지 마세요. 서버 키가 없으면 탈퇴 API가 503을 반환합니다.
 4. 개발 서버를 다시 시작합니다. Vercel에서는 같은 변수들을 해당 배포 환경에 등록한 뒤 빌드합니다. 개발, 미리보기, 운영 환경의 데이터베이스와 키는 분리하세요.
 
-## 유료 요금제
+## 요금
 
-Free/Pro 이용권과 토스페이먼츠 결제 설정은 [요금제 가이드](billing.md)를 따릅니다.
+서비스는 무료·비영리로 운영하며 결제 기능이 없습니다. 예전 결제 기능의 정리 항목은 [결제 기능 중단](billing.md)에 있습니다.
 
 ## 운영 확인
 

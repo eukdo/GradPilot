@@ -1,6 +1,6 @@
 "use client";
-import { useAccess } from "@/lib/entitlement";
-import { ProTag } from "./Pro";
+import { useAccess } from "@/lib/access-context";
+import { LoginTag } from "./LoginTag";
 import { useId, useState } from "react";
 import { forProgram } from "@/lib/major-scope";
 import {
@@ -602,11 +602,11 @@ export function Requirements({
     [failed, error] = useState(false);
   const access = useAccess();
   async function download() {
-    if (!access.can("report")) return access.upsell();
+    if (!access.can("report")) return access.signIn();
     loading(true);
     error(false);
     try {
-      // The PDF is built on the server, which checks the pass itself.
+      // The PDF is built on the server, which checks the sign-in itself.
       const file = await access.proFile({ action: "report", data: d, project });
       const url = URL.createObjectURL(file);
       const link = document.createElement("a");
@@ -642,7 +642,7 @@ export function Requirements({
         <button className="btn no-print" disabled={busy} onClick={download}>
           <Download />
           {busy ? "생성 중…" : "PDF 다운로드"}
-          {!access.can("report") && <ProTag />}
+          {!access.can("report") && <LoginTag />}
         </button>
         {failed && (
           <button className="btn no-print" onClick={() => window.print()}>
