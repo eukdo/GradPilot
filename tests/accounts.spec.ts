@@ -56,7 +56,7 @@ test("개인 계정 가입 · 게스트 가져오기 · 기기 간 동기화 · 
   try {
     await a.goto("/");
     await a.getByText("과목 추가", { exact: true }).click();
-    await dialog(a).getByPlaceholder("EEE2010").fill("EEE3310");
+    await dialog(a).locator('input[data-field="code"]').fill("EEE3310");
     await dialog(a)
       .getByRole("combobox", { name: "성적", exact: true })
       .selectOption("A0");

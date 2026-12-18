@@ -24,7 +24,7 @@
 - [2026학년도 대학요람 전기전자공학부 84~85쪽](https://www.yonsei.ac.kr/bbs/sc/61/1013218/download.do#page=86)과 [학부의 명칭 변경 안내](https://ee.yonsei.ac.kr/ee/community/academic_notice.do?articleNo=461833&attachNo=202325&mode=download)로 학정번호, 과목명, 권장 학기와 P/NP 표기를 대조했습니다. 14개 과목은 이전 이름도 연결했습니다. 성적표에 적힌 이름은 유지합니다.
 - [첨단컴퓨팅학부 및 첨단융합공학부 128~133쪽](https://www.yonsei.ac.kr/bbs/sc/61/1013218/download.do#page=130)에서 정규학기와 번호, 학점이 있는 98개 과목을 추가했습니다. 3·4학년 공통 과목은 최초 권장 학년 기준입니다.
 - [학부대학 전공·교양 교차인정 195~196쪽](https://www.yonsei.ac.kr/bbs/sc/61/1013218/download.do#page=197)에서 31개 과목을 추가했습니다. 교차인정은 해당 전공 등 적용 조건과 학생당 최대 2과목, 6학점 제한이 있습니다. 교양 영역은 승인 여부에 따라 직접 선택하며 총학점은 중복 합산하지 않습니다.
-- [기존 전기전자공학부 교과과정표](https://ee.yonsei.ac.kr/_res/ee/etc/full_course_220916.pdf)에서 가져온 나머지 39개 항목은 해당 연도 기준입니다. 2022학번 단일전공 NON-ABEEK의 졸업요건 규칙은 유지합니다.
+- [기존 전기전자공학부 교과과정표](https://ee.yonsei.ac.kr/_res/ee/etc/full_course_220916.pdf)에서 가져온 나머지 39개 항목은 해당 연도 기준입니다. 졸업요건 판정은 다른 학과와 같은 연도별 요람 기준을 씁니다.
 
 ## 추가와 검증
 

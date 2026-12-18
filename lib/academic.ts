@@ -1,5 +1,5 @@
 import { beforeFirst, reviewNote, reference, catalog } from "./catalog";
-import { evaluate, gpa, useDetailedEE } from "./engine";
+import { evaluate, gpa } from "./engine";
 import { collisionWarnings } from "./timetable";
 import {
   termKey,
@@ -139,17 +139,14 @@ export function warnings(s: Semester, d: Data, p: Plan) {
     list.push("시간표가 없는 과목은 충돌 검사에서 제외했습니다.");
   if (sum(s.courses) > s.limit) list.push("최대 학점을 초과했습니다.");
   for (const c of s.courses) {
-    const note = useDetailedEE(d.profile) ? reviewNote(c.code) : "";
+    const note = reviewNote(c.code);
     if (note) list.push(c.name + " · " + note);
     if (beforeFirst(c.code, s.year))
       list.push(c.name + " · 최초 개설 예정일 이전입니다.");
     else if (reference(c.code)?.first)
       list.push(c.name + " · 실제 개설 여부를 확인하세요.");
     const offered =
-      c.offered ??
-      (useDetailedEE(d.profile)
-        ? catalog.find((x) => x.code === c.code)?.offered
-        : undefined);
+      c.offered ?? catalog.find((x) => x.code === c.code)?.offered;
     if (!c.meeting && offered?.length && !offered.includes(s.term))
       list.push(c.name + " · 교과과정표와 학기가 다릅니다.");
     const missing = c.prereqs?.filter(

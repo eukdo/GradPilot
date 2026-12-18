@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronRight,
   CircleAlert,
+  Download,
   GraduationCap,
   ListChecks,
   Plus,
@@ -360,7 +361,14 @@ export function Dashboard({
               </div>
             </>
           ) : (
-            <div className="placeholder">
+            <div className="placeholder empty-state">
+              <CalendarDays />
+              <p>
+                <b>아직 계획한 학기가 없어요</b>
+                <span className="muted">
+                  다음 학기에 들을 과목을 담아 두면 여기에서 바로 볼 수 있어요.
+                </span>
+              </p>
               <button className="btn" onClick={() => go(3)}>
                 <Plus />
                 학기 추가하기
@@ -623,6 +631,7 @@ export function Requirements({
           ))}
         </div>
         <button className="btn no-print" disabled={busy} onClick={download}>
+          <Download />
           {busy ? "생성 중…" : "PDF 다운로드"}
           {!access.can("report") && <ProTag />}
         </button>

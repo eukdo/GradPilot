@@ -38,9 +38,9 @@ pnpm dev -H 127.0.0.1 -p 3000
 
 ## 2027학년도 계획과 과목 탐색
 
-[개설 예정 과목 바로가기](http://localhost:3000/#explore/2027)에서 공개된 최초 개설 계획을 확인합니다. 학기가 없을 때는 과목 탐색에서 다음 정규학기를 바로 만들 수 있습니다. 강의계획서 전체를 실시간으로 받아오는 기능은 없습니다.
+[개설 예정 과목 바로가기](http://localhost:3000/#explore/2027)에서 공개된 최초 개설 계획을 확인합니다. 학기가 없을 때는 과목 탐색에서 다음 정규학기를 바로 만들 수 있습니다. 계획 과목의 강의 정보 창에서 보유한 편람과 실시간 교양 공지의 개설 기록을 보고, 강의계획서 버튼으로 학정번호를 복사한 채 연세포탈 수강편람을 열 수 있습니다. 수강편람은 조회 조건을 암호화하고 접속 대기열을 거치게 해 자동 수집을 막고 있으므로 강의계획서 본문을 직접 받아오지는 않습니다.
 
-[과목 탐색](http://localhost:3000/#explore)에서는 전공별 후보를 검색합니다. 전기전자공학부 2022학번 전용 목록은 228개 과목을 학정번호, 현재 이름, 이전 이름으로 검색할 수 있습니다. 이수·계획에 있는 과목을 숨기거나 관심 분야 관련순으로 정렬할 수 있습니다. 과목별 출처, 개설 예정과 권장 학기의 차이, 교차인정 범위는 [자료 설명](docs/catalog.md)을 확인하세요.
+[과목 탐색](http://localhost:3000/#explore)에서는 학적 설정에서 고른 학과·학번의 후보를 모든 학과가 같은 화면과 분류(내 전공, 교양 및 공통, 2027 개설 예정, 교양 교차인정, 이름 변경)로 검색합니다. 학정번호, 현재 이름, 이전 이름으로 찾을 수 있습니다. 이수·계획에 있는 과목을 숨기거나 관심 분야 관련순으로 정렬할 수 있습니다. 과목별 출처, 개설 예정과 권장 학기의 차이, 교차인정 범위는 [자료 설명](docs/catalog.md)을 확인하세요.
 
 ## 품질 검사
 
@@ -52,12 +52,12 @@ pnpm build
 pnpm start -p 3100
 ```
 
-Playwright는 Windows의 Microsoft Edge를 사용합니다. 다른 환경에서는 `pnpm exec playwright install chromium`으로 번들 브라우저를 설치하거나 PW_CHANNEL을 설치된 채널로 지정합니다. 테스트는 격리된 브라우저를 사용합니다. 진행 중인 3000번 개발 서버가 있으면 재사용합니다. 스크린샷과 예시 PDF는 tmp에 생성됩니다. PGlite 테스트는 모의 auth.uid()로 RLS를 검증합니다. 실제 Supabase 로그인과 메일 발송은 실행하지 않습니다.
+@playwright/test는 1.66.0으로 고정되어 있으며 브라우저 빌드도 이 버전에 맞아야 합니다. Windows에서는 Microsoft Edge를 사용합니다. 다른 환경에서는 `pnpm e2e:install`로 버전에 맞는 Chromium을 설치하거나, PW_CHANNEL로 설치된 채널(msedge, chrome)을, PW_EXECUTABLE_PATH로 특정 브라우저 실행 파일을 지정합니다. Playwright를 올릴 때는 package.json의 버전을 바꾼 뒤 `pnpm e2e:install`을 다시 실행하세요. GitHub Actions의 CI 워크플로가 PR마다 타입 검사, 단위 테스트, E2E, 빌드를 실행합니다. 테스트는 격리된 브라우저를 사용합니다. 진행 중인 3000번 개발 서버가 있으면 재사용합니다. 스크린샷과 예시 PDF는 tmp에 생성됩니다. PGlite 테스트는 모의 auth.uid()로 RLS를 검증합니다. 실제 Supabase 로그인과 메일 발송은 실행하지 않습니다.
 
 ## 구성과 확장
 
 - Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui 방식의 로컬 Button과 Radix Dialog, Lucide, Motion, Pretendard Variable을 사용합니다.
-- [판정과 학교 추가](docs/rules.md)에서 JSON 규칙, 검증 범위 및 예외를 설명합니다.
+- [판정과 학교 추가](docs/rules.md)에서 전 학과 공통 판정, 대학요람에서 과별 지정 과목을 추출하는 파이프라인(scripts/program-requirements.py), 검증 범위 및 예외를 설명합니다.
 - [인증과 데이터](docs/cloud.md)에서 Supabase RLS, Google 및 이메일 로그인, 동기화와 회원 탈퇴 설정을 설명합니다.
 - [Vercel 배포](docs/deploy.md)에 빌드, 환경 변수, 배포 전 검증 절차가 있습니다.
 - [AI 수강 설계](docs/model.md)는 다국어 E5 임베딩과 브라우저에서 학습한 선호도 모델을 사용합니다. 학업 상담의 질문 분류는 규칙 기반이며, 졸업요건 판정은 lib/engine.ts가 담당합니다.

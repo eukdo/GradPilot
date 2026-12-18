@@ -1,7 +1,7 @@
 import { programRules } from "./program-rules";
 import { catalog } from "./catalog";
 import { termKey, type Course, type Profile, type Result } from "./types";
-import curriculum from "./yonsei-2022.json";
+import base from "./yonsei-policy.json";
 
 type Scale = Profile["scale"];
 type Filter = {
@@ -45,11 +45,16 @@ export interface RuleSet {
   };
   requirements: Requirement[];
 }
-export const ruleSets: RuleSet[] = [curriculum];
-const policy: RuleSet = curriculum;
+/** 학교 공통 재수강·대체 과목 정책. 학과별 요건은 programRules가 만든다. */
+export const basePolicy: Pick<
+  RuleSet,
+  "gradePolicy" | "equivalents" | "areaAliases"
+> = base;
+export const schools = [base.school];
 const subjects = new Map(catalog.map((c) => [c.code, c]));
 const compact = (s: string) => s.replace(/\s/g, "");
-const codeOf = (c: Course, rules: RuleSet) => {
+type Policy = Pick<RuleSet, "gradePolicy" | "equivalents">;
+const codeOf = (c: Course, rules: Policy) => {
   const raw = compact(c.code)
     .toUpperCase()
     .replace(/^([A-Z]{2,5})-?(\d{4})(?:[-.]\d{1,3}){0,2}$/, "$1$2");
@@ -74,7 +79,7 @@ const points = (c: Course, scale: Scale) => {
 
 // Only the final attempt of an ordinary course earns credit. Previous failures
 // that remain on a transcript contribute to GPA separately, never to credits.
-function ledger(input: Course[], rules: RuleSet, scale: Scale = 4.3) {
+function ledger(input: Course[], rules: Policy, scale: Scale = 4.3) {
   const policy = rules.gradePolicy;
   const latest = new Map<string, Course>();
   const retained: Course[] = [];
@@ -130,7 +135,7 @@ function ledger(input: Course[], rules: RuleSet, scale: Scale = 4.3) {
     usedRetakes,
   };
 }
-export function retakeBalance(courses: Course[], rules: RuleSet = policy) {
+export function retakeBalance(courses: Course[], rules: Policy = basePolicy) {
   const { usedRetakes } = ledger(courses, rules);
   const limit = rules.gradePolicy.limit;
   return {
@@ -139,14 +144,14 @@ export function retakeBalance(courses: Course[], rules: RuleSet = policy) {
     limit,
   };
 }
-export function earned(courses: Course[], rules: RuleSet = policy) {
+export function earned(courses: Course[], rules: Policy = basePolicy) {
   return sum(ledger(courses, rules).passed);
 }
 function score(
   courses: Course[],
   scale: Scale,
   majorOnly: boolean,
-  rules: RuleSet,
+  rules: Policy,
 ) {
   const { attempts, retained, capped } = ledger(courses, rules, scale);
   const graded = attempts
@@ -168,7 +173,7 @@ export function gpa(
   courses: Course[],
   scale: Scale,
   majorOnly = false,
-  rules: RuleSet = policy,
+  rules: Policy = basePolicy,
 ) {
   const { weighted, credits } = score(courses, scale, majorOnly, rules);
   return credits ? weighted / credits : 0;
@@ -178,7 +183,7 @@ export function needed(
   scale: Scale,
   target: number,
   remainingCredits: number,
-  rules: RuleSet = policy,
+  rules: Policy = basePolicy,
 ) {
   const { weighted, credits } = score(courses, scale, false, rules);
   if (remainingCredits <= 0)
@@ -345,26 +350,17 @@ function matches(profile: Profile, rules: RuleSet) {
     p.track === profile.track
   );
 }
-export const useDetailedEE = (profile: Profile) =>
-  ruleSets.some((r) => matches(profile, r)) ||
-  (profile.track === "단일전공" &&
-    profile.department === policy.profile.department &&
-    profile.school === policy.profile.school &&
-    profile.year === policy.profile.year);
-export const hasCurriculum = (profile: Profile) =>
-  useDetailedEE(profile) || !!programRules(profile);
+export const hasCurriculum = (profile: Profile) => !!programRules(profile);
 export function evaluate(
   profile: Profile,
   courses: Course[],
   planned?: Course[],
-  sets: RuleSet[] = ruleSets,
+  sets?: RuleSet[],
 ): Result[] {
-  const rules =
-    sets === ruleSets
-      ? useDetailedEE(profile)
-        ? policy
-        : programRules(profile)
-      : sets.find((s) => matches(profile, s));
+  // Every department goes through the same annual program rules; custom sets are for tests and new schools.
+  const rules = sets
+    ? sets.find((s) => matches(profile, s))
+    : programRules(profile);
   // Simulate successful completion without displaying an invented grade as evidence.
   const originals = new Map<Course, Course>();
   const projectedPass = (c: Course) => {
@@ -377,7 +373,7 @@ export function evaluate(
   if (!rules) {
     const passed = ledger(
       planned ? courses.concat(planned).map(projectedPass) : courses,
-      policy,
+      basePolicy,
     ).passed;
     return [
       {

@@ -50,6 +50,6 @@ test("졸업 진단에서 학기 수별 부담과 계획을 비교한다", async
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
-  await check.getByRole("button", { name: /^전공필수 ·/ }).click();
+  await check.getByRole("button", { name: /^전공 지정 과목 ·/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });

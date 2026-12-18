@@ -8,7 +8,8 @@ import {
   gpa,
   needed,
   retakeBalance,
-  ruleSets,
+  basePolicy,
+  schools,
 } from "@/lib/engine";
 import { grades, type Data, type Course, uid } from "@/lib/types";
 import "./simulator.css";
@@ -137,8 +138,9 @@ export default function Simulator({
   const plan = activePlan(data);
   const goal = target === null ? data.target : Number(target);
   const goalValid = target !== "" && goal >= 0 && goal <= scale;
-  const rules = ruleSets.find((s) => s.profile.school === profile.school);
-  const policy = rules?.gradePolicy;
+  const policy = schools.includes(profile.school)
+    ? basePolicy.gradePolicy
+    : undefined;
   const total = evaluate(profile, courses).find(
     (r) => r.id === "total" && r.verified,
   )?.required;
@@ -154,8 +156,8 @@ export default function Simulator({
     ...courses.filter((c) => c.grade !== "이수 중"),
     ...simulation,
   ];
-  const balance = rules && retakeBalance(courses, rules);
-  const forecast = rules && retakeBalance(projected, rules);
+  const balance = policy && retakeBalance(courses);
+  const forecast = policy && retakeBalance(projected);
   const exhausted = forecast?.remaining === 0;
   const left = total ? Math.max(0, total - earned(projected)) : null;
   const credits = extra === null ? left : Number(extra);

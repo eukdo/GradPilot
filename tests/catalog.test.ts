@@ -67,7 +67,7 @@ test("first offering is not a recurring timetable or an approved elective", () =
     "최초 개설 예정일 이전",
   );
   const r = evaluate(emptyData.profile, [], term.courses);
-  for (const req of ["choices", "humanities"])
+  for (const req of ["elective", "humanities"])
     expect(r.find((x) => x.id === req)?.current).toBe(0);
   const proposal = design(emptyData, {
     start: { year: 2027, term: "1학기" },

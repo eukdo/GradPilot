@@ -63,7 +63,7 @@ test("모바일 키보드 및 직접 추가", async ({ page }) => {
   await page.goto("/");
   await page.getByText("과목 추가", { exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByPlaceholder("EEE2010").fill("EEE3310");
+  await dialog.locator('input[data-field="code"]').fill("EEE3310");
   await dialog
     .getByRole("combobox", { name: "성적", exact: true })
     .selectOption("A0");
@@ -116,5 +116,9 @@ test("직접 등록 계획, 자동 설계, 근거, 기기 백업과 복원", asy
   await page.getByText("전공필수", { exact: true }).click();
   await expect(
     modal.getByRole("link", { name: "졸업기준 일람표" }),
-  ).toHaveAttribute("href", /single_240819/);
+  ).toHaveAttribute("href", /click-yonsei/);
+  await expect(modal.getByRole("link", { name: "교과과정표" })).toHaveAttribute(
+    "href",
+    /yonsei\.ac\.kr\/bbs\/sc\/61\//,
+  );
 });

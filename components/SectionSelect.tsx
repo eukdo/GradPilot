@@ -4,6 +4,7 @@ import {type Course, type Semester} from "@/lib/types";
 import {normalCode} from "@/lib/import";
 import {scheduleFor,sectionChoices,type Meeting} from "@/lib/timetable";
 import {useNoticeFeed} from "./TimePlan";
+import {SyllabusButton} from "./Syllabus";
 import "./section-select.css";
 
 export function useSections(term?: Pick<Semester,"year"|"term">,actualOnly=false) {
@@ -57,6 +58,7 @@ export function ChangeSection({s,c,apply}:{s:Semester;c:Course;apply:(m?:Meeting
   const current=choices.find(x=>x.meeting.section===selected?.section && x.meeting.sourceTerm===selected?.sourceTerm && x.meeting.time===selected?.time && x.meeting.campus===selected?.campus && x.credits===c.credits && !x.conflict);
   return <div className="stack">
     <strong>{s.year}년 {s.term} · {c.name}</strong>
+    <SyllabusButton code={c.code}/>
     <SectionSelect choices={choices} code={c.code} credits={c.credits} selected={selected}
       choose={x=>set(x?.meeting)} simulation={schedule?.simulation} unassigned={others.some(x=>!x.meeting)}/>
     <button className="btn primary" disabled={selected===c.meeting || (!!selected && !current)} onClick={()=>apply(current?.meeting)}>
