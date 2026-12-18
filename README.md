@@ -40,7 +40,7 @@ pnpm dev -H 127.0.0.1 -p 3000
 
 [개설 예정 과목 바로가기](http://localhost:3000/#explore/2027)에서 공개된 최초 개설 계획을 확인합니다. 학기가 없을 때는 과목 탐색에서 다음 정규학기를 바로 만들 수 있습니다. 강의계획서 전체를 실시간으로 받아오는 기능은 없습니다.
 
-[과목 탐색](http://localhost:3000/#explore)에서는 전공별 후보를 검색합니다. 전기전자공학부 2022학번 전용 목록은 228개 과목을 학정번호, 현재 이름, 이전 이름으로 검색할 수 있습니다. 이수·계획에 있는 과목을 숨기거나 관심 분야 관련순으로 정렬할 수 있습니다. 과목별 출처, 개설 예정과 권장 학기의 차이, 교차인정 범위는 [자료 설명](docs/catalog.md)을 확인하세요.
+[과목 탐색](http://localhost:3000/#explore)에서는 학적 설정에서 고른 학과·학번의 후보를 모든 학과가 같은 화면과 분류(내 전공, 교양 및 공통, 2027 개설 예정, 교양 교차인정, 이름 변경)로 검색합니다. 학정번호, 현재 이름, 이전 이름으로 찾을 수 있습니다. 이수·계획에 있는 과목을 숨기거나 관심 분야 관련순으로 정렬할 수 있습니다. 과목별 출처, 개설 예정과 권장 학기의 차이, 교차인정 범위는 [자료 설명](docs/catalog.md)을 확인하세요.
 
 ## 품질 검사
 
@@ -57,7 +57,7 @@ Playwright는 Windows의 Microsoft Edge를 사용합니다. 다른 환경에서�
 ## 구성과 확장
 
 - Next.js App Router, React, TypeScript, Tailwind CSS, shadcn/ui 방식의 로컬 Button과 Radix Dialog, Lucide, Motion, Pretendard Variable을 사용합니다.
-- [판정과 학교 추가](docs/rules.md)에서 JSON 규칙, 검증 범위 및 예외를 설명합니다.
+- [판정과 학교 추가](docs/rules.md)에서 전 학과 공통 판정, 대학요람에서 과별 지정 과목을 추출하는 파이프라인(scripts/program-requirements.py), 검증 범위 및 예외를 설명합니다.
 - [인증과 데이터](docs/cloud.md)에서 Supabase RLS, Google 및 이메일 로그인, 동기화와 회원 탈퇴 설정을 설명합니다.
 - [Vercel 배포](docs/deploy.md)에 빌드, 환경 변수, 배포 전 검증 절차가 있습니다.
 - [AI 수강 설계](docs/model.md)는 다국어 E5 임베딩과 브라우저에서 학습한 선호도 모델을 사용합니다. 학업 상담의 질문 분류는 규칙 기반이며, 졸업요건 판정은 lib/engine.ts가 담당합니다.

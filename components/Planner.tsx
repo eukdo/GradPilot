@@ -31,12 +31,13 @@ import {
   type Subject,
   type Semester,
 } from "@/lib/types";
-import { evaluate, useDetailedEE, hasCurriculum } from "@/lib/engine";
+import { evaluate, hasCurriculum } from "@/lib/engine";
 import { AutoPlan, SemesterMix } from "./AutoPlan";
 import { arrange, meetingText, scheduleFor, sectionChoices } from "@/lib/timetable";
 import {ChangeSection,SectionSelect,useSections} from "./SectionSelect";
 import { Week } from "./TimePlan";
 import { programFor } from "@/lib/programs";
+import { crossCredits } from "@/lib/program-designations";
 import { searchSubjects, type Hit } from "@/lib/subject-search";
 import { candidates, catalogFor } from "@/lib/program-courses";
 import { source as bulletinLink, history } from "@/lib/history";
@@ -656,18 +657,22 @@ export function Explore({
     [term, season] = useState(""),
     [dept, department] = useState(""),
     [dest, select] = useState(destination || upcoming(p)[0]?.id || "");
-  const specialized = useDetailedEE(d.profile);
-  const program =
-    specialized || upcomingOnly ? undefined : programFor(d.profile);
-  const catalog = useMemo(
-    () => (program ? candidates(program) : originalCatalog),
-    [program],
-  );
+  // 모든 학과가 선택한 학적의 연도별 후보와 2027 개설 예정 과목을 같은 방식으로 탐색한다.
+  const program = programFor(d.profile);
+  const catalog = useMemo(() => {
+    const base = program && !upcomingOnly ? candidates(program) : [];
+    const codes = new Set(base.map((c) => c.code));
+    return base.concat(
+      originalCatalog.filter(
+        (c) => reference(c.code)?.first && !codes.has(c.code),
+      ),
+    );
+  }, [program, upcomingOnly]);
   const list = useMemo(() => suggestions(d, catalog), [d, catalog]);
   const disciplines = (x: Subject) =>
     x.department ||
     (x.category.startsWith("전공")
-      ? "전기전자공학부"
+      ? program?.department ?? "전공"
       : x.category === "미분류"
         ? "기타 학과·미분류"
         : "교양 및 공통");
@@ -683,26 +688,18 @@ export function Explore({
         : undefined,
     [field, d, catalog, program],
   );
-  const groups: Record<string, (c: Subject) => boolean> = program
-    ? {
-        전체: () => true,
-        "내 전공": (c) => c.category.startsWith("전공"),
-        "교양 및 공통": (c) =>
-          !c.category.startsWith("전공") && c.category !== "미분류",
-        "기타 학과·미분류": (c) => c.category === "미분류",
-      }
-    : {
-        전체: () => true,
-        "2027 개설 예정": (c) => !!reference(c.code)?.first,
-        전기전자: (c) => c.code.startsWith("EEE"),
-        타전공: (c) =>
-          (c.category === "미분류" || !!reference(c.code)?.review) &&
-          !reference(c.code)?.cross &&
-          !c.code.startsWith("EEE") &&
-          c.code !== "UCR1015",
-        "교양 교차인정": (c) => !!reference(c.code)?.cross,
-        "이름 변경": (c) => !!reference(c.code)?.former,
-      };
+  const groups: Record<string, (c: Subject) => boolean> = {
+    전체: () => true,
+    "내 전공": (c) => c.category.startsWith("전공"),
+    "교양 및 공통": (c) =>
+      !c.category.startsWith("전공") && c.category !== "미분류",
+    "기타 학과·미분류": (c) => c.category === "미분류",
+    "2027 개설 예정": (c) => !!reference(c.code)?.first,
+    "교양 교차인정": (c) =>
+      !!reference(c.code)?.cross ||
+      !!(program && crossCredits(program)[c.code]),
+    "이름 변경": (c) => !!reference(c.code)?.former,
+  };
   const s =
     p.semesters.find((t) => t.id === dest && !t.leave) ?? upcoming(p)[0];
   const schedule=useSections(s);
@@ -1109,18 +1106,20 @@ export function Explore({
         {rows.slice(0, limit).map(({ c, reason, seen, hit }) => {
           const included = s?.courses.some((x) => x.code === c.code);
           const options=s && !included ? sectionProps(c.code,c.credits) : undefined;
-          const ref = program || hit ? undefined : reference(c.code),
+          const ref = hit ? undefined : reference(c.code),
             record = history[2026].records[c.code],
             [url, source] = hit?.url
               ? [hit.url, hit.year + " 대학요람"]
-              : program
-                ? record
+              : ref?.first || ref?.page
+                ? sourceLink(c.code)
+                : record
                   ? [bulletinLink(2026, record[2], record[3]), "2026 대학요람"]
-                  : [
-                      bulletinLink(program.year, program.page ?? 195),
-                      "교과과정표",
-                    ]
-                : sourceLink(c.code);
+                  : program
+                    ? [
+                        bulletinLink(program.year, program.page ?? 195),
+                        "교과과정표",
+                      ]
+                    : sourceLink(c.code, s?.year);
           const early = s && beforeFirst(c.code, s.year);
           const status = ref?.first
             ? ref.first + "년 1학기 개설 예정"
@@ -1139,7 +1138,7 @@ export function Explore({
                     ? hit.group || c.area || "대학요람"
                     : disciplines(c)}{" "}
                   · {c.credits < 0 ? "학점 확인" : c.credits + "학점"} ·{" "}
-                  {ref?.review || (!specialized && !program)
+                  {ref?.review || !program
                     ? "인정 확인 필요"
                     : c.category}{" "}
                   {ref?.passOnly && " · P/NP"}
@@ -1215,8 +1214,7 @@ export function Explore({
                                     courses: [
                                       ...s.courses,
                                       {...assign(
-                                        specialized ||
-                                          !!program ||
+                                        !!program ||
                                           c.category === "채플"
                                           ? c
                                           : {

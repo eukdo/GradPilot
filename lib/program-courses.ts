@@ -1,8 +1,8 @@
 import type { Subject, Profile } from "./types";
 import { catalog, generalCatalog } from "./catalog";
-import { useDetailedEE } from "./engine";
 import { programFor, type Program } from "./programs";
-import { foundation, computingRequired, majors } from "./program-rules";
+import { majors } from "./program-rules";
+import { designatedCategory, designationsFor } from "./program-designations";
 import { normalizeTitle, history, historicSubject } from "./history";
 import index from "./program-index.json";
 
@@ -128,19 +128,9 @@ function subjects(p: Program, year: number) {
       ["MAT2016", "MAT2017"].includes(code) &&
       ["EEE", "DAA", "ARC", "CEE", "SYS"].includes(p.prefixes[0]) &&
       !p.department.includes("5년");
-    if (
-      p.year === 2026 &&
-      ((p.department === "경제학부" &&
-        ["STA1002", "STA2105", "ECO1003", "ECO1105"].includes(code)) ||
-        (p.department === "응용통계학과" &&
-          ["ECO1003", "ECO1105"].includes(code)))
-    )
-      c.category = "전공기초";
-    else if (cas && foundation.includes(code)) c.category = "전공기초";
-    else if (cas && major)
-      c.category = computingRequired[p.department]?.includes(code)
-        ? "전공필수"
-        : "전공선택";
+    const designated = designatedCategory(p, code);
+    if (designated) c.category = designated;
+    else if (cas && major) c.category = "전공선택";
     else if (
       ["치의예과", "의예과"].includes(p.department) &&
       ["BIO1102", "CHE1102"].includes(code)
@@ -191,7 +181,6 @@ function subjects(p: Program, year: number) {
 }
 
 export function catalogFor(profile: Profile): Subject[] {
-  if (useDetailedEE(profile)) return catalog;
   const p = programFor(profile);
   if (!p) return generalCatalog;
   const key = "lookup/" + p.year + p.department;
@@ -254,4 +243,36 @@ export function candidates(p: Program) {
     }
     return [c];
   });
+}
+
+/**
+ * 입력 예시용 과목. 선택한 학과의 지정 과목과 공통 교양을 써서 모든 학과가 같은 형식의 예시를 본다.
+ */
+export function examplesFor(profile: Profile) {
+  const p = programFor(profile);
+  const rows = p ? candidates(p) : [];
+  const majors = rows.filter((c) => c.category.startsWith("전공") && c.code);
+  const designated = p ? designationsFor(p) : undefined;
+  const pick = (codes: string[]) =>
+    codes.map((code) => majors.find((c) => c.code === code)).find(Boolean);
+  const first =
+    pick(designated?.required.flat() ?? []) ??
+    pick(designated?.core.flat() ?? []) ??
+    majors.find((c) => c.category === "전공필수") ??
+    majors[0];
+  const second = majors.find((c) => c !== first && c.level >= 2000);
+  const writing = generalCatalog.find((c) => c.code === "UCA1203");
+  return {
+    code: first?.code ?? "UCA1203",
+    paste: [
+      "2024년 1학기",
+      first
+        ? first.code + " " + first.name + " " + first.credits + " A+"
+        : "UCA1203 글쓰기 3 A+",
+      (writing?.code ?? "UCA1203") + " A0",
+      "",
+      "2024년 2학기",
+      ((second ?? first)?.name ?? "글쓰기") + " B+",
+    ].join("\n"),
+  };
 }

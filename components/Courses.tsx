@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpFromLine,
   Download,
@@ -12,7 +12,7 @@ import {
   Upload,
 } from "lucide-react";
 import { categories, grades, termKey, type Course } from "@/lib/types";
-import { catalogFor } from "@/lib/program-courses";
+import { catalogFor, examplesFor } from "@/lib/program-courses";
 import type { Profile, Subject } from "@/lib/types";
 import { exportCSV, parseDelimited, type Entry } from "@/lib/import";
 import { consolidate, readBatch, type ImportInfo } from "@/lib/import-batch";
@@ -47,12 +47,14 @@ function download(rows: Course[], name: string) {
 }
 function Import({
   catalog,
+  example,
   close,
   next,
   existing,
   scale,
 }: {
   catalog: Subject[];
+  example: string;
   close: () => void;
   existing: Course[];
   scale: number;
@@ -217,9 +219,7 @@ function Import({
                 aria-label="성적표 텍스트"
                 rows={7}
                 maxLength={150000}
-                placeholder={
-                  "2024년 1학기\nEEE2010 기초회로이론 3 A+\nMAT1011 A0\n\n2024년 2학기\n디지털논리회로 B+"
-                }
+                placeholder={example}
                 value={paste}
                 onChange={(e) => {
                   setPaste(e.target.value);
@@ -264,6 +264,7 @@ export default function Courses({
   scale,
 }: Props) {
   const catalog = catalogFor(profile);
+  const examples = useMemo(() => examplesFor(profile), [profile]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [term, setTerm] = useState("");
@@ -548,6 +549,7 @@ export default function Courses({
       {(importing || importOpen) && !editing && (
         <Import
           catalog={catalog}
+          example={examples.paste}
           close={close}
           existing={courses}
           scale={scale}

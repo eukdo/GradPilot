@@ -28,7 +28,7 @@ import { type Profile, type Result, type Data } from "@/lib/types";
 import { programs, programFor } from "@/lib/programs";
 import History from "@/components/History";
 import Start from "@/components/Start";
-import { useDetailedEE, ruleSets } from "@/lib/engine";
+import { schools } from "@/lib/engine";
 
 import { localAdvisor } from "@/lib/advisor";
 import { Modal, Button, Logo } from "@/components/ui";
@@ -131,7 +131,7 @@ function ProfileForm({
             })
           }
         >
-          {[...new Set(ruleSets.map((s) => s.profile.school))].map((name) => (
+          {schools.map((name) => (
             <option key={name}>{name}</option>
           ))}
         </select>
@@ -245,9 +245,7 @@ function ProfileForm({
         </label>
       </div>
       <p className="hint">
-        {useDetailedEE(p) ? (
-          p.year + "학번 전기전자공학부 NON-ABEEK 기준을 적용합니다."
-        ) : selected ? (
+        {selected ? (
           <>
             {selected.college} · {p.year}학번 · 총 {selected.total}학점
             {selected.major > 0 &&
@@ -338,7 +336,7 @@ function Shell({ w }: { w: Workspace }) {
     inspect(null);
     open(t);
     setPage(i);
-    const path = i === 5 && !useDetailedEE(p) ? "explore/history" : paths[i];
+    const path = paths[i];
     if (location.hash !== "#" + path) location.hash = path;
     window.scrollTo(0, 0);
   };

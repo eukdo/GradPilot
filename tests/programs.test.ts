@@ -2,7 +2,7 @@ import { test, expect } from "vitest";
 import { emptyData } from "./transcript";
 import { programs, programFor } from "@/lib/programs";
 import { candidates, catalogFor } from "@/lib/program-courses";
-import { evaluate, hasCurriculum, useDetailedEE } from "@/lib/engine";
+import { evaluate, hasCurriculum } from "@/lib/engine";
 import { creditMix, design } from "@/lib/recommender";
 import { planned, sum } from "@/lib/academic";
 import { preferenceFor } from "@/lib/program-model";
@@ -63,16 +63,14 @@ test("all annual single-major profiles can preview a plan within the credit limi
     const data = student(p.department, p.year);
     const results = evaluate(data.profile, []);
     expect(results.find((r) => r.id === "total")?.required, key).toBe(p.total);
-    if (!useDetailedEE(data.profile)) {
-      expect(results.find((r) => r.id === "review")?.verified).toBe(false);
-      if (p.major)
-        expect(results.find((r) => r.id === "major")?.required).toBe(p.major);
-      if (p.parts)
-        expect(
-          p.parts.reduce((a, b) => a + b, 0),
-          key,
-        ).toBe(p.major);
-    }
+    expect(results.find((r) => r.id === "review")?.verified).toBe(false);
+    if (p.major)
+      expect(results.find((r) => r.id === "major")?.required).toBe(p.major);
+    if (p.parts)
+      expect(
+        p.parts.reduce((a, b) => a + b, 0),
+        key,
+      ).toBe(p.major);
     const available = candidates(p);
     if (!available.some((c) => c.category.startsWith("전공")))
       noMajor.push(key);

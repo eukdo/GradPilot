@@ -1,0 +1,31 @@
+{
+  "school": "연세대학교 신촌캠퍼스",
+  "gradePolicy": {
+    "source": "https://www.yonsei.ac.kr/sc/279/subview.do",
+    "cap": 4,
+    "limit": 6,
+    "replace": "latest",
+    "repeatable": [
+      "UCA1101",
+      "EEE2001",
+      "UCR1015"
+    ],
+    "repeatNames": [
+      "주니어세미나",
+      "UT세미나",
+      "사회참여",
+      "사회봉사",
+      "산업체현장실습",
+      "라이프아카데미"
+    ]
+  },
+  "equivalents": {
+    "EEE3549": "EEE4549",
+    "EEE2110": "EEE3543",
+    "YCB1101": "UCA1203"
+  },
+  "areaAliases": {
+    "국가와사회": "국가와 사회공동체",
+    "지역과세계": "지역사회와 세계"
+  }
+}

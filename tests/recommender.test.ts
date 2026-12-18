@@ -103,5 +103,8 @@ test("first-time planning keeps course sequences in order and does not invent cr
   expect(codes[0]).toContain("MAT1011");
   expect(codes[0]).not.toContain("MAT2016");
   expect(codes.flat().filter((c) => c === "UCA1101")).toHaveLength(4);
-  expect(results.find((r) => r.id === "religion")?.status).toBe("미충족");
+  // 전 학과 공통 후보에 기독교의 이해 영역이 포함되어 계획으로 채울 수 있다.
+  expect(results.find((r) => r.id === "religion")?.status).toBe(
+    "계획 반영 시 충족",
+  );
 });

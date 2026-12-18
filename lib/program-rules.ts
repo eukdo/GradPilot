@@ -1,27 +1,24 @@
-import { crossCredits, requiredGroups } from "./program-designations";
+import {
+  crossCredits,
+  designationsFor,
+  type Note,
+} from "./program-designations";
 import type { Profile } from "./types";
 import type { RuleSet } from "./engine";
 import { programFor, sourcesFor } from "./programs";
 import { areas } from "./catalog";
-import base from "./yonsei-2022.json";
+import { source } from "./history";
+import base from "./yonsei-policy.json";
 
 type Rule = RuleSet["requirements"][number];
 const cache = new Map<string, RuleSet>();
 export const majors = ["전공기초", "전공필수", "전공선택"];
-export const computingRequired: Record<string, string[]> = {
-  컴퓨터과학과: ["CAS3101", "CAS3108", "CAS4101"],
-  인공지능학과: ["CAS2250", "CAS3120", "CAS4102"],
-  인공지능시스템학과: ["CAS3102", "CAS3400"],
+const noteTitles: Record<Note["kind"], string> = {
+  design: "설계 요건",
+  lab: "실험 요건",
+  language: "어학·외국어 요건",
+  thesis: "졸업논문·시험·작품",
 };
-export const foundation = [
-  "CAS1100",
-  "CAS1103",
-  "CAS1102",
-  "CAS2103",
-  "CAS2101",
-  "MAT2013",
-  "MAT2011",
-];
 export function programRules(profile: Profile): RuleSet | undefined {
   const p = programFor(profile);
   if (!p) return;
@@ -31,7 +28,7 @@ export function programRules(profile: Profile): RuleSet | undefined {
   const double = profile.track === "복수전공";
   const requirements: Rule[] = [];
   const cross = crossCredits(p);
-  const designations = requiredGroups(p);
+  const designated = designationsFor(p);
   function add(
     id: string,
     title: string,
@@ -70,16 +67,38 @@ export function programRules(profile: Profile): RuleSet | undefined {
     "이수 구분이 전공기초·전공필수·전공선택인 과목을 합산합니다. 타 전공과 미분류, 교차인정 과목은 이수 구분을 확인하세요.",
     { categories: majors },
   );
-  if (designations.length && (!double || p.department === "경영학과")) {
+  // 학과 교과과정표에서 추출한 지정 과목. 모든 학과가 같은 규칙으로 판정한다.
+  const slots = [...designated.core, ...designated.required];
+  if (slots.length && (!double || p.department === "경영학과")) {
+    const kinds = [
+      designated.core.length ? "전공기초 " + designated.core.length + "과목" : "",
+      designated.required.length
+        ? "전공필수 " + designated.required.length + "과목"
+        : "",
+    ].filter(Boolean);
     add(
       "specified",
-      "전공 지정 과목 대조",
-      designations.length,
-      "교과과정표에서 학점 합계가 일치하는 전공기초 또는 전공필수 묶음입니다. 예외와 대체 이수는 학과에서 확인하세요." +
-        (p.department === "경제학부" && p.year === 2026
-          ? " R과 파이썬은 둘 중 한 과목을 셉니다."
-          : ""),
-      { slots: designations, unit: "과목" },
+      "전공 지정 과목",
+      slots.length,
+      "교과과정표에서 학점 합계가 학과 기준과 일치하는 " +
+        kinds.join(", ") +
+        "입니다. 한 칸에 여러 과목이 있으면 그중 하나를 셉니다. 예외와 대체 이수는 학과에서 확인하세요." +
+        (designated.remarks.length ? " " + designated.remarks.join(" ") : ""),
+      { slots, unit: "과목" },
+    );
+  }
+  if (designated.lab && !double) {
+    const { codes, courses, credits } = designated.lab;
+    add(
+      "lab",
+      "전공선택 지정 실험",
+      courses ?? credits ?? 0,
+      "교과과정표 주석의 실험 과목 중 " +
+        (courses ? courses + "과목" : credits + "학점") +
+        " 이상입니다. 대학원 실험의 대체 인정은 학과에 확인하세요.",
+      courses
+        ? { codes, minCourses: courses, unit: "과목" }
+        : { codes },
     );
   }
   if (!double && p.parts) {
@@ -94,27 +113,6 @@ export function programRules(profile: Profile): RuleSet | undefined {
         { categories: [majors[i]] },
       ),
     );
-  }
-  if (cs && p.year >= 2025 && !double) {
-    const ids = computingRequired[p.department];
-    add(
-      "computing-core",
-      "전공기초 지정 과목",
-      foundation.length,
-      "첨단컴퓨팅학부 일반 입학생 기준입니다. 진리자유학부에서 진입한 학생은 별도 기준을 확인하세요.",
-      { unit: "과목", slots: foundation.map((c) => [c]) },
-    );
-    if (ids)
-      add(
-        "computing-required",
-        "전공필수 지정 과목",
-        ids.length,
-        "해당 학과 전공필수 중 학정번호가 공시된 과목입니다." +
-          (ids.length < 3
-            ? " 인공지능시스템종합설계는 학정번호 미정으로 별도 확인하세요."
-            : ""),
-        { unit: "과목", slots: ids.map((c) => [c]) },
-      );
   }
   if (p.department === "경영학과")
     add(
@@ -327,6 +325,20 @@ export function programRules(profile: Profile): RuleSet | undefined {
       { levels: [3000, 4000], ...(local ? { categories: majors } : {}) },
     );
   }
+  for (const kind of Object.keys(noteTitles) as Note["kind"][]) {
+    const notes = designated.notes.filter((n) => n.kind === kind);
+    if (!notes.length || (kind === "lab" && designated.lab)) continue;
+    add(
+      "note-" + kind,
+      noteTitles[kind],
+      0,
+      notes
+        .slice(0, 2)
+        .map((n) => "“" + n.text + "” (" + p.year + " 대학요람 PDF " + n.page + "쪽)")
+        .join(" ") + " 원문에서 해당 학번 적용 여부를 확인하세요.",
+      { verified: false },
+    );
+  }
   add(
     "review",
     "학과별 추가 졸업 조건",
@@ -361,7 +373,10 @@ export function programRules(profile: Profile): RuleSet | undefined {
     },
     revision: "입학년도 기준",
     source: p.college + " · " + p.department + " · 대학요람",
-    sources: sourcesFor(p),
+    sources: [
+      ...sourcesFor(p),
+      ...designated.pages.slice(0, 1).map((page) => source(p.year, page)),
+    ],
     equivalents: { YCB1101: "UCA1203" },
     areaAliases: base.areaAliases,
     gradePolicy: base.gradePolicy,

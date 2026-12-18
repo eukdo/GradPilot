@@ -40,7 +40,7 @@ test("로컬 PDF, 이미지 OCR, XLSX 검토", async ({ page, context, baseURL }
     await expect(dlg.getByText("1개 저장"), f.name).toBeDisabled({
       timeout: 23000,
     });
-    await expect(dlg.getByPlaceholder("EEE2010")).toHaveValue("EEE2010");
+    await expect(dlg.locator('input[data-field="code"]')).toHaveValue("EEE2010");
     await page.keyboard.press("Escape");
   }
   expect(external).toEqual([]);
