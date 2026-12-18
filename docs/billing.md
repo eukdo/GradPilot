@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | 구독 테이블 | `supabase/migrations/20261218000100_subscriptions.sql` | `subscriptions`는 본인 행만 읽기 가능하고 쓰기는 서버 전용입니다. 빌링키(`billing_customers`)는 서버 전용, 결제 내역(`billing_payments`)은 본인 행의 금액·상태만 읽을 수 있습니다. 탈퇴해도 결제 기록은 남고 사용자 연결만 지워집니다. |
 | 서버 권한 검사 | `public.has_pro()` | 호출한 사용자가 현재 Pro인지 반환합니다. Pro 전용 데이터를 서버에 둘 때 RLS 정책에서 `using (public.has_pro())`로 사용합니다. |
-| 결제 함수 | `supabase/functions/gradpilot-billing` | 카드 등록(빌링키 발급), 첫 결제, 해지·재개, 매일 갱신 결제를 처리합니다. |
+| 결제 함수 | `supabase/functions/makhakgi-billing` | 카드 등록(빌링키 발급), 첫 결제, 해지·재개, 매일 갱신 결제를 처리합니다. |
 | 공통 규칙 | `supabase/functions/_shared/billing.ts` | Pro 판정, 갱신 시점, 주문번호 규칙. 앱과 함수가 같은 코드를 씁니다. |
 | 화면 | `lib/entitlement.tsx`, `components/Pro.tsx` | 구독 상태 조회, 결제창 호출, 기능 잠금 표시 |
 
@@ -44,7 +44,7 @@
 3. 함수 비밀값을 등록하고 배포합니다.
    ```sh
    supabase secrets set TOSS_SECRET_KEY=test_sk_... PRO_PRICE_KRW=4900 BILLING_CRON_SECRET=$(openssl rand -hex 32)
-   supabase functions deploy gradpilot-billing
+   supabase functions deploy makhakgi-billing
    ```
    `supabase/config.toml`에서 이 함수는 `verify_jwt = false`입니다. 갱신 예약 호출에는 사용자 토큰이 없으므로 함수가 직접 `x-cron-secret` 또는 사용자 토큰을 확인합니다.
    운영 도메인이 바뀌면 함수 안의 허용 출처 목록도 바꿉니다.
@@ -52,9 +52,9 @@
 5. 매일 갱신 호출을 예약합니다. Supabase SQL Editor에서 `pg_cron`, `pg_net` 확장을 켠 뒤 실행합니다(비밀값은 Vault에 저장).
    ```sql
    select vault.create_secret('<BILLING_CRON_SECRET>', 'billing_cron_secret');
-   select cron.schedule('gradpilot-billing-renew', '0 1 * * *', $$
+   select cron.schedule('makhakgi-billing-renew', '0 1 * * *', $$
      select net.http_post(
-       url := 'https://<project-ref>.supabase.co/functions/v1/gradpilot-billing',
+       url := 'https://<project-ref>.supabase.co/functions/v1/makhakgi-billing',
        headers := jsonb_build_object(
          'Content-Type', 'application/json',
          'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'billing_cron_secret')
@@ -79,7 +79,7 @@
    마이그레이션 적용, 함수 비밀값(`ALLOWED_ORIGINS` 포함), 두 함수 배포를 한 번에 합니다. 시크릿 키가 test_sk_가 아니면 중단합니다.
 5. 스크립트가 출력한 변수를 Vercel 환경 변수의 **Preview**에만 추가하고 미리보기를 다시 배포합니다. Preview에 운영 Supabase 값이 이미 있다면 테스트 프로젝트 값으로 덮어써야 합니다.
 6. 미리보기 사이트에서 회원가입 → 계정 창 **Pro 구독하기** → 아무 카드 번호로 등록합니다. 테스트 모드라 실제 결제는 일어나지 않습니다. Pro 표시가 사라지는지, 해지·재개가 되는지 확인합니다.
-7. 갱신을 시험하려면 테스트 프로젝트 SQL Editor에서 `update subscriptions set current_period_end = now()`로 바꾼 뒤 `curl -X POST -H "x-cron-secret: <값>" https://<ref>.supabase.co/functions/v1/gradpilot-billing`를 호출합니다.
+7. 갱신을 시험하려면 테스트 프로젝트 SQL Editor에서 `update subscriptions set current_period_end = now()`로 바꾼 뒤 `curl -X POST -H "x-cron-secret: <값>" https://<ref>.supabase.co/functions/v1/makhakgi-billing`를 호출합니다.
 
 ## 한계
 

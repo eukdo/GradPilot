@@ -87,33 +87,39 @@ export function normalize(data: unknown): Data {
 
 export function backup(data: Data, demo: boolean) {
   return JSON.stringify({
-    app: "gradpilot",
+    app: "makhakgi",
     version: 1,
     demo,
     data: normalize(data),
   });
 }
 
+// Backups made before the rename say "gradpilot"; both stay readable.
+const apps = ["makhakgi", "gradpilot"];
+
 export function restore(json: string, demo: boolean): Data {
   const saved = JSON.parse(json);
-  if (saved.app !== "gradpilot" || saved.version !== 1 || saved.demo !== demo)
+  if (!apps.includes(saved.app) || saved.version !== 1 || saved.demo !== demo)
     throw new Error("호환되지 않는 백업입니다.");
   return normalize(saved.data);
 }
 
 export type LocalMode = "guest";
 
-export const localKey = (mode: LocalMode) => "gradpilot.v1." + mode;
+export const localKey = (mode: LocalMode) => "makhakgi.v1." + mode;
+// The key used before the rename. It is read until the next save moves it.
+export const legacyKey = (mode: LocalMode) => "gradpilot.v1." + mode;
 
 export function readLocal(store: Pick<Storage, "getItem">, mode: LocalMode) {
-  const json = store.getItem(localKey(mode));
+  const json = store.getItem(localKey(mode)) ?? store.getItem(legacyKey(mode));
   return json === null ? null : restore(json, false);
 }
 
 export function writeLocal(
-  store: Pick<Storage, "setItem">,
+  store: Pick<Storage, "setItem" | "removeItem">,
   mode: LocalMode,
   data: Data,
 ) {
   store.setItem(localKey(mode), backup(data, false));
+  store.removeItem(legacyKey(mode));
 }

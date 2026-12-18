@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { emptyData } from "./initial";
 import type { Data } from "./types";
 import {
+  legacyKey,
   localKey,
   normalize,
   readLocal,
@@ -24,7 +25,7 @@ async function accountAction(
   password: string,
   token?: string,
 ) {
-  const response = await fetch(url + "/functions/v1/gradpilot-account", {
+  const response = await fetch(url + "/functions/v1/makhakgi-account", {
     method: "POST",
     cache: "no-store",
     credentials: "omit",
@@ -289,6 +290,7 @@ export function useWorkspace() {
       return;
     }
     localStorage.removeItem(localKey(state.mode));
+    localStorage.removeItem(legacyKey(state.mode));
     openLocal();
   }
   async function logout(remove = false, password = "") {

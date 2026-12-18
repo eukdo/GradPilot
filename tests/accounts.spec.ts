@@ -77,7 +77,7 @@ test("개인 계정 가입 · 게스트 가져오기 · 기기 간 동기화 · 
     await dialog(a).getByRole("checkbox").check();
     const response = a.waitForResponse(
       (r) =>
-        r.url().endsWith("/functions/v1/gradpilot-account") &&
+        r.url().endsWith("/functions/v1/makhakgi-account") &&
         r.request().method() === "POST",
       { timeout: 15000 },
     );
@@ -138,7 +138,7 @@ test("개인 계정 가입 · 게스트 가져오기 · 기기 간 동기화 · 
         if (!data.session) continue;
         const rm = await fetch(
           process.env.NEXT_PUBLIC_SUPABASE_URL +
-            "/functions/v1/gradpilot-account",
+            "/functions/v1/makhakgi-account",
           {
             method: "POST",
             headers: {

@@ -20,6 +20,8 @@ const toss = "https://api.tosspayments.com/v1";
 const orderName = "막학기 Pro 1개월";
 // ALLOWED_ORIGINS adds exact origins (comma separated), e.g. a test preview.
 const origins = [
+  "https://makhakgi.vercel.app",
+  // Old address, kept while it redirects to the new one.
   "https://gradpilot-yonsei.vercel.app",
   "http://localhost:3000",
   "http://127.0.0.1:3000",

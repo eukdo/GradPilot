@@ -7,7 +7,7 @@ if (
   !url.hostname.endsWith(".vercel.app") &&
   !["localhost", "127.0.0.1"].includes(url.hostname)
 )
-  throw Error("Expected a GradPilot deployment");
+  throw Error("Expected a 막학기 deployment");
 const b = await chromium.launch({
   channel: process.platform === "win32" ? "msedge" : undefined,
 });
