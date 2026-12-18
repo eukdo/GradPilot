@@ -21,7 +21,7 @@ import { Modal } from "./ui";
 import { meetingText } from "@/lib/timetable";
 import Editor, { blank } from "./course-editor";
 import { LiveCourseInfo } from "./Syllabus";
-import { ReviewBadges } from "./Reviews";
+import { ReviewBadges, ReviewTrial } from "./Reviews";
 import { reviewCode } from "@/lib/reviews";
 import { normalCode } from "@/lib/import";
 import "./course-styles.css";
@@ -389,6 +389,10 @@ export default function Courses({
           </button>
         </div>
       </div>
+      <ReviewTrial
+        courses={courses}
+        review={(c) => setReviewing(courses.find((x) => x.id === c.id) ?? c)}
+      />
       <div className="panel cr-list">
         <div className="split cr-wrap cr-controls">
           {selected.length ? (
