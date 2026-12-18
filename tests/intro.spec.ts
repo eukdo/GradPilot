@@ -5,7 +5,7 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 test("게스트는 소개 화면을 본다", async ({ page }) => {
   await page.goto("/intro");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "졸업까지 남은 학점",
+    "막학기까지 남은 학점",
   );
 });
 
@@ -41,7 +41,7 @@ test.describe("로그인 상태", () => {
   test("앱 안의 소개 링크로는 소개 화면을 볼 수 있다", async ({ page }) => {
     await page.goto("/intro?about");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "졸업까지 남은 학점",
+      "막학기까지 남은 학점",
     );
   });
 });
