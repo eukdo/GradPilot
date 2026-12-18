@@ -111,6 +111,9 @@
     width: 26px;
   }
 }
+.intro-legal {
+  padding: 0 24px 24px;
+}
 /* 막학기 brand touches */
 .intro-bars {
   display: flex;

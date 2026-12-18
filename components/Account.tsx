@@ -97,8 +97,7 @@ export default function Account({
         <div className="stack">
           {w.sync === "synced" && (
             <p className="muted">
-              수정하면 자동 저장됩니다. 다른 기기에서 변경했다면 이 창으로
-              돌아오거나 새로고침하세요. 공용 기기에서는 사용 후 로그아웃하세요.
+              변경은 자동 저장됩니다. 공용 기기에서는 사용 후 로그아웃하세요.
             </p>
           )}
           {w.sync === "failed" && (
@@ -258,15 +257,15 @@ export default function Account({
                 </button>
               </form>
               <p className="muted">
-                처음 로그인하면 계정이 생성됩니다. 로그인 후 계정에서 게스트
-                기록을 가져올 수 있습니다.
+                처음 로그인하면 계정이 만들어지고, 게스트 기록을 가져올 수
+                있습니다.
               </p>
             </div>
           ) : (
             <p className="muted">
               {w.configError
                 ? "로그인 서버 설정을 확인해 주세요."
-                : "이 브라우저에만 저장됩니다. 기기나 주소를 바꾸기 전에 백업을 다운로드하세요."}
+                : "이 브라우저에만 저장됩니다. 기기를 바꾸기 전에 백업하세요."}
             </p>
           )}
         </>
@@ -281,7 +280,7 @@ export default function Account({
         >
           <h3>데이터 관리</h3>
           <p className="muted">
-            백업 파일에는 성적과 학업 계획이 포함됩니다. 안전한 곳에 보관하세요.
+            백업 파일에 성적과 계획이 담기니 안전하게 보관하세요.
           </p>
           <div className="row" style={{ flexWrap: "wrap" }}>
             <button
@@ -360,6 +359,15 @@ export default function Account({
         </button>
       )}
       {message && <p role="status">{message}</p>}
+      <p className="gp-policy">
+        <a href="/terms" target="_blank">
+          이용약관
+        </a>{" "}
+        ·{" "}
+        <a href="/privacy" target="_blank">
+          개인정보처리방침
+        </a>
+      </p>
     </div>
   );
 }

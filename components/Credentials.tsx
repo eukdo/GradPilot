@@ -60,8 +60,7 @@ export function Credentials({ w, close }: { w: Workspace; close: () => void }) {
             </button>
           </div>
           <p className="muted">
-            개인 계정으로 로그인하면 다른 기기에서도 내 성적과 수강 계획을
-            이어서 볼 수 있습니다.
+            로그인하면 다른 기기에서도 성적과 계획을 이어서 볼 수 있습니다.
           </p>
         </>
       )}
@@ -177,18 +176,26 @@ export function Credentials({ w, close }: { w: Workspace; close: () => void }) {
           {creating && (
             <>
               <p className="muted">
-                학번이나 실명 대신 별도의 아이디를 사용하세요. 이메일을 수집하지
-                않아 비밀번호 분실 시 복구가 어렵습니다.
+                학번이나 실명이 아닌 아이디를 쓰세요. 이메일을 받지 않아
+                비밀번호를 잊으면 복구하기 어렵습니다.
               </p>
               <label className="gp-consent">
                 <input type="checkbox" required />{" "}
                 <span>
-                  계정 생성과 동기화를 위해 아이디, 학적, 성적, 계획 및 설정을
-                  탈퇴 시까지 Supabase 서울 리전에 저장하는 데 동의합니다.
-                  성적표 원본은 전송하지 않습니다. 동의하지 않아도 게스트로
-                  사용할 수 있습니다.
+                  계정 동기화를 위해 아이디, 학적, 성적, 계획, 설정을 탈퇴할
+                  때까지 저장하는 데 동의합니다. 성적표 원본은 서버로 보내지
+                  않으며, 동의하지 않아도 게스트로 쓸 수 있습니다.
                 </span>
               </label>
+              <p className="gp-policy">
+                <a href="/terms" target="_blank">
+                  이용약관
+                </a>{" "}
+                ·{" "}
+                <a href="/privacy" target="_blank">
+                  개인정보처리방침
+                </a>
+              </p>
             </>
           )}
           {deleting && (

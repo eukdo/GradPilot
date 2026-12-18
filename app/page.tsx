@@ -24,7 +24,12 @@ import {
   Check,
 } from "lucide-react";
 import { useWorkspace, type Workspace } from "@/lib/storage";
-import { type Profile, type Result, type Data } from "@/lib/types";
+import {
+  type Profile,
+  type Result,
+  type Data,
+  displayParts,
+} from "@/lib/types";
 import { programs, programFor } from "@/lib/programs";
 import History from "@/components/History";
 import Start from "@/components/Start";
@@ -41,7 +46,7 @@ import {
 import Account from "@/components/Account";
 import Courses from "@/components/Courses";
 import Simulator from "@/components/Simulator";
-import { ProLocked, ProTag } from "@/components/Pro";
+import { BillingResultDialog, ProLocked, ProTag } from "@/components/Pro";
 import { EntitlementProvider, useAccess, useEntitlement } from "@/lib/entitlement";
 import { Planner, Explore } from "@/components/Planner";
 const links = [
@@ -64,7 +69,7 @@ function Advisor({ data }: { data: Data }) {
   return (
     <div className="stack">
       <p className="muted">
-        현재 이수 내역과 계획을 바탕으로 규칙에 따라 답합니다.
+        이수 내역과 계획을 바탕으로 답합니다.
       </p>
       <div className="row wrap">
         {["다음 학기 추천", "재수강 후보", "학기별 부담", "전공필수 요건"].map(
@@ -126,9 +131,23 @@ function ProfileForm({
       className="stack"
       onSubmit={(e) => {
         e.preventDefault();
-        done({ ...p, department: p.department.trim() || "학과 미설정" });
+        done({
+          ...p,
+          department: p.department.trim() || "학과 미설정",
+          nickname: p.nickname?.trim() || undefined,
+        });
       }}
     >
+      <label>
+        닉네임 (선택)
+        <input
+          placeholder="비워 두면 학과와 학번으로 표시"
+          maxLength={20}
+          autoComplete="nickname"
+          value={p.nickname ?? ""}
+          onChange={(e) => set({ ...p, nickname: e.target.value })}
+        />
+      </label>
       <label>
         대학교
         <select
@@ -278,9 +297,9 @@ function ProfileForm({
                 "지정 과목과 졸업시험 등은 학과별로 확인하세요."}
           </>
         ) : choices.length ? (
-          "단일전공 기준은 학과 목록에서 선택하세요. 전공 진입 전이거나 해당 이수 유형의 기준이 없으면 성적 관리와 수동 계획만 이용할 수 있습니다."
+          "단일전공 기준은 학과 목록에서 선택하세요. 기준이 없으면 성적 관리와 수동 계획만 쓸 수 있습니다."
         ) : (
-          "2022~2026학번의 졸업 기준을 제공합니다. 다른 학번은 성적 관리와 수동 계획을 이용할 수 있습니다."
+          "졸업 기준은 2022~2026학번만 제공합니다. 다른 학번은 성적 관리와 수동 계획을 쓸 수 있습니다."
         )}{" "}
         {p.scale === 4.5 && "4.5 환산은 모의 계산입니다."}
         {start && " 이 기기에 저장합니다."}
@@ -305,6 +324,11 @@ function Shell({ w }: { w: Workspace }) {
     [notice, notify] = useState<{ msg: string; previous?: Data } | null>(null);
   const close = () => show("");
   const access = useAccess();
+  // Nickname, or department with the admission year on the status line.
+  const [name, year] = displayParts(
+    p,
+    w.mode === "account" ? "내 계정" : "게스트",
+  );
   useEffect(() => {
     theme(document.documentElement.dataset.theme === "dark");
     function hash() {
@@ -321,11 +345,16 @@ function Shell({ w }: { w: Workspace }) {
           ),
         ),
       );
+      // "시작하기" links (/#start) only ask for school details when they are
+      // still missing; a returning user just lands on the dashboard.
+      const profileSet = p.department !== "학과 미설정";
       show(
         where === "start"
           ? empty && w.mode === "guest" && !w.hasGuest
             ? "onboard"
-            : "school"
+            : profileSet
+              ? ""
+              : "school"
           : where === "login"
             ? "account"
             : "",
@@ -359,7 +388,7 @@ function Shell({ w }: { w: Workspace }) {
   };
   const save = (value: Data, msg: string) => {
     if (w.save(value)) notify({ msg, previous: d });
-    else notify({ msg: "저장 실패 · 계정 및 저장 상태를 확인하세요." });
+    else notify({ msg: "저장하지 못했습니다. 계정 상태를 확인하세요." });
   };
   const toggle = () => {
     const next = dark ? "light" : "dark";
@@ -397,12 +426,13 @@ function Shell({ w }: { w: Workspace }) {
         </button>
         <div className="profile">
           <button onClick={() => show("account")}>
+            <span className="sr-only">계정 및 데이터</span>
             <span className="avatar">
               <UserRound size={18} />
             </span>
             <span className="truncate">
-              {w.email || "게스트"}
-              <small>{w.status}</small>
+              {name}
+              <small>{[year, w.status].filter(Boolean).join(" · ")}</small>
             </span>
             <ChevronsUpDown size={16} />
           </button>
@@ -415,7 +445,7 @@ function Shell({ w }: { w: Workspace }) {
   return (
     <div className={"shell " + (collapsed ? "collapsed" : "")}>
       <aside>
-        <a href="/intro" aria-label="막학기 소개">
+        <a href="/intro?about" aria-label="막학기 소개">
           <Logo />
         </a>
         {nav}
@@ -439,7 +469,7 @@ function Shell({ w }: { w: Workspace }) {
             </button>
             <span className="sep desktop" />
             <span className="desktop">{links[page]}</span>
-            <a className="mobile" href="/intro">
+            <a className="mobile" href="/intro?about">
               <Logo />
             </a>
           </div>
@@ -623,7 +653,7 @@ function Shell({ w }: { w: Workspace }) {
             <button className="btn" onClick={() => show("account")}>
               계정 관리 · 백업 및 복원
             </button>
-            <a className="btn" href="/intro">
+            <a className="btn" href="/intro?about">
               막학기 소개
             </a>
           </div>
@@ -678,6 +708,14 @@ export default function App() {
       {w.ready ? (
         <EntitlementProvider value={entitlement}>
           <Shell key={w.scope} w={w} />
+          {entitlement.result && <BillingResultDialog e={entitlement} />}
+          {entitlement.message && (
+            // Lives outside Shell so a workspace reload cannot hide it.
+            <div className="toast row" role="status">
+              {entitlement.message}
+              <button onClick={entitlement.dismiss}>닫기</button>
+            </div>
+          )}
         </EntitlementProvider>
       ) : (
         <div className="skeleton" aria-label="불러오는 중">

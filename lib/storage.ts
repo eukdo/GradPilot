@@ -57,6 +57,30 @@ function connect() {
   ));
 }
 
+// Supabase keeps the session under sb-<project>-auth-token. Reading the key is
+// synchronous, so pages can hide themselves before the client loads.
+export function mayHaveSession() {
+  if (!url || !publicKey) return false;
+  try {
+    return Object.keys(localStorage).some((key) =>
+      /^sb-.+-auth-token$/.test(key),
+    );
+  } catch {
+    return false;
+  }
+}
+
+// Confirms the stored session, refreshing an expired access token if needed.
+export async function hasSession() {
+  if (!mayHaveSession()) return false;
+  try {
+    const { data } = await (await connect()).auth.getSession();
+    return !!data.session;
+  } catch {
+    return false;
+  }
+}
+
 type State = {
   mode: LocalMode | "account";
   data: Data;

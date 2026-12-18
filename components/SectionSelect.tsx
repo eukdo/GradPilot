@@ -19,7 +19,7 @@ export function SectionSelect({choices,code,credits,selected,choose,simulation,u
   choose:(choice?:Choices[number])=>void;simulation?:boolean;unassigned?:boolean;
 }) {
   if (!choices.length && !selected)
-    return <small className="section-empty muted">{code ? "보유한 편람에 시간 정보가 있는 분반이 없습니다." : "학정번호를 입력하면 분반을 선택할 수 있습니다."}</small>;
+    return <small className="section-empty muted">{code ? "시간 정보가 있는 분반이 없습니다." : "학정번호를 입력하면 분반을 선택할 수 있습니다."}</small>;
   const first=choices[0]?.meeting;
   const available=choices.filter(x=>!x.conflict && (credits<0 || x.credits===credits));
   const label=(m:Meeting)=>m.section+" · "+m.time+" · "+m.campus;

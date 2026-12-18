@@ -369,7 +369,7 @@ export function Dashboard({
               <p>
                 <b>아직 계획한 학기가 없어요</b>
                 <span className="muted">
-                  다음 학기에 들을 과목을 담아 두면 여기에서 바로 볼 수 있어요.
+                  다음 학기 과목을 담으면 여기에 표시됩니다.
                 </span>
               </p>
               <button className="btn" onClick={() => go(3)}>
@@ -486,8 +486,8 @@ function AuditSummary({
   if (!check)
     return (
       <div className="panel muted">
-        학적 설정에서 입학년도와 학과를 선택하세요. 등록된 기준이 없으면
-        취득학점만 표시합니다.
+        학적 설정에서 입학년도와 학과를 선택하세요. 기준이 없으면 취득학점만
+        표시합니다.
       </div>
     );
   const { remaining, pending, manual, average } = check;
@@ -534,9 +534,8 @@ function AuditSummary({
       )}
       {remaining > 0 && (
         <small className="muted">
-          {terms === undefined && "학기당 18학점을 가정한 초기 설정입니다. "}
-          필요 평균은 소수 첫째 자리까지 올림합니다. 실제 수강 한도와 개설
-          여부를 확인하세요.
+          {terms === undefined && "학기당 18학점 기준 초기값입니다. "}실제 수강
+          한도와 개설 여부를 확인하세요.
         </small>
       )}
       {space && space.terms > 0 && remaining > 0 && (

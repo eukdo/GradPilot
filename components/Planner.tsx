@@ -420,7 +420,7 @@ export function Planner({
         <div className="panel stack">
           <h2>첫 수강 학기를 만들어 보세요.</h2>
           <p className="muted">
-            학기 추가에서 연도와 학점을 설정한 뒤 과목을 추가하세요.{" "}
+            학기를 추가한 뒤 과목을 담으세요.{" "}
             {hasCurriculum(d.profile)
               ? "AI 수강 설계로 후보 과목을 확인할 수 있습니다."
               : "AI 수강 설계는 졸업 기준이 등록된 학적에서 사용할 수 있습니다."}
@@ -428,8 +428,7 @@ export function Planner({
         </div>
       )}
       <p className="muted">
-        다른 학기로 옮기면 분반 정보가 해제됩니다. 수강 제한과 변경 사항은
-        수강편람을 확인하세요.
+        다른 학기로 옮기면 분반이 해제됩니다.
       </p>
       {draft && (
         <Modal
@@ -977,15 +976,15 @@ export function Explore({
         )}
       </div>
       <small className="muted">
-        {s && schedule && (schedule.simulation ? schedule.sourceTerm+" 분반으로 모의 시간표를 만듭니다. 실제 개설과 시간은 달라질 수 있습니다. " : "선택한 학기의 분반을 표시합니다. ")}
+        {s && schedule && (schedule.simulation ? schedule.sourceTerm+" 분반으로 만든 모의 시간표입니다. " : "선택한 학기의 분반을 표시합니다. ")}
         {group === "2027 개설 예정"
           ? "2027년 1학기 최초 개설 안내에 실린 과목입니다. 이후 학기 개설 여부는 미정입니다."
           : group === "교양 교차인정"
-            ? "2026 대학요람 기준 최대 2과목(6학점)입니다. 소속과 학번별 인정 여부를 확인한 후 이수 영역을 지정하세요."
-            : "학기는 교육과정의 권장 시기입니다. 2027년 실제 개설과 선수 조건은 연세포탈에서 확인하세요."}
+            ? "2026 대학요람 기준 최대 2과목(6학점)까지 인정됩니다. 소속·학번별 인정 여부를 확인하세요."
+            : "학기는 교육과정상 권장 시기입니다. 실제 개설은 연세포탈에서 확인하세요."}
         {group === "전체" &&
-          " 2022~2026 전 학과와 교양을 함께 검색합니다. 요람에서 찾은 과목은 추가 전에 학점과 이수 구분을 확인하세요."}
-        {field && " 관심 분야와 과목명의 관련도를 E5 모델로 계산해 정렬합니다."}
+          " 요람에서 찾은 과목은 추가 전에 학점과 이수 구분을 확인하세요."}
+        {field && " 관심 분야 관련도순으로 정렬합니다."}
       </small>
       {s && (
         <details
@@ -1025,7 +1024,7 @@ export function Explore({
                   "학정번호와 과목 정보를 확인하세요. 개인정보는 입력할 수 없습니다.",
                 );
               if (s.courses.some((c) => normalCode(c.code) === code))
-                return note("이미 해당 학기에 추가된 과목입니다.");
+                return note("이미 이 학기에 추가된 과목입니다.");
               if (beforeFirst(code, s.year))
                 return note("최초 개설 예정일 이전입니다.");
               if (code !== picked?.code && catalog.some((c) => c.code === code))

@@ -138,7 +138,7 @@ export function TimePlan({
           }
         >
           <option value="practice">
-            실제 분반 우선 · 자료 없는 미래 학기는 2026년 기준 모의 설계
+            실제 분반 우선 · 없으면 2026년 기준 모의 설계
           </option>
           <option value="only">실제 분반이 있는 학기만 설계</option>
           <option value="auto">자료 없는 학기는 시간표 없이 과목만 추천</option>
@@ -161,19 +161,19 @@ export function TimePlan({
       </div>
       {terms.some((x) => x.schedule?.simulation) && (
         <small className="muted">
-          해당 학기 자료가 없으면 2026년 같은 학기 분반으로 시간 겹침을
-          검사합니다. 실제 개설 여부와 시간은 달라질 수 있습니다.
+          자료가 없는 학기는 2026년 같은 학기 분반으로 겹침을 검사합니다. 실제
+          시간과 다를 수 있습니다.
         </small>
       )}
       {t.mode === "auto" && terms.some((x) => !x.schedule) && (
         <small className="warning">
-          예상 계획은 개설·시간 검사가 적용되지 않습니다. 편람을 가져오거나 모의
-          설계를 선택하세요.
+          예상 계획은 시간 검사를 하지 않습니다. 편람을 가져오거나 모의 설계를
+          고르세요.
         </small>
       )}
       <small className="muted">
-        {feed.label} · 전공은 2026년 12월 18일 조회한 일부 학과 자료입니다. 시간
-        미정과 폐강은 추천에서 제외합니다.
+        {feed.label} · 전공 분반은 일부 학과만(2026.12.18 기준) · 시간 미정·폐강
+        제외
       </small>
       <div className="ai-grid">
         <label>
@@ -300,8 +300,7 @@ export function TimePlan({
             >
               학부대학 공지 ↗
             </a>
-            에서 받은 표를 사용하세요. 같은 학기·과목의 기존 분반을 대체하므로
-            원하는 분반을 모두 포함하세요.
+            에서 받은 표를 쓰세요. 같은 과목의 기존 분반은 교체됩니다.
           </small>
           <label>
             학기 표시가 없는 파일의 적용 학기
@@ -367,8 +366,8 @@ export function TimePlan({
             </>
           ) : null}
           <small className="muted">
-            파일은 브라우저에서만 읽습니다. 저장한 계획에는 선택된 분반과
-            강의시간만 남습니다.
+            파일은 브라우저에서만 읽고, 계획에는 선택한 분반과 시간만
+            저장합니다.
           </small>
         </div>
       </details>

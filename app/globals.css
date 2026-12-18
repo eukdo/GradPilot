@@ -356,6 +356,9 @@ nav button[aria-current="page"] {
 }
 .profile small {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--muted);
   font-size: 12px;
   font-weight: 460;
@@ -407,6 +410,33 @@ nav button[aria-current="page"] {
 .gp-consent input {
   margin-top: 4px;
   flex: none;
+}
+.legal-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.legal-footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.legal-footer strong {
+  font-weight: 600;
+}
+.legal-footer span + span::before {
+  content: " | ";
+}
+.gp-policy {
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 13px;
+}
+.gp-policy a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .gp-credentials .muted {
   font-size: 13px;
@@ -1383,4 +1413,31 @@ main {
   justify-items: start;
   border-top: 1px solid var(--line);
   padding-top: 16px;
+}
+.pro-card b {
+  font-weight: 600;
+  margin-left: 6px;
+}
+.pro-confirm {
+  justify-self: stretch;
+  background: var(--soft);
+  border-radius: var(--r-md, 12px);
+  padding: 14px 16px;
+  gap: 12px;
+}
+.pro-consent {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pro-consent input {
+  margin-top: 3px;
+  flex: none;
+}
+.pro-consent a {
+  color: var(--accent);
+  text-decoration: underline;
 }
