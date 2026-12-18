@@ -138,3 +138,21 @@ test("미공개 학기를 실제 개설로 간주하지 않으며 2026년 동학
   expect(projected.scheduleNotes.join("")).toContain("미확인");
   expect(planned(projected.plan).some((c) => c.meeting)).toBe(false);
 });
+
+test("강의 정보는 최신 학기부터 보여 주고 실시간 교양 공지가 같은 학기 편람을 대신함", async () => {
+  const { offerings } = await import("@/lib/timetable");
+  const bundledTerms = offerings("ANT2101").map((o) => o.term);
+  expect(bundledTerms[0]).toBe("2026-1학기");
+  const live: SectionRow[] = [
+    ["2026-1학기", "ANT2101-02-00", 3, "신촌", "화1,2,3"],
+    ["2027-1학기", "ANT2101-01-00", 3, "신촌", "월1,2,3"],
+    ["2027-1학기", "ANT9999-01-00", 3, "신촌", "월1,2,3"],
+  ];
+  const list = offerings("ant2101", live);
+  expect(list.map((o) => o.term)).toEqual([...new Set(["2027-1학기", ...bundledTerms])]);
+  expect(list[0]).toMatchObject({ source: "교양 공지", sections: [{ section: "ANT2101-01-00" }] });
+  const spring = list.find((o) => o.term === "2026-1학기")!;
+  expect(spring.source).toBe("교양 공지");
+  expect(spring.sections.map((s) => s.section)).toEqual(["ANT2101-02-00"]);
+  expect(offerings("ZZZ0000")).toEqual([]);
+});

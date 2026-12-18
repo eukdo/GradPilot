@@ -1,0 +1,135 @@
+"use client";
+import { useState } from "react";
+import { ExternalLink } from "lucide-react";
+import { handbook, offerings, type SectionRow } from "@/lib/timetable";
+import { history, source } from "@/lib/history";
+import { sourceLink } from "@/lib/catalog";
+import { useNoticeFeed } from "./TimePlan";
+import "./syllabus.css";
+
+// The handbook encrypts its queries and sits behind a traffic queue, so we do
+// not fetch syllabi ourselves: copy the code and open the official page instead.
+export function SyllabusButton({ code }: { code: string }) {
+  const [hint, setHint] = useState("");
+  const id = code.trim().toUpperCase();
+  if (!/^[A-Z]{2,5}\d{4}$/.test(id)) return null;
+  return (
+    <span className="syllabus-button">
+      <a
+        className="catalog-link"
+        href={handbook}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={id + " 강의계획서 보기"}
+        onClick={() => {
+          navigator.clipboard?.writeText(id).then(
+            () => setHint(id + " 복사됨 · 통합검색에 붙여넣으세요"),
+            () => setHint("통합검색에 " + id + " 입력"),
+          );
+          if (!navigator.clipboard) setHint("통합검색에 " + id + " 입력");
+        }}
+      >
+        강의계획서 <ExternalLink />
+      </a>
+      {hint && (
+        <small className="muted" role="status">
+          {hint}
+        </small>
+      )}
+    </span>
+  );
+}
+
+export function CourseInfo({
+  code,
+  name,
+  notices,
+  label,
+}: {
+  code: string;
+  name: string;
+  notices: SectionRow[];
+  label: string;
+}) {
+  const id = code.trim().toUpperCase();
+  const list = offerings(id, notices);
+  const record = history[2026]?.records[id];
+  const [url, title] = record
+    ? [source(2026, record[2], record[3]), "2026 대학요람 개요"]
+    : sourceLink(id);
+  return (
+    <div className="stack course-info">
+      <div>
+        <strong>{name}</strong> <small className="muted">{id}</small>
+      </div>
+      <section className="stack">
+        <h4>강의계획서</h4>
+        <p className="muted">
+          연세포탈 수강편람에서 학년도와 학기를 고른 뒤 통합검색에 학정번호를
+          붙여넣고 조회하세요. 결과의 계획 열에서 분반별 강의계획서를 볼 수
+          있습니다.
+        </p>
+        <div className="row wrap">
+          <SyllabusButton code={id} />
+          <a
+            className="catalog-link"
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {title} <ExternalLink />
+          </a>
+        </div>
+      </section>
+      <section className="stack">
+        <h4>개설 기록</h4>
+        <small className="muted">{label}</small>
+        {list.length ? (
+          <ul className="offerings">
+            {list.slice(0, 4).map((o) => (
+              <li key={o.term}>
+                <span>
+                  {o.term} ·{" "}
+                  {o.source === "교양 공지" ? "교양 공지(실시간)" : "편람"} ·{" "}
+                  {o.sections.length}개 분반
+                </span>
+                <small className="muted">
+                  {o.sections
+                    .slice(0, 6)
+                    .map(
+                      (s) =>
+                        s.section.split("-")[1] +
+                        "반 " +
+                        s.time +
+                        " " +
+                        s.campus,
+                    )
+                    .join(" · ")}
+                  {o.sections.length > 6 &&
+                    " 외 " + (o.sections.length - 6) + "개"}
+                </small>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">
+            보유한 편람과 교양 공지에 이 과목의 분반이 없습니다. 수강편람에서
+            개설 여부를 확인하세요.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export function LiveCourseInfo({ code, name }: { code: string; name: string }) {
+  const feed = useNoticeFeed();
+  return (
+    <CourseInfo
+      code={code}
+      name={name}
+      notices={feed.rows}
+      label={feed.label}
+    />
+  );
+}
