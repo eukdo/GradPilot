@@ -2,6 +2,7 @@
 import { useAccess } from "@/lib/entitlement";
 import { ProTag } from "./Pro";
 import { useId, useState } from "react";
+import { forProgram } from "@/lib/major-scope";
 import {
   ArrowUpRight,
   CalendarDays,
@@ -162,7 +163,9 @@ export function Overview({
           </p>
           <div className="metric">
             {trend.some((v) => !major || v.major != null)
-              ? gradeText(gpa(d.courses, d.profile.scale, major))
+              ? gradeText(
+                  gpa(forProgram(d.profile, d.courses), d.profile.scale, major),
+                )
               : "–"}{" "}
             <span>/ {d.profile.scale}</span>
           </div>

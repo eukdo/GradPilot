@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowRight, Plus, RotateCcw, X } from "lucide-react";
 import { activePlan, ordered, period, planned, termGPAs } from "@/lib/academic";
+import { forProgram } from "@/lib/major-scope";
 import {
   earned,
   evaluate,
@@ -206,9 +207,11 @@ export default function Simulator({
               <div key={String(major)}>
                 <span className="muted">{major ? "전공" : "전체"} 평점</span>
                 <div>
-                  {display(courses, scale, major)}
+                  {display(forProgram(profile, courses), scale, major)}
                   <ArrowRight size={16} />
-                  <strong>{display(projected, scale, major)}</strong>
+                  <strong>
+                    {display(forProgram(profile, projected), scale, major)}
+                  </strong>
                 </div>
               </div>
             ))}

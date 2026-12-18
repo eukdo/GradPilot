@@ -6,6 +6,8 @@ import { evaluate, hasCurriculum } from "@/lib/engine";
 import { creditMix, design } from "@/lib/recommender";
 import { planned, sum } from "@/lib/academic";
 import { preferenceFor } from "@/lib/program-model";
+import { majorNote } from "@/lib/major-scope";
+import type { Course } from "@/lib/types";
 const opts = {
   start: { year: 2027, term: "1학기" },
   count: 1,
@@ -166,4 +168,137 @@ test("all dual profiles with published first major credits keep their separate r
       "제2전공",
     );
   }
+});
+test("학과를 바꾸면 이전 학과 전공 과목은 새 학과 전공으로 세지 않는다", () => {
+  const profile = (department: string) => ({
+    ...emptyData.profile,
+    department,
+    year: 2023,
+    track: "단일전공",
+  });
+  const eee = catalogFor(profile("전기전자공학부"));
+  const ell = catalogFor(profile("영어영문학과")).find(
+    (c) => c.category === "전공필수",
+  )!;
+  const taken = (code: string, rows = eee, extra = {}) => ({
+    ...rows.find((c) => c.code === code)!,
+    id: code,
+    year: 2023,
+    term: "1학기",
+    grade: "A0",
+    ...extra,
+  });
+  const courses = [
+    taken("EEE2010"),
+    // 성적표에서 불러온 과목처럼 소속 학과 정보가 없어도 학정번호로 구분한다.
+    taken("EEE2040", eee, { department: undefined }),
+    taken(ell.code, [ell]),
+  ];
+  const results = evaluate(profile("영어영문학과"), courses);
+  const of = (id: string) => results.find((r) => r.id === id)!;
+  expect(of("major").current).toBe(ell.credits);
+  expect(of("required").current).toBe(ell.credits);
+  expect(of("major").courses.map((c) => c.code)).toEqual([ell.code]);
+  expect(of("total").current).toBe(6 + ell.credits);
+  // 원래 학과에서는 그대로 전공으로 센다.
+  const own = evaluate(profile("전기전자공학부"), courses);
+  expect(own.find((r) => r.id === "major")!.current).toBe(6);
+  // 결과에 담긴 과목은 저장된 원본 객체다.
+  expect(of("total").courses).toContain(courses[0]);
+});
+test("교차인정 과목은 대학요람 한도 안에서 전공선택으로 센다", () => {
+  const profile = (department: string, year = 2026) => ({
+    ...emptyData.profile,
+    department,
+    year,
+    track: "단일전공",
+  });
+  let n = 0;
+  const row = (code: string, extra: Partial<Course> = {}): Course => ({
+    id: code + n++,
+    code,
+    name: code,
+    credits: 3,
+    level: Number(code[3]) * 1000,
+    category: "일반선택",
+    year: 2026,
+    term: "1학기",
+    grade: "A0",
+    ...extra,
+  });
+  const of = (rs: ReturnType<typeof evaluate>, id: string) =>
+    rs.find((r) => r.id === id)!;
+  // 영어영문학과: UIC 비교문학 지정 과목은 2과목(6학점)까지.
+  const clc = [
+    row("CLC2107"),
+    row("CLC2402", { term: "2학기" }),
+    row("CLC3703", { year: 2027 }),
+  ];
+  const ell = evaluate(profile("영어영문학과"), clc);
+  expect(of(ell, "major").current).toBe(6);
+  expect(of(ell, "major").courses.map((c) => c.code)).toEqual([
+    "CLC2107",
+    "CLC2402",
+  ]);
+  // 계획 과목도 같은 한도를 나눠 쓴다.
+  const planned = evaluate(profile("영어영문학과"), clc.slice(0, 1), [
+    row("CLC4702", { year: 2027 }),
+    row("CLC4707", { year: 2027, term: "2학기" }),
+  ]);
+  expect(of(planned, "major").current).toBe(6);
+  // 경제학부: 경영대학 3과목 중 최대 6학점.
+  const eco = evaluate(profile("경제학부"), [
+    row("BIZ1101", { category: "전공기초" }),
+    row("BIZ3108", { term: "2학기" }),
+    row("BIZ2119", { year: 2027 }),
+  ]);
+  expect(of(eco, "major").current).toBe(6);
+  // 천문우주학과 교과과정표의 고등미적분학은 다른 학과 학정번호여도 전공기초다.
+  const ast = evaluate(profile("천문우주학과"), [
+    row("MAT2001", { category: "전공기초" }),
+    row("PHY3110"),
+    row("PHY3111"),
+    row("PHY2103"),
+  ]);
+  expect(of(ast, "major").current).toBe(9);
+  // 교양으로 분류한 과목은 교차인정 대상으로 끌어오지 않는다.
+  const liberal = evaluate(profile("영어영문학과"), [
+    row("CLC2107", { category: "선택교양" }),
+  ]);
+  expect(of(liberal, "major").current).toBe(0);
+});
+test("과목별로 현재 학과 전공 인정을 직접 지정할 수 있다", () => {
+  const profile = {
+    ...emptyData.profile,
+    department: "영어영문학과",
+    year: 2026,
+    track: "단일전공",
+  };
+  const base = {
+    credits: 3,
+    level: 2000,
+    year: 2026,
+    term: "1학기",
+    grade: "A0",
+  };
+  const eee: Course = {
+    ...base,
+    id: "e",
+    code: "EEE2010",
+    name: "기초회로이론",
+    category: "전공필수",
+  };
+  const ell: Course = {
+    ...base,
+    id: "l",
+    code: "ELL2101",
+    name: "영어학입문",
+    category: "전공필수",
+  };
+  const major = (rows: Course[]) =>
+    evaluate(profile, rows).find((r) => r.id === "major")!.current;
+  expect(major([eee, ell])).toBe(3);
+  expect(major([{ ...eee, countsAsMajor: true }, ell])).toBe(6);
+  expect(major([eee, { ...ell, countsAsMajor: false }])).toBe(0);
+  expect(majorNote(profile, [eee], "e")?.kind).toBe("outside");
 });
