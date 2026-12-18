@@ -45,3 +45,30 @@ test.describe("로그인 상태", () => {
     );
   });
 });
+
+test("학적 정보를 저장한 사용자는 시작하기 링크로 와도 학적 정보 창이 뜨지 않는다", async ({
+  page,
+}) => {
+  const data = {
+    profile: {
+      school: "연세대학교 신촌캠퍼스",
+      department: "전기전자공학부",
+      year: 2022,
+      track: "단일전공",
+      scale: 4.3,
+    },
+    courses: [],
+    plans: [{ id: "p1", name: "기본 계획", semesters: [] }],
+    active: "p1",
+    target: 4,
+  };
+  await page.addInitScript(
+    (v) => localStorage.setItem("gradpilot.v1.guest", v),
+    JSON.stringify({ app: "gradpilot", version: 1, demo: false, data }),
+  );
+  await page.goto("/#start");
+  await expect(
+    page.getByRole("heading", { name: "학업 대시보드" }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
