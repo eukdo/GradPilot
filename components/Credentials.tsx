@@ -187,6 +187,15 @@ export function Credentials({ w, close }: { w: Workspace; close: () => void }) {
                   않으며, 동의하지 않아도 게스트로 쓸 수 있습니다.
                 </span>
               </label>
+              <p className="gp-policy">
+                <a href="/terms" target="_blank">
+                  이용약관
+                </a>{" "}
+                ·{" "}
+                <a href="/privacy" target="_blank">
+                  개인정보처리방침
+                </a>
+              </p>
             </>
           )}
           {deleting && (

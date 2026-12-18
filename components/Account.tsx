@@ -359,6 +359,15 @@ export default function Account({
         </button>
       )}
       {message && <p role="status">{message}</p>}
+      <p className="gp-policy">
+        <a href="/terms" target="_blank">
+          이용약관
+        </a>{" "}
+        ·{" "}
+        <a href="/privacy" target="_blank">
+          개인정보처리방침
+        </a>
+      </p>
     </div>
   );
 }

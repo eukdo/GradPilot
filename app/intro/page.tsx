@@ -1,5 +1,6 @@
 "use client";
 import { Logo } from "@/components/ui";
+import { LegalFooter } from "@/components/LegalFooter";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { hasSession, mayHaveSession } from "@/lib/storage";
@@ -91,6 +92,7 @@ export default function Intro() {
           </a>
         </footer>
       </main>
+      <LegalFooter className="intro-legal" />
     </div>
   );
 }
