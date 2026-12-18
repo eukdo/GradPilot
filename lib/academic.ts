@@ -1,5 +1,6 @@
 import { beforeFirst, reviewNote, reference, catalog } from "./catalog";
 import { evaluate, gpa } from "./engine";
+import { forProgram } from "./major-scope";
 import { collisionWarnings } from "./timetable";
 import {
   termKey,
@@ -33,7 +34,10 @@ export const termGPAs = (d: Data) =>
       ).map(period),
     ),
   ].map((label) => {
-    const courses = d.courses.filter((c) => period(c) === label);
+    const courses = forProgram(
+      d.profile,
+      d.courses.filter((c) => period(c) === label),
+    );
     return {
       label,
       all: gpa(courses, d.profile.scale),

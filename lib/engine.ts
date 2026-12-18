@@ -1,4 +1,5 @@
 import { programRules } from "./program-rules";
+import { forProgram } from "./major-scope";
 import { catalog } from "./catalog";
 import { termKey, type Course, type Profile, type Result } from "./types";
 import base from "./yonsei-policy.json";
@@ -361,12 +362,22 @@ export function evaluate(
   const rules = sets
     ? sets.find((s) => matches(profile, s))
     : programRules(profile);
-  // Simulate successful completion without displaying an invented grade as evidence.
+  // 학과를 바꾼 뒤 남은 이전 학과 전공 과목은 현재 학과 전공으로 세지 않는다.
   const originals = new Map<Course, Course>();
+  if (rules && !sets) {
+    const scope = (rows: Course[]) =>
+      forProgram(profile, rows).map((c, i) => {
+        if (c !== rows[i]) originals.set(c, rows[i]);
+        return c;
+      });
+    courses = scope(courses);
+    if (planned) planned = scope(planned);
+  }
+  // Simulate successful completion without displaying an invented grade as evidence.
   const projectedPass = (c: Course) => {
     if (c.grade !== "이수 중") return c;
     const projected = { ...c, grade: "P" };
-    originals.set(projected, c);
+    originals.set(projected, originals.get(c) ?? c);
     return projected;
   };
   const original = (c: Course) => originals.get(c) ?? c;

@@ -167,3 +167,40 @@ test("all dual profiles with published first major credits keep their separate r
     );
   }
 });
+test("학과를 바꾸면 이전 학과 전공 과목은 새 학과 전공으로 세지 않는다", () => {
+  const profile = (department: string) => ({
+    ...emptyData.profile,
+    department,
+    year: 2023,
+    track: "단일전공",
+  });
+  const eee = catalogFor(profile("전기전자공학부"));
+  const ell = catalogFor(profile("영어영문학과")).find(
+    (c) => c.category === "전공필수",
+  )!;
+  const taken = (code: string, rows = eee, extra = {}) => ({
+    ...rows.find((c) => c.code === code)!,
+    id: code,
+    year: 2023,
+    term: "1학기",
+    grade: "A0",
+    ...extra,
+  });
+  const courses = [
+    taken("EEE2010"),
+    // 성적표에서 불러온 과목처럼 소속 학과 정보가 없어도 학정번호로 구분한다.
+    taken("EEE2040", eee, { department: undefined }),
+    taken(ell.code, [ell]),
+  ];
+  const results = evaluate(profile("영어영문학과"), courses);
+  const of = (id: string) => results.find((r) => r.id === id)!;
+  expect(of("major").current).toBe(ell.credits);
+  expect(of("required").current).toBe(ell.credits);
+  expect(of("major").courses.map((c) => c.code)).toEqual([ell.code]);
+  expect(of("total").current).toBe(6 + ell.credits);
+  // 원래 학과에서는 그대로 전공으로 센다.
+  const own = evaluate(profile("전기전자공학부"), courses);
+  expect(own.find((r) => r.id === "major")!.current).toBe(6);
+  // 결과에 담긴 과목은 저장된 원본 객체다.
+  expect(of("total").courses).toContain(courses[0]);
+});
