@@ -1,0 +1,452 @@
+.today,
+.notices-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.today .panel:not(.overview) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.today-hero {
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: linear-gradient(120deg, var(--soft), var(--surface) 70%);
+}
+.today-hero h2 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  margin-top: 4px;
+}
+.hero-stats {
+  gap: 10px;
+}
+.hero-stats button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+.hero-stats span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--text);
+}
+.hero-stats b {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.1;
+}
+.hero-stats small,
+.today small,
+.notices-page small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.today-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.today-academic .section-head {
+  margin-bottom: 10px;
+}
+.small {
+  font-size: 13px;
+}
+
+/* Deadlines and notices */
+.deadline-list,
+.notice-list,
+.class-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.deadline-list a,
+.notice-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-radius: var(--r-sm);
+  color: inherit;
+  text-decoration: none;
+  min-width: 0;
+}
+.deadline-list li + li,
+.notice-list li + li {
+  border-top: 1px solid var(--line);
+}
+.deadline-list a:hover,
+.notice-row:hover {
+  background: var(--bg);
+}
+.deadline-list a > svg {
+  color: var(--muted);
+  flex: none;
+}
+.deadline-body,
+.notice-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.deadline-body b,
+.notice-main b {
+  font-weight: 550;
+  font-size: 14.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dday {
+  flex: none;
+  min-width: 46px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 650;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  background: var(--soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.dday.soon {
+  background: color-mix(in srgb, var(--danger) 13%, transparent);
+  color: var(--danger);
+}
+.topic {
+  font-style: normal;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--track);
+  font-size: 11.5px;
+}
+.notices-tools h2 {
+  font-size: 17px;
+}
+.notice-filters {
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+.notice-filters .search-field {
+  min-width: 200px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips button {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 13.5px;
+  transition: none;
+}
+.chips button[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+.more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 13.5px;
+}
+.campus-error {
+  gap: 10px;
+}
+.spin {
+  animation: campus-spin 0.9s linear infinite;
+}
+@keyframes campus-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.skeleton-lines {
+  display: grid;
+  gap: 10px;
+}
+.skeleton-lines div {
+  height: 38px;
+  border-radius: var(--r-sm);
+  background: var(--track);
+}
+
+/* Classes */
+.class-list li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 0;
+}
+.class-list li + li {
+  border-top: 1px solid var(--line);
+}
+.class-list li > span:last-child {
+  display: flex;
+  flex-direction: column;
+}
+.class-list b {
+  font-weight: 550;
+}
+.class-list li.done {
+  opacity: 0.5;
+}
+.class-list li.now .class-time {
+  color: var(--accent);
+}
+.class-time {
+  display: flex;
+  flex-direction: column;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  min-width: 48px;
+}
+.week-label {
+  font-size: 13px;
+}
+.mini-week {
+  display: grid;
+  gap: 0 4px;
+  font-size: 12px;
+}
+.mini-day {
+  text-align: center;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+.mini-day.today {
+  color: var(--accent);
+  font-weight: 650;
+}
+.mini-hours {
+  position: relative;
+}
+.mini-hours small {
+  position: absolute;
+  right: 4px;
+  font-size: 10.5px !important;
+  transform: translateY(-50%);
+}
+.mini-col {
+  position: relative;
+  border-radius: var(--r-xs);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--bg) 0 33px,
+    var(--line) 33px 34px
+  );
+}
+.mini-col.today {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--soft) 0 33px,
+    var(--line) 33px 34px
+  );
+}
+.mini-block {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+  line-height: 1.25;
+  overflow: hidden;
+}
+.empty-mini {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Services */
+.service-head {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.service-grid a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: inherit;
+  text-decoration: none;
+}
+.service-grid a:hover {
+  border-color: var(--accent);
+}
+.service-grid a span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.service-grid a b {
+  font-weight: 600;
+}
+.service-grid a small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.service-grid a svg {
+  color: var(--muted);
+  flex: none;
+}
+.service-grid.compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.service-grid.compact a {
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+/* Mileage */
+.mileage .panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mileage-budget label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.mileage-budget label {
+  white-space: nowrap;
+}
+.mileage-budget input {
+  width: 80px;
+  flex: none;
+}
+.mileage-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: auto;
+}
+.mileage-row {
+  display: grid;
+  grid-template-columns:
+    minmax(150px, 2fr) 70px 70px 80px 92px minmax(170px, 1.2fr)
+    minmax(150px, 1.1fr) 36px;
+  gap: 8px;
+  align-items: center;
+  min-width: 860px;
+}
+.mileage-row.head {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.mileage-row input,
+.mileage-row select {
+  width: 100%;
+  min-width: 0;
+}
+.mileage-flags {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+.mileage-flags label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.mileage-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.mileage-result b {
+  font-size: 20px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.mileage-result small {
+  font-size: 12px;
+}
+.mileage-result small.muted {
+  width: 100%;
+}
+.risk {
+  font-weight: 600;
+}
+.risk.안정 {
+  color: var(--success);
+}
+.risk.보통 {
+  color: var(--warning);
+}
+.risk.위험 {
+  color: var(--danger);
+}
+.mileage-actions {
+  gap: 8px;
+}
+.mileage-sum {
+  margin-left: auto;
+  font-size: 13.5px;
+}
+
+/* Navigation groups */
+nav .nav-group {
+  margin: 14px 12px 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+nav .nav-group:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 900px) {
+  .today-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+[data-theme="dark"] .mini-block {
+  color: #101217;
+}

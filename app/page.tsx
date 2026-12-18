@@ -23,7 +23,11 @@ import {
   MessagesSquare,
   UserRound,
   Check,
+  Megaphone,
+  Coins,
+  Link2,
 } from "lucide-react";
+import { Today, Notices, Mileage, ServiceGrid } from "@/components/Campus";
 import { useWorkspace, type Workspace } from "@/lib/storage";
 import {
   type Profile,
@@ -36,28 +40,52 @@ import History from "@/components/History";
 import Start from "@/components/Start";
 
 import { Modal, Button, Logo } from "@/components/ui";
-import {
-  Dashboard,
-  Attention,
-  Requirements,
-  Detail,
-} from "@/components/Dashboard";
+import { Attention, Requirements, Detail } from "@/components/Dashboard";
 import Account from "@/components/Account";
 import Courses from "@/components/Courses";
 import Simulator from "@/components/Simulator";
 import { SignIn } from "@/components/Credentials";
 import { AccessProvider, accessFor, useAccess } from "@/lib/access-context";
 import { Planner, Explore } from "@/components/Planner";
+// Page numbers are stable (other screens call go(n)); the menu order and
+// grouping live in `groups`.
 const links = [
-  "홈",
+  "오늘",
   "졸업요건",
   "이수 과목",
-  "학기별 계획",
+  "수강·시간표",
   "학점 시뮬레이터",
   "과목 탐색",
+  "공지·마감",
+  "마일리지",
+  "학교 서비스",
 ];
-const paths = ["home", "requirements", "courses", "planner", "gpa", "explore"];
-const icons = [House, ChartPie, BookOpen, CalendarDays, Calculator, Search];
+const paths = [
+  "home",
+  "requirements",
+  "courses",
+  "planner",
+  "gpa",
+  "explore",
+  "notices",
+  "mileage",
+  "services",
+];
+const icons = [
+  House,
+  ChartPie,
+  BookOpen,
+  CalendarDays,
+  Calculator,
+  Search,
+  Megaphone,
+  Coins,
+  Link2,
+];
+const groups: [string, number[]][] = [
+  ["대학 생활", [0, 6, 3, 7, 8]],
+  ["학업 관리", [1, 2, 4, 5]],
+];
 function Advisor({ data }: { data: Data }) {
   const [q, set] = useState(""),
     [reply, answer] = useState(""),
@@ -386,19 +414,24 @@ function Shell({ w }: { w: Workspace }) {
   const nav = (
     <>
       <nav aria-label="주 메뉴">
-        {links.map((name, i) => {
-          const Icon = icons[i];
-          return (
-            <button
-              key={name}
-              aria-current={i === page ? "page" : undefined}
-              onClick={() => go(i)}
-            >
-              <Icon />
-              {name}
-            </button>
-          );
-        })}
+        {groups.map(([group, pages]) => (
+          <div key={group} className="nav-section">
+            <p className="nav-group">{group}</p>
+            {pages.map((i) => {
+              const Icon = icons[i];
+              return (
+                <button
+                  key={links[i]}
+                  aria-current={i === page ? "page" : undefined}
+                  onClick={() => go(i)}
+                >
+                  <Icon />
+                  {links[i]}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
       <div className="aside-bottom">
         <button onClick={() => show("school")}>
@@ -426,7 +459,7 @@ function Shell({ w }: { w: Workspace }) {
     </>
   );
   const view = { data: d, save };
-  const title = ["학업 대시보드", ...links.slice(1)][page];
+  const title = ["오늘의 연세", ...links.slice(1)][page];
   return (
     <div className={"shell " + (collapsed ? "collapsed" : "")}>
       <aside>
@@ -485,7 +518,7 @@ function Shell({ w }: { w: Workspace }) {
               {w.status} · 계정 확인
             </button>
           )}
-          {page === 0 && empty ? (
+          {page === 0 && empty && w.mode !== "account" ? (
             <Start
               profile={p}
               setup={() => show("school")}
@@ -508,6 +541,17 @@ function Shell({ w }: { w: Workspace }) {
                 </div>
                 {page === 0 ? (
                   <div className="row actions">
+                    <Button variant="outline" onClick={() => go(3)}>
+                      <CalendarDays />
+                      시간표
+                    </Button>
+                    <Button onClick={() => go(6)}>
+                      <Megaphone />
+                      공지·마감
+                    </Button>
+                  </div>
+                ) : page === 1 ? (
+                  <div className="row actions">
                     <Button variant="outline" onClick={() => go(2, "import")}>
                       <Upload />
                       성적표 가져오기
@@ -518,11 +562,8 @@ function Shell({ w }: { w: Workspace }) {
                     </Button>
                   </div>
                 ) : (
-                  page !== 2 && (
-                    <Button
-                      variant="outline"
-                      onClick={() => show("advisor")}
-                    >
+                  [3, 4, 5].includes(page) && (
+                    <Button variant="outline" onClick={() => show("advisor")}>
                       <MessagesSquare />
                       학업 상담
                     </Button>
@@ -536,7 +577,13 @@ function Shell({ w }: { w: Workspace }) {
                 transition={{ duration: 0.16 }}
               >
                 {page === 0 ? (
-                  <Dashboard data={d} go={go} inspect={inspect} />
+                  <Today data={d} go={go} />
+                ) : page === 6 ? (
+                  <Notices />
+                ) : page === 7 ? (
+                  <Mileage data={d} />
+                ) : page === 8 ? (
+                  <ServiceGrid />
                 ) : page === 1 ? (
                   <Requirements data={d} inspect={inspect} />
                 ) : page === 2 ? (
