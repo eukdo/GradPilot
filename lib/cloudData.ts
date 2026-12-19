@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { grades, seasons, type Data } from "./types";
+import { tagStore } from "./course-tags";
 
 const label = z.string().min(1).max(300);
 const year = z.number().int().min(1900).max(2200);
@@ -73,6 +74,7 @@ export const snapshot = z
       .refine(unique),
     active: label,
     target: z.number().min(0).max(4.5),
+    reviewTags: tagStore.optional(),
   })
   .refine((data) => data.plans.some((plan) => plan.id === data.active));
 

@@ -1,0 +1,105 @@
+.grad-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: linear-gradient(120deg, var(--soft), var(--surface) 70%);
+}
+.grad-hero-top {
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--accent);
+}
+.grad-hero h2 {
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.grad-term {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.grad-term select,
+.grad-english input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+.grad-steps {
+  list-style: none;
+  margin: 8px 0 14px;
+  padding: 0;
+}
+.grad-steps li {
+  display: flex;
+  gap: 12px;
+  padding: 14px 4px;
+}
+.grad-steps li + li {
+  border-top: 1px solid var(--line);
+}
+.grad-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.grad-steps li.done .grad-check {
+  color: var(--success);
+}
+.grad-steps li.done .grad-title b {
+  color: var(--muted);
+}
+.grad-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.grad-body p {
+  line-height: 1.6;
+}
+.grad-title {
+  gap: 4px;
+  align-items: baseline;
+}
+.grad-title .topic {
+  margin-left: 2px;
+}
+.grad-when {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.grad-link {
+  align-self: flex-start;
+}
+.grad-english {
+  gap: 8px;
+}
+.grad-english input {
+  width: 120px;
+}
+.grad-english input[type="date"] {
+  width: 160px;
+}
+@media (max-width: 640px) {
+  .grad-when {
+    margin-left: 0;
+    width: 100%;
+  }
+}

@@ -2,7 +2,7 @@ import { ZodError } from "zod";
 import { serverGate } from "@/lib/server/gate";
 import { runPro } from "@/lib/server/pro";
 
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const limit = 4_000_000;
 const messages: Record<number, string> = {
