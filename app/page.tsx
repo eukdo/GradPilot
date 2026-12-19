@@ -340,7 +340,7 @@ function Shell({ w }: { w: Workspace }) {
     </>
   );
   const view = { data: d, save };
-  const title = ["오늘의 연세", ...links.slice(1)][page];
+  const title = ["오늘 한눈에", ...links.slice(1)][page];
   return (
     <div className={"shell " + (collapsed ? "collapsed" : "")}>
       <aside>

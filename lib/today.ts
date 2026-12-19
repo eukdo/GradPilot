@@ -24,6 +24,16 @@ export function seoulNow(now = new Date()) {
   };
 }
 
+/** A short greeting that fits the time of day in Seoul. */
+export function greeting(hour: number) {
+  if (hour < 5) return "늦은 밤이에요, 너무 무리하지 마세요";
+  if (hour < 11) return "좋은 아침이에요, 오늘 일정부터 볼까요?";
+  if (hour < 14) return "점심은 챙겨 드셨나요?";
+  if (hour < 18) return "오후도 힘내요, 하나씩 끝내 봐요";
+  if (hour < 22) return "오늘 하루도 수고 많았어요";
+  return "하루 마무리, 내일 일정만 확인해요";
+}
+
 /** The semester running now, or null during a break. */
 export function currentTerm(now = new Date()) {
   const { year, month } = seoulNow(now);
