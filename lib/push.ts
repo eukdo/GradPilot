@@ -108,12 +108,17 @@ export async function disablePush(db: SupabaseClient) {
   await subscription.unsubscribe();
 }
 
-export async function testPush(db: SupabaseClient) {
+/** A test push; `weekly` sends this week's 주간 브리핑 now. */
+export async function testPush(db: SupabaseClient, kind?: "weekly") {
   const token = (await db.auth.getSession()).data.session?.access_token;
   const response = await fetch("/api/push", {
     method: "POST",
     cache: "no-store",
-    headers: token ? { Authorization: "Bearer " + token } : {},
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}),
+    },
+    body: JSON.stringify({ kind: kind ?? "test" }),
   });
   const json = await response.json().catch(() => ({}));
   if (!response.ok) throw Error(json.error || "알림을 보내지 못했어요.");

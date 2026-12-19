@@ -29,7 +29,10 @@ import {
   ListChecks,
   BriefcaseBusiness,
   LayoutGrid,
+  NotebookPen,
 } from "lucide-react";
+import { Retro } from "@/components/Retro";
+import { useWeeklyBriefing } from "@/lib/use-weekly-briefing";
 import PhoneApp from "@/components/PhoneApp";
 import CalendarSync from "@/components/CalendarSync";
 import { registerServiceWorker } from "@/lib/push";
@@ -72,6 +75,7 @@ const links = [
   "학교 서비스",
   "졸업 체크리스트",
   "장학·취업",
+  "학기 회고",
 ];
 const paths = [
   "home",
@@ -85,6 +89,7 @@ const paths = [
   "services",
   "graduation",
   "opportunities",
+  "retro",
 ];
 const icons = [
   House,
@@ -98,6 +103,7 @@ const icons = [
   Link2,
   ListChecks,
   BriefcaseBusiness,
+  NotebookPen,
 ];
 // Bottom tab bar on phones (and the home-screen app): page, short label.
 const tabs: [number, string][] = [
@@ -108,7 +114,7 @@ const tabs: [number, string][] = [
 ];
 const groups: [string, number[]][] = [
   ["대학 생활", [0, 6, 10, 3, 7, 8]],
-  ["학업 관리", [9, 1, 2, 4, 5]],
+  ["학업 관리", [9, 1, 2, 4, 5, 11]],
 ];
 function Advisor({ data }: { data: Data }) {
   const [q, set] = useState(""),
@@ -291,6 +297,7 @@ function Shell({ w }: { w: Workspace }) {
   // Desktop app: a page sent from a school window opens 학교 서비스.
   useDesktopCaptures(() => go(8));
   useDesktopAlerts();
+  useWeeklyBriefing(d);
   useDesktopNavigate((page) => {
     if (page === "notices") return go(6);
     go(8);
@@ -481,6 +488,8 @@ function Shell({ w }: { w: Workspace }) {
                   <Graduation data={d} go={go} />
                 ) : page === 10 ? (
                   <Opportunities data={d} />
+                ) : page === 11 ? (
+                  <Retro data={d} />
                 ) : page === 1 ? (
                   <Requirements data={d} inspect={inspect} />
                 ) : page === 2 ? (
