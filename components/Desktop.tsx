@@ -39,7 +39,9 @@ import {
 } from "@/lib/attendance";
 import { findServices, PORTAL, PORTAL_SERVICES } from "@/lib/yonsei-services";
 import { useNotices } from "@/lib/use-notices";
-import { seoulToday, upcoming } from "@/lib/notices";
+import { daysUntil, seoulToday, upcoming } from "@/lib/notices";
+import { dueText, leftText, normalizeTasks, openTasks, saveLearnUs } from "@/lib/learnus";
+import { dLabel } from "@/lib/deadline-alerts";
 import { dueLabel, readLoans, readSeatRooms, saveLoans } from "@/lib/library";
 import { DeadlineAlerts } from "./DeadlineAlerts";
 import "./desktop.css";
@@ -291,6 +293,7 @@ function Briefing() {
       setBusy(r);
       try {
         const res = await d.read(r);
+        if (r === "learnus" && res.state === "ok" && Array.isArray(res.events)) saveLearnUs(res.events);
         setData((old) => ({ ...old, [r]: res }));
         if (res.state === "login_required") break;
       } catch (e) {
@@ -374,28 +377,44 @@ function Briefing() {
 }
 
 function LearnUs({ s }: { s: SchoolSection }) {
-  const events = s.events ?? [];
+  const tasks = openTasks(normalizeTasks(s.events ?? []), Date.now(), 60);
+  const today = seoulToday();
   return (
     <div className="stack desk-gap">
-      {events.length ? (
-        <ul className="desk-list">
-          {events.slice(0, 12).map((e, i) => (
-            <li key={i}>
-              <span className="desk-count">{e.when || "날짜 확인"}</span>{" "}
-              {e.url ? (
-                <button className="link" onClick={() => desktop()?.open(e.url, e.name)}>
-                  {e.name}
-                </button>
-              ) : (
-                e.name
-              )}{" "}
-              <span className="muted small">{e.course}</span>
-            </li>
-          ))}
+      {tasks.length ? (
+        <ul className="desk-deadlines">
+          {tasks.slice(0, 12).map((t) => {
+            const left = daysUntil(t.date, today);
+            return (
+              <li key={t.id}>
+                <span className="desk-dday">{left === 0 ? leftText(t.due) : dLabel(left)}</span>
+                <span className="desk-kind">{t.kind}</span>
+                {t.url ? (
+                  <button className="link grow" onClick={() => desktop()?.open(t.url!, t.name)}>
+                    {t.name}
+                  </button>
+                ) : (
+                  <span className="grow">{t.name}</span>
+                )}
+                <span className="muted small">
+                  {t.course ? t.course + " · " : ""}
+                  {dueText(t)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       ) : (
-        <p className="muted small">다가오는 과제 마감이 없어요.</p>
+        <p className="muted small">
+          {s.events?.length ? "날짜를 읽지 못한 항목만 있어요. LearnUs에서 직접 확인해 주세요." : "남은 과제·퀴즈 마감이 없어요."}
+        </p>
       )}
+      <p className="small muted">
+        {s.source === "page"
+          ? "다가오는 일정 화면에서 읽었어요. 이미 낸 과제도 보일 수 있어요."
+          : "아직 제출하지 않은 것만 보여요."}{" "}
+        마감 알림과 트레이 목록에도 들어가요.
+      </p>
       {!!s.courses?.length && (
         <p className="small muted">
           강의 {s.courses.length}개:{" "}

@@ -1,8 +1,9 @@
 "use client";
 // Desktop app only: while it runs in the tray, check school notices every
 // 30 minutes and raise a system notification for new 장학·수강·졸업·학적
-// notices, remind of approaching deadlines (수강신청, 등록금, 장학, 졸업
-// and the student's own) at the D-days they picked, and warn of library
+// notices, remind of approaching deadlines (LearnUs 과제·퀴즈, 수강신청,
+// 등록금, 장학, 졸업 and the student's own) at the D-days they picked, and a
+// few hours before a LearnUs deadline, and warn of library
 // books due tomorrow (from the last 도서관 대출현황 read). The tray menu
 // lists the nearest deadlines.
 import { useEffect } from "react";
@@ -13,6 +14,7 @@ import { dueAlerts, savedLoans } from "./library";
 import {
   collectDeadlines,
   dueReminders,
+  learnusDeadlines,
   onDeadlineSettings,
   readMine,
   readSent,
@@ -20,6 +22,7 @@ import {
   trayItems,
   writeSent,
 } from "./deadline-alerts";
+import { onLearnUs, readLearnUs, REFRESH_MS, saveLearnUs } from "./learnus";
 
 const KEY = "makhakgi.notices.alerted";
 const LOAN_KEY = "makhakgi.library.alerted";
@@ -57,11 +60,23 @@ export function useDesktopAlerts() {
     const remind = () => {
       const today = seoulToday();
       const settings = readSettings();
-      const deadlines = collectDeadlines(notices, readMine(), today);
+      const learnus = learnusDeadlines(readLearnUs().tasks);
+      const deadlines = collectDeadlines(notices, readMine(), today, 30, learnus);
       const { out, next } = dueReminders(deadlines, readSent(), today, settings, seoulHour());
       out.forEach((a) => d.notify!(a.title, a.body, a.url));
       writeSent(next);
       d.setTray?.(trayItems(deadlines, today, settings));
+    };
+    // LearnUs in a hidden window every few hours, with the student's own
+    // signed-in session. Signed out: skip quietly until the next round.
+    let tried = 0;
+    const refreshLearnUs = async () => {
+      if (!d.learnusTasks || Date.now() - Math.max(readLearnUs().at, tried) < REFRESH_MS) return;
+      tried = Date.now();
+      try {
+        const r = await d.learnusTasks();
+        if (!stop && r.state === "ok" && Array.isArray(r.events)) saveLearnUs(r.events);
+      } catch {}
     };
     const check = async () => {
       try {
@@ -81,16 +96,23 @@ export function useDesktopAlerts() {
           localStorage.setItem(KEY, JSON.stringify(next));
         }
       } catch {}
+      await refreshLearnUs();
       // Own deadlines still get reminders when the notice feed is down.
       if (!stop) remind();
     };
     check();
     const id = setInterval(check, EVERY);
     const off = onDeadlineSettings(remind);
+    const offLearnUs = onLearnUs(remind);
+    // Timed LearnUs deadlines need a check closer than every 30 minutes for
+    // the "곧 마감" reminder; reminders are local, so this is cheap.
+    const tick = setInterval(remind, 10 * 60000);
     return () => {
       stop = true;
       clearInterval(id);
       off();
+      offLearnUs();
+      clearInterval(tick);
     };
   }, []);
 }

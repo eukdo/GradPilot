@@ -4,8 +4,9 @@
 // stages already sent and the student's settings stay on this device only.
 import { daysUntil, upcoming, type Notice } from "./notices";
 import { worthAlert } from "./notice-watch";
+import { leftText, openTasks, type LearnUsTask } from "./learnus";
 
-export const KINDS = ["수강신청", "등록금", "장학", "졸업", "기타 공지", "내 일정"] as const;
+export const KINDS = ["LearnUs", "수강신청", "등록금", "장학", "졸업", "기타 공지", "내 일정"] as const;
 export type DeadlineKind = (typeof KINDS)[number];
 
 export type Deadline = {
@@ -15,6 +16,10 @@ export type Deadline = {
   /** YYYY-MM-DD */
   date: string;
   url?: string;
+  /** HH:MM, for deadlines with a time of day (LearnUs). */
+  time?: string;
+  /** Epoch ms of the exact deadline, when known. */
+  at?: number;
 };
 export type MyDeadline = { id: string; title: string; date: string };
 export type AlertSettings = {
@@ -28,11 +33,11 @@ export type AlertSettings = {
 export const STAGES = [14, 7, 3, 1, 0];
 export const DEFAULT_SETTINGS: AlertSettings = {
   days: [7, 3, 1, 0],
-  kinds: { 수강신청: true, 등록금: true, 장학: true, 졸업: true, "기타 공지": true, "내 일정": true },
+  kinds: { LearnUs: true, 수강신청: true, 등록금: true, 장학: true, 졸업: true, "기타 공지": true, "내 일정": true },
   quietUntil: 8,
 };
 
-const RULES: [Exclude<DeadlineKind, "기타 공지" | "내 일정">, RegExp][] = [
+const RULES: [Exclude<DeadlineKind, "기타 공지" | "내 일정" | "LearnUs">, RegExp][] = [
   ["수강신청", /수강\s*(신청|변경|철회|취소)|희망과목|장바구니|계절(학기|제)\s*(수강|신청)/],
   ["등록금", /등록금|분할\s*납부|납부|등록\s*기간|(?<!재)등록\s*안내/],
   ["장학", /장학|학자금|국가근로|근로\s*장학/],
@@ -46,12 +51,26 @@ export function kindOf(title: string, context = ""): DeadlineKind {
   return "기타 공지";
 }
 
-/** Deadlines worth a reminder: notice deadlines and the student's own. */
+/** LearnUs tasks as deadlines: "과제 · 3주차 리포트 (전자회로(1))". */
+export function learnusDeadlines(tasks: LearnUsTask[], now = Date.now(), horizon = 30): Deadline[] {
+  return openTasks(tasks, now, horizon).map((t) => ({
+    key: "l" + t.id,
+    kind: "LearnUs",
+    title: `${t.kind} · ${t.name}${t.course ? ` (${t.course})` : ""}`,
+    date: t.date,
+    time: t.time,
+    at: t.due,
+    url: t.url,
+  }));
+}
+
+/** Deadlines worth a reminder: notice deadlines, the student's own and LearnUs. */
 export function collectDeadlines(
   notices: Notice[],
   mine: MyDeadline[],
   today: string,
   horizon = 30,
+  learnus: Deadline[] = [],
 ): Deadline[] {
   const fromNotices = upcoming(notices, today, horizon).flatMap((u): Deadline[] => {
     const kind = kindOf(u.notice.title, u.context);
@@ -65,8 +84,11 @@ export function collectDeadlines(
       return left >= 0 && left <= horizon;
     })
     .map((m): Deadline => ({ key: "m" + m.id, kind: "내 일정", title: m.title.trim(), date: m.date }));
-  return [...own, ...fromNotices].sort(
-    (a, b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title),
+  return [...learnus, ...own, ...fromNotices].sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      (a.time ?? "99").localeCompare(b.time ?? "99") ||
+      a.title.localeCompare(b.title),
   );
 }
 
@@ -81,6 +103,9 @@ export function dateLabel(date: string) {
 
 export type Reminder = { title: string; body: string; url?: string };
 
+/** Hours before a timed deadline (LearnUs) that get one last "곧 마감" reminder. */
+export const SOON_HOURS = 3;
+
 /**
  * Reminders due now. Each deadline gets at most one reminder per check: the
  * nearest stage it has reached that was not sent yet. Reaching a stage also
@@ -93,11 +118,23 @@ export function dueReminders(
   today: string,
   settings: AlertSettings,
   hour: number,
+  now = Date.now(),
 ) {
   const done = new Set(sent);
   const days = [...new Set(settings.days)].filter((d) => d >= 0).sort((a, b) => b - a);
   const due: (Deadline & { left: number })[] = [];
   const marks: string[] = [];
+  // A last call a few hours before a timed deadline, even in quiet hours:
+  // a LearnUs quiz closing at 9 AM cannot wait until after 8.
+  const soon: Deadline[] = [];
+  for (const d of deadlines) {
+    if (!d.at || !settings.kinds[d.kind]) continue;
+    const ms = d.at - now;
+    if (ms <= 0 || ms > SOON_HOURS * 3600000) continue;
+    const id = `${d.key}|${d.at}|soon`;
+    if (!done.has(id)) soon.push(d);
+    marks.push(id);
+  }
   if (hour >= settings.quietUntil && days.length)
     for (const d of deadlines) {
       if (!settings.kinds[d.kind]) continue;
@@ -107,10 +144,17 @@ export function dueReminders(
       if (!reached.length) continue;
       const stage = reached.at(-1)!;
       const id = (s: number) => `${d.key}|${d.date}|${s}`;
-      if (!done.has(id(stage))) due.push({ ...d, left });
+      if (!done.has(id(stage)) && !soon.includes(d)) due.push({ ...d, left });
       reached.forEach((s) => marks.push(id(s)));
     }
-  const out: Reminder[] = [];
+  const out: Reminder[] = soon.map((d) => ({
+    title: `곧 마감 · ${leftText(d.at!, now)}`,
+    body: `${d.title}\n오늘 ${d.time ?? ""}까지`.trim(),
+    url: d.url,
+  }));
+  const label = (d: Deadline) => (d.kind === "내 일정" ? "내 마감" : d.kind + " 마감");
+  const until = (d: Deadline & { left: number }) =>
+    `${dateLabel(d.date)}${d.time ? " " + d.time : ""}${d.left === 0 && !d.time ? " 오늘" : "까지"}`;
   if (due.length > 3) {
     out.push({
       title: `다가오는 마감 ${due.length}개`,
@@ -122,8 +166,8 @@ export function dueReminders(
   } else {
     due.forEach((d) =>
       out.push({
-        title: `${d.kind === "내 일정" ? "내 마감" : d.kind + " 마감"} ${dLabel(d.left)}`,
-        body: `${d.title}\n${dateLabel(d.date)}${d.left === 0 ? " 오늘" : "까지"}`,
+        title: `${label(d)} ${dLabel(d.left)}`,
+        body: `${d.title}\n${until(d)}`,
         url: d.url,
       }),
     );
@@ -140,7 +184,8 @@ export function trayItems(deadlines: Deadline[], today: string, settings: AlertS
     .map((d) => {
       const left = daysUntil(d.date, today);
       const title = d.title.length > 34 ? d.title.slice(0, 33) + "…" : d.title;
-      return { label: `${dLabel(left)}  ${d.kind} · ${title}`, url: d.url };
+      const when = d.time && left <= 1 ? ` ${d.time}` : "";
+      return { label: `${dLabel(left)}${when}  ${d.kind} · ${title}`, url: d.url };
     });
 }
 

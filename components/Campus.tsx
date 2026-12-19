@@ -18,12 +18,15 @@ import { useNotices } from "@/lib/use-notices";
 import {
   TOPICS,
   NOTICE_PAGE,
+  daysUntil,
   nextDeadline,
   seoulToday,
   upcoming,
   type Notice,
 } from "@/lib/notices";
 import { YONSEI_LINKS } from "@/lib/yonsei-links";
+import { openTasks, useLearnUs, type LearnUsTask } from "@/lib/learnus";
+import { desktop } from "@/lib/desktop";
 import { DesktopTools, ServiceFinder } from "@/components/Desktop";
 import { diffNotices, readSeen, writeSeen, type Seen } from "@/lib/notice-watch";
 import { greeting, seoulNow, weekClasses, type ClassBlock } from "@/lib/today";
@@ -58,6 +61,46 @@ function NoticeError({ error, retry }: { error: string; retry: () => void }) {
   );
 }
 
+type DeadlineItem = {
+  key: string;
+  left: number;
+  date: string;
+  sort: string;
+  title: string;
+  sub: string;
+  url: string;
+  learnus?: boolean;
+};
+
+/** Notice deadlines plus LearnUs tasks the desktop app read on this device. */
+export function deadlineItems(notices: Notice[], tasks: LearnUsTask[], days: number, now = Date.now()) {
+  const today = seoulToday(new Date(now));
+  const fromNotices = upcoming(notices, today, days).map(
+    (x): DeadlineItem => ({
+      key: x.notice.id + x.date,
+      left: x.left,
+      date: x.date,
+      sort: x.date + " 99",
+      title: x.notice.title,
+      sub: shortDate(x.date) + " 마감 · " + x.notice.publisher,
+      url: x.notice.url,
+    }),
+  );
+  const fromLearnUs = openTasks(tasks, now, days).map(
+    (t): DeadlineItem => ({
+      key: "l" + t.id,
+      left: daysUntil(t.date, today),
+      date: t.date,
+      sort: t.date + " " + t.time,
+      title: t.name,
+      sub: `${shortDate(t.date)} ${t.time} 마감 · LearnUs ${t.kind}${t.course ? " · " + t.course : ""}`,
+      url: t.url ?? "https://ys.learnus.org/",
+      learnus: true,
+    }),
+  );
+  return [...fromLearnUs, ...fromNotices].sort((a, b) => a.sort.localeCompare(b.sort) || a.title.localeCompare(b.title));
+}
+
 function DeadlineList({
   notices,
   limit,
@@ -67,7 +110,8 @@ function DeadlineList({
   limit?: number;
   days?: number;
 }) {
-  const list = upcoming(notices, seoulToday(), days);
+  const { tasks } = useLearnUs();
+  const list = deadlineItems(notices, tasks, days);
   const shown = limit ? list.slice(0, limit) : list;
   if (!list.length)
     return (
@@ -76,16 +120,29 @@ function DeadlineList({
   return (
     <ul className="deadline-list">
       {shown.map((x) => (
-        <li key={x.notice.id + x.date}>
-          <a href={x.notice.url} target="_blank" rel="noreferrer">
+        <li key={x.key}>
+          <a
+            href={x.url}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(e) => {
+              // In the desktop app LearnUs opens in the signed-in school window.
+              const d = desktop();
+              if (x.learnus && d) {
+                e.preventDefault();
+                d.open(x.url, x.title);
+              }
+            }}
+          >
             <span className={"dday" + (x.left <= 3 ? " soon" : "")}>
               {dday(x.left)}
             </span>
             <span className="deadline-body">
-              <b>{x.notice.title}</b>
-              <small>
-                {shortDate(x.date)} 마감 · {x.notice.publisher}
-              </small>
+              <b>
+                {x.learnus && <i className="topic notice-mark">LearnUs</i>}
+                {x.title}
+              </b>
+              <small>{x.sub}</small>
             </span>
             <ArrowUpRight size={15} />
           </a>
@@ -280,7 +337,8 @@ export function ServiceGrid({ compact = false }: { compact?: boolean }) {
 export function Today({ data, go }: { data: Data; go: (i: number) => void }) {
   const { notices, loading, error, refresh } = useNotices();
   const now = seoulNow();
-  const soon = upcoming(notices, seoulToday(), 7).length;
+  const { tasks } = useLearnUs();
+  const soon = deadlineItems(notices, tasks, 7).length;
   const name = data.profile.nickname?.trim();
   return (
     <div className="today">

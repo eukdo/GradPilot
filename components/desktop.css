@@ -436,3 +436,21 @@ button.link {
 .desk-alert-grid .desk-label:not(:first-child) {
   margin-top: 8px;
 }
+.desk-learnus {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.desk-learnus .btn svg.spin {
+  animation: desk-spin 0.9s linear infinite;
+}
+@keyframes desk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

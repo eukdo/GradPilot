@@ -2,7 +2,7 @@
 // Desktop app settings for deadline reminders and the quick-launch shortcut.
 // Everything here stays on this PC.
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
-import { Bell, Keyboard, Plus, Trash2 } from "lucide-react";
+import { Bell, Keyboard, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { desktop, type ShortcutState } from "@/lib/desktop";
 import { useNotices } from "@/lib/use-notices";
 import { daysUntil, seoulToday } from "@/lib/notices";
@@ -11,6 +11,7 @@ import {
   dateLabel,
   dLabel,
   KINDS,
+  learnusDeadlines,
   readMine,
   readSettings,
   STAGES,
@@ -19,6 +20,15 @@ import {
   type AlertSettings,
   type MyDeadline,
 } from "@/lib/deadline-alerts";
+import { saveLearnUs, useLearnUs } from "@/lib/learnus";
+
+const ago = (at: number) => {
+  const min = Math.round((Date.now() - at) / 60000);
+  if (min < 1) return "방금";
+  if (min < 60) return `${min}분 전`;
+  if (min < 1440) return `${Math.round(min / 60)}시간 전`;
+  return `${Math.round(min / 1440)}일 전`;
+};
 
 const stageLabel = (d: number) => (d === 0 ? "당일" : `${d}일 전`);
 
@@ -48,13 +58,35 @@ export function DeadlineAlerts() {
   const [recording, setRecording] = useState(false);
   const [scError, setScError] = useState("");
   const { notices } = useNotices();
+  const learnus = useLearnUs();
+  const [luBusy, setLuBusy] = useState(false);
+  const [luNote, setLuNote] = useState("");
+  const canLearnUs = typeof window !== "undefined" && !!desktop()?.learnusTasks;
+  const refreshLearnUs = async () => {
+    const d = desktop();
+    if (!d?.learnusTasks) return;
+    setLuBusy(true);
+    setLuNote("");
+    try {
+      const r = await d.learnusTasks();
+      if (r.state === "ok" && Array.isArray(r.events)) saveLearnUs(r.events);
+      else if (r.state === "login_required") setLuNote("LearnUs에 로그인되어 있지 않아요. 학교 서비스에서 LearnUs를 한 번 열어 로그인해 주세요.");
+      else setLuNote("LearnUs를 읽지 못했어요. 잠시 뒤 다시 해 주세요.");
+    } catch {
+      setLuNote("LearnUs를 읽지 못했어요. 잠시 뒤 다시 해 주세요.");
+    }
+    setLuBusy(false);
+  };
   useEffect(() => {
     setSettings(readSettings());
     setMine(readMine());
     desktop()?.shortcut?.().then(setSc);
   }, []);
   const today = seoulToday();
-  const soon = useMemo(() => collectDeadlines(notices, mine, today).slice(0, 8), [notices, mine, today]);
+  const soon = useMemo(
+    () => collectDeadlines(notices, mine, today, 30, learnusDeadlines(learnus.tasks)).slice(0, 10),
+    [notices, mine, today, learnus],
+  );
   if (!settings) return null;
 
   const save = (s: AlertSettings) => {
@@ -103,8 +135,9 @@ export function DeadlineAlerts() {
           <Bell size={18} /> 마감 알림
         </h2>
         <p className="muted small">
-          공지에서 찾은 수강신청·등록금·장학·졸업 마감과 직접 넣은 마감을 Windows 알림으로 알려 드려요. 알림을
-          누르면 해당 공지가 열려요. 앱이 트레이에 있을 때도 30분마다 확인해요.
+          LearnUs 과제·퀴즈, 공지에서 찾은 수강신청·등록금·장학·졸업 마감, 직접 넣은 마감을 Windows 알림으로
+          알려 드려요. LearnUs 마감은 3시간 전에 한 번 더 알려요. 알림을 누르면 해당 과제나 공지가 열려요. 앱이
+          트레이에 있을 때도 30분마다 확인해요.
         </p>
       </div>
 
@@ -191,6 +224,21 @@ export function DeadlineAlerts() {
                 })}
             </ul>
           )}
+          {canLearnUs && (
+            <div className="desk-learnus">
+              <span className="small muted">
+                LearnUs{" "}
+                {learnus.at
+                  ? `${ago(learnus.at)} 확인 · 남은 과제·퀴즈 ${learnusDeadlines(learnus.tasks).length}개`
+                  : "아직 확인 전이에요"}
+                . 3시간마다 저절로 다시 읽어요.
+              </span>
+              <button className="btn" onClick={refreshLearnUs} disabled={luBusy}>
+                <RefreshCw size={15} className={luBusy ? "spin" : ""} /> {luBusy ? "읽는 중" : "지금 확인"}
+              </button>
+            </div>
+          )}
+          {luNote && <p className="small desk-warn">{luNote}</p>}
           <p className="desk-label">30일 안의 마감</p>
           {soon.length ? (
             <ul className="desk-deadlines">
@@ -207,6 +255,7 @@ export function DeadlineAlerts() {
                     ) : (
                       <span className="grow">{d.title}</span>
                     )}
+                    {d.time && <span className="muted small">{d.time}</span>}
                   </li>
                 );
               })}
