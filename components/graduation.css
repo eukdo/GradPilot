@@ -103,3 +103,23 @@
     width: 100%;
   }
 }
+
+.trait-picker {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.trait-picker summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.trait-picker summary .muted {
+  font-weight: 400;
+  margin-left: 0.25rem;
+}
+.trait-picker p {
+  margin: 0.5rem 0;
+}

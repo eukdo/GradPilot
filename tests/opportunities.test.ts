@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { EE_BOARDS, parseBoardList } from "@/lib/boards";
 import {
+  careerFit,
   careerKind,
   isCareer,
   isScholarship,
   meFrom,
   scholarshipFit,
+  type Me,
 } from "@/lib/opportunities";
 import {
   gradSteps,
@@ -191,4 +193,47 @@ it("does not take freshman scholarships for jobs", () => {
   expect(
     isCareer(notice("2027년 HD현대 Future Builders(장학생) 채용 안내")),
   ).toBe(true);
+});
+
+describe("special-target filter", () => {
+  const fit = (t: string, e = "", traits: Me["traits"] = []) =>
+    scholarshipFit(notice(t, e), { ...me, traits });
+  it("hides scholarships only for groups I am not in", () => {
+    expect(fit("2027 북한배경대학생 장학생 선발 안내")).toEqual({
+      fit: "제외",
+      reasons: ["북한이탈주민 대상"],
+    });
+    expect(fit("남북하나재단 장학금 안내").fit).toBe("제외");
+    expect(fit("OO재단 장학생 모집", "지원 대상: 다문화가정 대학생").fit).toBe(
+      "제외",
+    );
+    expect(fit("장애대학생 학습지원 장학금").fit).toBe("제외");
+    expect(fit("국가유공자 자녀 장학금 신청").fit).toBe("제외");
+    expect(fit("OO장학회 장학생", "농어촌 출신 학생에 한함").fit).toBe("제외");
+    expect(fit("2027 외국인 유학생 장학금").fit).toBe("제외");
+    expect(fit("WISET 여학생 공학 장학 프로그램").fit).toBe("제외");
+    // 내가 해당한다고 켜면 남는다.
+    expect(fit("장애대학생 학습지원 장학금", "", ["장애"]).fit).not.toBe(
+      "제외",
+    );
+  });
+  it("keeps preference mentions and helper programs", () => {
+    const v = fit("OO재단 이공계 장학생", "기초생활수급자 우대");
+    expect(v.fit).toBe("맞음");
+    expect(v.reasons).toContain("기초·차상위 등 저소득 우대");
+    expect(fit("다문화 아동 학습 멘토 장학생 모집").fit).not.toBe("제외");
+    expect(fit("OO군 인재육성재단 장학생 모집").fit).toBe("확인 필요");
+  });
+  it("filters careers too", () => {
+    const c = (t: string, e = "") => careerFit(notice(t, e), me).fit;
+    expect(c("2027 보훈특별채용 공고")).toBe("제외");
+    expect(c("장애인 공개채용 안내")).toBe("제외");
+    expect(c("외국인 유학생 채용박람회")).toBe("제외");
+    expect(c("OO전자 경력직 채용")).toBe("제외");
+    expect(c("특성화고 졸업자 채용")).toBe("제외");
+    expect(c("석·박사 연구원 채용")).toBe("제외");
+    expect(c("석·박사 및 학사 신입 채용")).toBe("맞음");
+    expect(c("[네이버] 2027 NAVER 동계 인턴십 OPEN")).toBe("맞음");
+    expect(c("외국인 유학생 멘토 모집")).toBe("맞음");
+  });
 });
