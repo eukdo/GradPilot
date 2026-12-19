@@ -40,7 +40,8 @@ import {
 import {
   RIDE_MINUTES,
   SHUTTLE_LINKS,
-  nextDepartures,
+  SHUTTLE_FROM,
+  nextFrom,
   shuttleFor,
   shuttleToday,
   toMinutes,
@@ -375,76 +376,96 @@ function TodayClasses({ data, go }: { data: Data; go: (i: number) => void }) {
   );
 }
 
+const SHUTTLE_KEY = "makhakgi.shuttle";
+
 function ShuttlePanel({ data, notices }: { data: Data; notices: Notice[] }) {
   const now = useNow();
-  const today = shuttleToday(now);
+  const [fromKey, setFromKey] = useState("신촌");
+  useEffect(() => {
+    const saved = localStorage.getItem(SHUTTLE_KEY);
+    if (saved && SHUTTLE_FROM.some((f) => f.key === saved)) setFromKey(saved);
+  }, []);
+  const choose = (key: string) => {
+    setFromKey(key);
+    localStorage.setItem(SHUTTLE_KEY, key);
+  };
+  const from = SHUTTLE_FROM.find((f) => f.key === fromKey) ?? SHUTTLE_FROM[0];
+  const intercampus = from.route === "국제캠";
+  const today = shuttleToday(now, from.route);
+  const campus = shuttleToday(now, "국제캠");
   const week = weekClasses(data, now);
   const { weekday } = seoulNow(now);
-  const [from, setFrom] = useState<"신촌" | "국제">("신촌");
   const latest = notices.find((n) => /셔틀/.test(n.title));
   // A class at 국제캠퍼스 today: the last shuttle that still makes it.
   const away = week.live
     ? week.blocks.find((b) => b.day === weekday && b.campus === "국제")
     : undefined;
   const catchIt =
-    away && today.schedule && !today.reason
-      ? shuttleFor(today.schedule, "신촌", away.start * 60, today.minute)
+    away && campus.schedule && !campus.reason
+      ? shuttleFor(campus.schedule, "신촌", away.start * 60, campus.minute)
       : undefined;
   const times =
     today.schedule && !today.reason
-      ? nextDepartures(today.schedule, from, today.minute, 4)
+      ? nextFrom(today.schedule, from.stops, today.minute, 4)
       : [];
   return (
     <section className="panel shuttle">
-      <Head title="국제캠 셔틀">
-        <a
-          className="more"
-          href={SHUTTLE_LINKS.reserve}
-          target="_blank"
-          rel="noreferrer"
-        >
-          좌석 예약 <ExternalLink size={13} />
-        </a>
+      <Head title="셔틀">
+        {intercampus && (
+          <a
+            className="more"
+            href={SHUTTLE_LINKS.reserve}
+            target="_blank"
+            rel="noreferrer"
+          >
+            좌석 예약 <ExternalLink size={13} />
+          </a>
+        )}
       </Head>
+      {catchIt && away && (
+        <p className="shuttle-tip">
+          <Bus size={15} />
+          <span>
+            국제캠 <b>{away.name}</b> {hhmm(away.start)} 수업에는{" "}
+            <b>{catchIt}</b> 신촌 출발 셔틀을 타세요.
+          </span>
+        </p>
+      )}
+      <div className="chips" role="group" aria-label="셔틀 노선">
+        {SHUTTLE_FROM.map((f) => (
+          <button
+            key={f.key}
+            aria-pressed={from.key === f.key}
+            onClick={() => choose(f.key)}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
       {!today.schedule ? (
         <p className="muted">
-          지금 적용되는 셔틀 시간표가 아직 없어요. 방학 시간표는 학교 공지에
-          올라와요.
+          지금 적용되는 시간표가 아직 없어요.{" "}
+          {intercampus
+            ? "방학 시간표는 학교 공지에 올라와요."
+            : "방학 중 운행은 학사 게시판 공지를 확인해 주세요."}
         </p>
       ) : today.reason === "weekend" ? (
         <p className="muted">주말과 공휴일에는 셔틀이 다니지 않아요.</p>
       ) : (
         <>
-          {catchIt && away && (
-            <p className="shuttle-tip">
-              <Bus size={15} />
-              <span>
-                국제캠 <b>{away.name}</b> {hhmm(away.start)} 수업에는{" "}
-                <b>{catchIt}</b> 신촌 출발 셔틀을 타세요.
-              </span>
-            </p>
-          )}
-          <div className="chips" role="group" aria-label="출발 캠퍼스">
-            {(["신촌", "국제"] as const).map((c) => (
-              <button
-                key={c}
-                aria-pressed={from === c}
-                onClick={() => setFrom(c)}
-              >
-                {c} 출발
-              </button>
-            ))}
-          </div>
           {times.length ? (
             <ul className="shuttle-times">
-              {times.map((t, i) => (
-                <li key={t}>
-                  <b>{t}</b>
+              {times.map((d, i) => (
+                <li key={d.stop + d.time}>
+                  <b>{d.time}</b>
                   <small>
+                    {d.stop === "우정원" && "우정원 · "}
                     {i === 0
-                      ? duration(toMinutes(t) - today.minute) + " 뒤"
-                      : "도착 약 " +
-                        hhmmMin(toMinutes(t) + RIDE_MINUTES - 10)}
+                        ? duration(toMinutes(d.time) - today.minute) + " 뒤"
+                        : intercampus
+                          ? "도착 약 " +
+                            hhmmMin(toMinutes(d.time) + RIDE_MINUTES - 10)
+                          : duration(toMinutes(d.time) - today.minute) + " 뒤"}
                   </small>
                 </li>
               ))}
