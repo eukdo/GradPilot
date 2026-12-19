@@ -40,7 +40,7 @@ import {
 } from "@/lib/types";
 import { programFor } from "@/lib/schools";
 import { ME, meLabel } from "@/lib/me";
-import { useDesktopCaptures } from "@/lib/desktop";
+import { useDesktopCaptures, useDesktopNavigate } from "@/lib/desktop";
 import { useDesktopAlerts } from "@/lib/use-desktop-alerts";
 import History from "@/components/History";
 import Start from "@/components/Start";
@@ -280,6 +280,12 @@ function Shell({ w }: { w: Workspace }) {
   // Desktop app: a page sent from a school window opens 학교 서비스.
   useDesktopCaptures(() => go(8));
   useDesktopAlerts();
+  useDesktopNavigate((page) => {
+    if (page === "notices") return go(6);
+    go(8);
+    // Wait for 학교 서비스 to render, then bring the alert settings into view.
+    setTimeout(() => document.getElementById("desk-alerts")?.scrollIntoView({ block: "start" }), 80);
+  });
   const save = (value: Data, msg: string) => {
     if (w.save(value)) notify({ msg, previous: d });
     else notify({ msg: "저장하지 못했습니다. 계정 상태를 확인하세요." });

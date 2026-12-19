@@ -41,6 +41,7 @@ import { findServices, PORTAL, PORTAL_SERVICES } from "@/lib/yonsei-services";
 import { useNotices } from "@/lib/use-notices";
 import { seoulToday, upcoming } from "@/lib/notices";
 import { dueLabel, readLoans, readSeatRooms, saveLoans } from "@/lib/library";
+import { DeadlineAlerts } from "./DeadlineAlerts";
 import "./desktop.css";
 
 const TABS = [
@@ -136,6 +137,7 @@ export function DesktopTools() {
   return (
     <div className="stack">
       <Connection />
+      <DeadlineAlerts />
       <div className="tabs desk-tabs" role="tablist">
         {TABS.map(([id, label, Icon]) => (
           <button
@@ -190,8 +192,8 @@ function Connection() {
             : "포털 창의 학교 로그인 화면에서 직접 로그인하세요. 비밀번호는 막학기가 받지 않아요."}
         </p>
         <p className="muted small">
-          창을 닫아도 앱은 트레이에 남아 로그인을 유지하고, 새 장학·수강·졸업 공지를
-          알려 드려요.
+          창을 닫아도 앱은 트레이에 남아 로그인을 유지하고, 새 장학·수강·졸업 공지와
+          다가오는 마감을 알려 드려요.
         </p>
       </div>
       <div className="row wrap">

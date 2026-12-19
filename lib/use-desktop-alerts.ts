@@ -1,19 +1,31 @@
 "use client";
 // Desktop app only: while it runs in the tray, check school notices every
 // 30 minutes and raise a system notification for new 장학·수강·졸업·학적
-// notices, for deadlines that end tomorrow, and for library books due
-// tomorrow (from the last 도서관 대출현황 read).
+// notices, remind of approaching deadlines (수강신청, 등록금, 장학, 졸업
+// and the student's own) at the D-days they picked, and warn of library
+// books due tomorrow (from the last 도서관 대출현황 read). The tray menu
+// lists the nearest deadlines.
 import { useEffect } from "react";
 import { desktop } from "./desktop";
-import { seoulToday, upcoming, type Notice } from "./notices";
+import { seoulToday, type Notice } from "./notices";
 import { worthAlert } from "./notice-watch";
 import { dueAlerts, savedLoans } from "./library";
+import {
+  collectDeadlines,
+  dueReminders,
+  onDeadlineSettings,
+  readMine,
+  readSent,
+  readSettings,
+  trayItems,
+  writeSent,
+} from "./deadline-alerts";
 
 const KEY = "makhakgi.notices.alerted";
 const LOAN_KEY = "makhakgi.library.alerted";
 const EVERY = 30 * 60000;
 
-type Alerted = { ids: string[]; deadlines: string[] };
+type Alerted = { ids: string[] };
 const read = (): Alerted | null => {
   try {
     return JSON.parse(localStorage.getItem(KEY) || "null");
@@ -22,28 +34,35 @@ const read = (): Alerted | null => {
   }
 };
 
-export function alertsFor(notices: Notice[], prev: Alerted | null, today: string) {
-  const out: { title: string; body: string }[] = [];
+/** New notices worth a notification since the last check (none on the very first run). */
+export function alertsFor(notices: Notice[], prev: Alerted | null) {
+  const out: { title: string; body: string; url?: string }[] = [];
   const known = new Set(prev?.ids ?? []);
   const fresh = prev ? notices.filter((n) => !known.has(n.id) && worthAlert(n)) : [];
   if (fresh.length > 3)
     out.push({ title: `새 학교 공지 ${fresh.length}개`, body: fresh.slice(0, 3).map((n) => n.title).join("\n") });
-  else fresh.forEach((n) => out.push({ title: "새 공지 · " + n.topics[0], body: n.title }));
-  const done = new Set(prev?.deadlines ?? []);
-  const tomorrow = upcoming(notices, today, 1).filter((u) => u.left === 1 && !done.has(u.notice.id + u.date));
-  tomorrow.forEach((u) => out.push({ title: "내일 마감", body: u.notice.title }));
-  const next: Alerted = {
-    ids: notices.map((n) => n.id),
-    deadlines: [...done, ...tomorrow.map((u) => u.notice.id + u.date)].slice(-200),
-  };
-  return { out, next };
+  else fresh.forEach((n) => out.push({ title: "새 공지 · " + n.topics[0], body: n.title, url: n.url }));
+  return { out, next: { ids: notices.map((n) => n.id) } };
 }
+
+/** Hour of day in Korea. */
+export const seoulHour = (now = new Date()) => new Date(now.getTime() + 9 * 3600000).getUTCHours();
 
 export function useDesktopAlerts() {
   useEffect(() => {
     const d = desktop();
     if (!d?.notify) return;
     let stop = false;
+    let notices: Notice[] = [];
+    const remind = () => {
+      const today = seoulToday();
+      const settings = readSettings();
+      const deadlines = collectDeadlines(notices, readMine(), today);
+      const { out, next } = dueReminders(deadlines, readSent(), today, settings, seoulHour());
+      out.forEach((a) => d.notify!(a.title, a.body, a.url));
+      writeSent(next);
+      d.setTray?.(trayItems(deadlines, today, settings));
+    };
     const check = async () => {
       try {
         const done = JSON.parse(localStorage.getItem(LOAN_KEY) || "[]");
@@ -54,17 +73,24 @@ export function useDesktopAlerts() {
       try {
         const r = await fetch("/api/notices");
         const body = await r.json();
-        if (stop || !Array.isArray(body.notices)) return;
-        const { out, next } = alertsFor(body.notices, read(), seoulToday());
-        out.forEach((a) => d.notify!(a.title, a.body));
-        localStorage.setItem(KEY, JSON.stringify(next));
+        if (stop) return;
+        if (Array.isArray(body.notices)) {
+          notices = body.notices;
+          const { out, next } = alertsFor(notices, read());
+          out.forEach((a) => d.notify!(a.title, a.body, a.url));
+          localStorage.setItem(KEY, JSON.stringify(next));
+        }
       } catch {}
+      // Own deadlines still get reminders when the notice feed is down.
+      if (!stop) remind();
     };
     check();
     const id = setInterval(check, EVERY);
+    const off = onDeadlineSettings(remind);
     return () => {
       stop = true;
       clearInterval(id);
+      off();
     };
   }, []);
 }
