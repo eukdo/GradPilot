@@ -13,17 +13,11 @@
 
 모든 기능이 무료입니다. 계획 비교, 학업 상담, PDF 리포트, AI 수강 설계는 서버(`app/api/pro`, `lib/server/`)에서 계산하므로, Supabase가 설정된 빌드에서는 로그인한 회원만 쓸 수 있습니다(`lib/server/gate.ts`). 서버는 요청마다 사용자 토큰을 Supabase Auth로 확인하고, 토큰이 없거나 틀리면 401을 돌려줍니다. 게스트가 버튼을 누르면 로그인 창이 열립니다. Supabase가 설정되지 않은 로컬 빌드에서는 그대로 열려 있습니다.
 
-## 운영에 남아 있는 것 (정리 전 사용자 확인 필요)
+## 운영 정리 (2026-12-18, 사용자 확인 후)
 
-아래는 코드 밖에 남아 있으며, 지우기 전에 반드시 사용자에게 확인받습니다.
-
-| 대상 | 상태 | 정리 방법 |
-| --- | --- | --- |
-| 배포된 `makhakgi-billing` 함수 | 저장소에서는 지웠지만 Supabase에는 배포된 채 남아 있음 | `supabase functions delete makhakgi-billing` |
-| 함수 비밀값 `TOSS_SECRET_KEY` | 테스트 키(test_sk_) | `supabase secrets unset TOSS_SECRET_KEY` |
-| Vercel 환경 변수 | `NEXT_PUBLIC_BILLING`, `NEXT_PUBLIC_TOSS_CLIENT_KEY`, `NEXT_PUBLIC_PRO_PRICE_KRW` | 코드가 더 이상 읽지 않음. Vercel 설정에서 삭제 |
-| `subscriptions`, `billing_customers`, `review_rewards` 테이블, `has_pro()`, `claim_review_trial()` | 코드가 더 이상 쓰지 않음 | 별도 마이그레이션으로 삭제 |
-| `billing_payments` 결제 기록 | 전자상거래법상 결제일부터 5년 보관 대상일 수 있음 | **바로 지우지 않습니다.** `pg_cron` 작업 `makhakgi-billing-purge`가 `retain_until`이 지난 기록을 매일 파기하므로 그대로 둡니다. 운영이 토스 테스트 모드였다면 실제 청구는 없었으니, 보관 여부는 사용자가 정합니다. |
+- 마이그레이션 `20261218000600_remove_billing.sql`: `subscriptions`, `billing_customers`, `review_rewards` 테이블과 `has_pro()`, `claim_review_trial()`, `review_trial_courses()`를 삭제하고, 회원이 앱에서 `billing_payments`를 읽던 권한을 없앱니다.
+- 배포된 `makhakgi-billing` 함수와 `TOSS_SECRET_KEY` 비밀값, Vercel의 `NEXT_PUBLIC_BILLING`, `NEXT_PUBLIC_TOSS_CLIENT_KEY`, `NEXT_PUBLIC_PRO_PRICE_KRW`를 지웁니다.
+- **남겨 두는 것**: `billing_payments` 결제 기록과 `purge_billing_records()`, `pg_cron` 작업 `makhakgi-billing-purge`. 기록은 결제일부터 5년(`retain_until`)이 지나면 매일 자동으로 파기됩니다.
 
 ## 환불이 필요할 때
 
