@@ -22,12 +22,15 @@ export type DesktopService =
   | "shuttle"
   | "space"
   | "certificate"
-  | "learnus";
+  | "learnus"
+  | "library"
+  | "librarySeats";
 
 export type SchoolRow = { id?: string; fields: Record<string, string>; text: string };
 export type SchoolSection = {
   state: string;
   title?: string;
+  url?: string;
   missing?: string;
   rows?: SchoolRow[];
   text?: string;
@@ -52,7 +55,9 @@ export type BriefingRoute =
   | "graduation_audit"
   | "grades"
   | "learnus"
-  | "attendance";
+  | "attendance"
+  | "library_seats"
+  | "library_loans";
 
 export type YonseiDesktop = {
   version: number;

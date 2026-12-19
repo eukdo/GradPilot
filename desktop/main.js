@@ -337,6 +337,7 @@ function trayMenu() {
     { label: "연세포털", click: () => openSchool(SERVICES.portal.url, "연세포털") },
     { label: "전자출결", click: () => openSchool(SERVICES.attendance.url, "전자출결") },
     { label: "국제캠 셔틀", click: () => openSchool(SERVICES.shuttle.url, "국제캠 셔틀") },
+    { label: "도서관 좌석", click: () => openSchool(SERVICES.librarySeats.url, "도서관 좌석") },
     { type: "separator" },
     {
       label: label ? `알림·단축키 설정 (${label})` : "알림·단축키 설정",

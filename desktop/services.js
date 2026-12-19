@@ -24,6 +24,8 @@ const SERVICES = {
     url: "https://portal.yonsei.ac.kr/ui/index.html",
   },
   learnus: { label: "LearnUs", url: "https://ys.learnus.org/" },
+  library: { label: "도서관", url: "https://library.yonsei.ac.kr/" },
+  librarySeats: { label: "도서관 좌석", url: "https://library.yonsei.ac.kr/relation/seat" },
 };
 
 // Hosts a school window may show. Anything else goes to the system browser.

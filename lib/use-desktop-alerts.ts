@@ -3,7 +3,8 @@
 // 30 minutes and raise a system notification for new 장학·수강·졸업·학적
 // notices, and remind of approaching deadlines (수강신청, 등록금, 장학, 졸업
 // and the student's own) at the D-days they picked. The tray menu lists the
-// nearest deadlines.
+// nearest deadlines. Library books due tomorrow (from the last 도서관
+// 대출현황 read) get a reminder too.
 import { useEffect } from "react";
 import { desktop } from "./desktop";
 import { seoulToday, type Notice } from "./notices";
@@ -18,8 +19,10 @@ import {
   trayItems,
   writeSent,
 } from "./deadline-alerts";
+import { dueAlerts, savedLoans } from "./library";
 
 const KEY = "makhakgi.notices.alerted";
+const LOAN_KEY = "makhakgi.library.alerted";
 const EVERY = 30 * 60000;
 
 type Alerted = { ids: string[] };
@@ -61,6 +64,12 @@ export function useDesktopAlerts() {
       d.setTray?.(trayItems(deadlines, today, settings));
     };
     const check = async () => {
+      try {
+        const done = JSON.parse(localStorage.getItem(LOAN_KEY) || "[]");
+        const loans = dueAlerts(savedLoans(), seoulToday(), Array.isArray(done) ? done : []);
+        loans.out.forEach((a) => d.notify!(a.title, a.body));
+        localStorage.setItem(LOAN_KEY, JSON.stringify(loans.done));
+      } catch {}
       try {
         const r = await fetch("/api/notices");
         const body = await r.json();
