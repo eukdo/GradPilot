@@ -15,7 +15,12 @@ const data = {
   active: "p1",
   target: 4,
 };
-const saved = JSON.stringify({ app: "makhakgi", version: 1, demo: false, data });
+const saved = JSON.stringify({
+  app: "makhakgi",
+  version: 1,
+  demo: false,
+  data,
+});
 
 test.describe("Supabase 없이 (이 기기 저장)", () => {
   test.skip(!!url, "Supabase 설정이 없을 때만 확인");
@@ -75,7 +80,7 @@ test.describe("내 계정", () => {
     );
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "학업 대시보드" }),
+      page.getByRole("heading", { name: "오늘의 연세" }),
     ).toBeVisible();
     await expect(page.getByText("전기전자공학부").first()).toBeVisible();
   });

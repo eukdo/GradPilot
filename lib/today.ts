@@ -1,0 +1,108 @@
+import { periods } from "./section-rows.mjs";
+import { activePlan, upcoming } from "./academic";
+import type { Course, Data } from "./types";
+
+export type ClassBlock = {
+  name: string;
+  code: string;
+  campus: string;
+  day: number; // 0 = 월
+  start: number; // hour, 24h
+  end: number; // hour the last period ends
+};
+
+/** Korea-time calendar parts for `now`. */
+export function seoulNow(now = new Date()) {
+  const k = new Date(now.getTime() + 9 * 3600000);
+  return {
+    year: k.getUTCFullYear(),
+    month: k.getUTCMonth() + 1,
+    date: k.getUTCDate(),
+    // 0 = 월 … 6 = 일
+    weekday: (k.getUTCDay() + 6) % 7,
+    hour: k.getUTCHours() + k.getUTCMinutes() / 60,
+  };
+}
+
+/** The semester running now, or null during a break. */
+export function currentTerm(now = new Date()) {
+  const { year, month } = seoulNow(now);
+  if (month >= 3 && month <= 6) return { year, term: "1학기" };
+  if (month >= 9 && month <= 12) return { year, term: "2학기" };
+  return null;
+}
+
+/** One block per meeting day of a course: consecutive periods merge. */
+export function blocks(
+  c: Pick<Course, "name" | "code" | "meeting">,
+): ClassBlock[] {
+  if (!c.meeting) return [];
+  const byDay = new Map<number, number[]>();
+  for (const slot of periods(c.meeting.time) as number[]) {
+    const day = Math.floor(slot / 32),
+      period = (slot % 32) - 1;
+    if (!byDay.has(day)) byDay.set(day, []);
+    byDay.get(day)!.push(period);
+  }
+  const out: ClassBlock[] = [];
+  for (const [day, list] of byDay) {
+    list.sort((a, b) => a - b);
+    let start = list[0],
+      prev = list[0];
+    for (const p of [...list.slice(1), Infinity]) {
+      if (p === prev + 1) {
+        prev = p;
+        continue;
+      }
+      // 1교시 starts at 9시.
+      out.push({
+        name: c.name,
+        code: c.code,
+        campus: c.meeting.campus,
+        day,
+        start: start + 8,
+        end: prev + 9,
+      });
+      start = prev = p;
+    }
+  }
+  return out;
+}
+
+/**
+ * The week's classes: courses of the running semester (taken or planned)
+ * with a meeting time. During a break, or with none, the next planned
+ * semester instead.
+ */
+export function weekClasses(d: Data, now = new Date()) {
+  const term = currentTerm(now);
+  const plan = activePlan(d);
+  const all = [
+    ...d.courses,
+    ...plan.semesters.flatMap((s) => (s.leave ? [] : s.courses)),
+  ];
+  const pick = (y: number, t: string) =>
+    all.filter((c) => c.year === y && c.term === t && c.meeting);
+  let label = "",
+    courses: Course[] = [];
+  if (term) {
+    courses = pick(term.year, term.term);
+    label = term.year + "년 " + term.term;
+  }
+  if (!courses.length) {
+    const next = upcoming(plan).find((s) => s.courses.some((c) => c.meeting));
+    if (next) {
+      courses = next.courses.filter((c) => c.meeting);
+      label = next.year + "년 " + next.term + " (계획)";
+    }
+  }
+  const seen = new Set<string>();
+  courses = courses.filter((c) => !seen.has(c.code) && seen.add(c.code));
+  return {
+    label,
+    live: !!term && label === term.year + "년 " + term.term,
+    blocks: courses
+      .flatMap(blocks)
+      .sort((a, b) => a.day - b.day || a.start - b.start),
+  };
+}
