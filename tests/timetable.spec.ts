@@ -4,10 +4,7 @@ test("모바일에서 편람 실분반 설계와 저장, 빈 시간 채우기 �
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("입학년도").selectOption("2026");
-  await page.getByLabel("학과 목록").selectOption("경영학과");
-  await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
+  await page.goto("/#courses");
   await page.goto("/#planner");
   const ai = page.getByRole("button", { name: "AI 수강 설계", exact: true });
   await ai.click();
@@ -22,13 +19,13 @@ test("모바일에서 편람 실분반 설계와 저장, 빈 시간 채우기 �
   await dialog.getByLabel("피할 시간").fill("월1,2");
   await go.click();
   await expect(dialog.getByText(/시간 겹침 없음/)).toBeVisible();
-  await expect(dialog.getByText(/BIZ\d+-\d+-\d+/).first()).toBeVisible();
+  await expect(dialog.getByText(/EEE\d+-\d+-\d+/).first()).toBeVisible();
   expect(
     await dialog.evaluate((el) => el.scrollWidth - el.clientWidth),
   ).toBeLessThan(4);
   await dialog.getByText("새 계획으로 저장").click();
   await page.reload();
-  await expect(page.getByText(/BIZ\d+-\d+-\d+/).first()).toBeVisible();
+  await expect(page.getByText(/EEE\d+-\d+-\d+/).first()).toBeVisible();
   await expect(
     page.getByText(/해당 학기 실제 분반 · 시간 겹침 없음/),
   ).toBeVisible();
@@ -63,10 +60,7 @@ test("기본 설정으로 2026년 2학기 실제 분반과 2027년 1학기 모�
   page,
 }) => {
   await page.goto("/");
-  await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("입학년도").selectOption("2026");
-  await page.getByLabel("학과 목록").selectOption("경영학과");
-  await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
+  await page.goto("/#courses");
   await page.goto("/#planner");
   await page.getByRole("button", { name: "AI 수강 설계", exact: true }).click();
   const d = page.getByRole("dialog");
@@ -116,10 +110,7 @@ test("미공개 학기에 붙여넣은 분반 목록 안에서만 충돌을 피�
   page,
 }) => {
   await page.goto("/");
-  await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("입학년도").selectOption("2026");
-  await page.getByLabel("학과 목록").selectOption("경영학과");
-  await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
+  await page.goto("/#courses");
   await page.goto("/#planner");
   await page.getByRole("button", { name: "AI 수강 설계", exact: true }).click();
   const d = page.getByRole("dialog");
@@ -129,12 +120,12 @@ test("미공개 학기에 붙여넣은 분반 목록 안에서만 충돌을 피�
   await d
     .getByLabel("표 붙여넣기")
     .fill(
-      "2027-1학기\tBIZ1101-01-00\t3\t신촌\t월1,2(수3)\n2027-1학기\tBIZ1101-02-00\t3\t신촌\t화3,4,5\n2027-1학기\tYCD1103-01-00\t3\t신촌\t수3,4,5",
+      "2027-1학기\tMAT1011-01-00\t3\t신촌\t월1,2(수3)\n2027-1학기\tMAT1011-02-00\t3\t신촌\t화3,4,5\n2027-1학기\tYCD1103-01-00\t3\t신촌\t수3,4,5",
     );
   await d.getByText("붙여넣은 분반 반영").click();
   await expect(d.getByText(/3분반을 읽었습니다/)).toBeVisible();
   await d.getByText("추천 계획 미리보기").click();
-  await expect(d.getByText(/BIZ1101-02-00/)).toBeVisible();
+  await expect(d.getByText(/MAT1011-02-00/)).toBeVisible();
   await expect(d.getByText(/YCD1103-01-00/)).toBeVisible();
-  await expect(d.getByText(/BIZ1101-01-00/)).toHaveCount(0);
+  await expect(d.getByText(/MAT1011-01-00/)).toHaveCount(0);
 });

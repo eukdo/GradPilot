@@ -24,7 +24,9 @@ import {
   type Notice,
 } from "@/lib/notices";
 import { YONSEI_LINKS } from "@/lib/yonsei-links";
-import { seoulNow, weekClasses, type ClassBlock } from "@/lib/today";
+import { DesktopTools, ServiceFinder } from "@/components/Desktop";
+import { diffNotices, readSeen, writeSeen, type Seen } from "@/lib/notice-watch";
+import { greeting, seoulNow, weekClasses, type ClassBlock } from "@/lib/today";
 import { activePlan, upcoming as upcomingTerms } from "@/lib/academic";
 import {
   DEFAULT_CAP,
@@ -99,14 +101,17 @@ function DeadlineList({
   );
 }
 
-export function NoticeRow({ n }: { n: Notice }) {
+export function NoticeRow({ n, mark }: { n: Notice; mark?: "새" | "수정" }) {
   const today = seoulToday();
   const next = nextDeadline(n, today);
   return (
     <li>
       <a href={n.url} target="_blank" rel="noreferrer" className="notice-row">
         <span className="notice-main">
-          <b>{n.title}</b>
+          <b>
+            {mark && <i className={"topic notice-mark" + (mark === "새" ? " new" : "")}>{mark}</i>}
+            {n.title}
+          </b>
           <small>
             {n.publisher} · {n.published.slice(5, 10).replace("-", ".")}
             {n.topics.slice(0, 2).map((t) => (
@@ -252,6 +257,8 @@ export function ServiceGrid({ compact = false }: { compact?: boolean }) {
     );
   return (
     <div className="stack">
+      <ServiceFinder />
+      <DesktopTools />
       {groups.map((g) => (
         <section className="panel" key={g}>
           <h2 className="service-head">{g}</h2>
@@ -269,8 +276,7 @@ export function ServiceGrid({ compact = false }: { compact?: boolean }) {
         </section>
       ))}
       <p className="muted small">
-        새 창에서 학교 공식 사이트가 열립니다. 로그인은 학교 화면에서 직접
-        하세요.
+        학교 공식 사이트가 열립니다. 로그인은 학교 화면에서 직접 하세요.
       </p>
     </div>
   );
@@ -289,7 +295,10 @@ export function Today({ data, go }: { data: Data; go: (i: number) => void }) {
           <p className="muted">
             {now.month}월 {now.date}일 {DAYS[now.weekday]}요일
           </p>
-          <h2>{name ? name + "님, " : ""}오늘도 연세에서 좋은 하루 보내세요</h2>
+          <h2>
+            {name ? name + "님, " : ""}
+            {greeting(now.hour)}
+          </h2>
         </div>
         <div className="row hero-stats">
           <button onClick={() => go(6)}>
@@ -359,6 +368,25 @@ export function Notices() {
   const { notices, loading, error, checked, refresh } = useNotices();
   const [topic, setTopic] = useState(""),
     [q, setQ] = useState("");
+  // New and changed notices since the last time this page was read.
+  const [seen, setSeen] = useState<Seen | null | undefined>(undefined);
+  useEffect(() => setSeen(readSeen()), []);
+  const diff = useMemo(
+    () => (seen === undefined ? null : diffNotices(seen, notices)),
+    [seen, notices],
+  );
+  const marks = useMemo(() => {
+    const m = new Map<string, "새" | "수정">();
+    if (diff && !diff.first) {
+      diff.added.forEach((n) => m.set(n.id, "새"));
+      diff.changed.forEach((n) => m.set(n.id, "수정"));
+    }
+    return m;
+  }, [diff]);
+  useEffect(() => {
+    // First visit: remember the current list without marking everything new.
+    if (diff?.first && notices.length) writeSeen(notices);
+  }, [diff, notices]);
   const shown = notices.filter(
     (n) =>
       (!topic || n.topics.includes(topic)) &&
@@ -385,6 +413,17 @@ export function Notices() {
         <div className="split notices-tools">
           <h2>학교 공지</h2>
           <div className="row">
+            {marks.size > 0 && (
+              <button
+                className="btn"
+                onClick={() => {
+                  writeSeen(notices);
+                  setSeen(readSeen());
+                }}
+              >
+                새 공지 {marks.size}개 모두 확인
+              </button>
+            )}
             {checked && (
               <span className="muted small">
                 {new Date(checked).toLocaleTimeString("ko-KR", {

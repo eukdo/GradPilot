@@ -1,11 +1,7 @@
 import { test, expect } from "@playwright/test";
 async function selectCurriculum(page: import("@playwright/test").Page) {
   await page.goto("/");
-  await page.getByText("학적 설정", { exact: true }).click();
-  await page.getByLabel("학과 및 전공").fill("전기전자공학부");
-  await page.getByLabel("입학년도").selectOption("2022");
-  await page.getByLabel("전공 유형").selectOption("단일전공 (NON-ABEEK)");
-  await page.getByRole("button", { name: "이수 내역 등록하기" }).click();
+  await page.goto("/#courses");
   await expect(page.getByText("총 0과목")).toBeVisible();
 }
 const csv =

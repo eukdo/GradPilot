@@ -1,0 +1,30 @@
+// Bridge exposed to the 막학기 page as window.yonseiDesktop.
+"use strict";
+
+const { contextBridge, ipcRenderer } = require("electron");
+const call = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
+
+contextBridge.exposeInMainWorld("yonseiDesktop", {
+  version: 2,
+  services: call("yonsei:services"),
+  open: call("yonsei:open"),
+  status: call("yonsei:status"),
+  signOut: call("yonsei:signOut"),
+  capture: call("yonsei:capture"),
+  savePdf: call("yonsei:savePdf"),
+  read: call("school:read"),
+  shuttleSearch: call("school:shuttleSearch"),
+  shuttleHistory: call("school:shuttleHistory"),
+  shuttleAct: call("school:shuttleAct"),
+  spaceSearch: call("school:spaceSearch"),
+  spacePrepare: call("school:spacePrepare"),
+  showWorker: call("school:showWorker"),
+  links: call("school:links"),
+  notify: call("app:notify"),
+  autoStart: call("app:autoStart"),
+  onCaptured: (cb) => {
+    const listener = (_e, data) => cb(data);
+    ipcRenderer.on("yonsei:captured", listener);
+    return () => ipcRenderer.removeListener("yonsei:captured", listener);
+  },
+});
