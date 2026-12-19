@@ -29,6 +29,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import PhoneApp from "@/components/PhoneApp";
+import CalendarSync from "@/components/CalendarSync";
 import { registerServiceWorker } from "@/lib/push";
 import { Today, Notices, Mileage, ServiceGrid } from "@/components/Campus";
 import { useWorkspace, type Workspace } from "@/lib/storage";
@@ -473,7 +474,14 @@ function Shell({ w }: { w: Workspace }) {
                     onClose={() => open("")}
                   />
                 ) : page === 3 ? (
-                  <Planner {...view} go={go} startAI={task === "ai"} />
+                  <>
+                    <Planner {...view} go={go} startAI={task === "ai"} />
+                    {w.client && (
+                      <div className="panel mt-5">
+                        <CalendarSync db={w.client} />
+                      </div>
+                    )}
+                  </>
                 ) : page === 4 ? (
                   <Simulator {...view} />
                 ) : archive ? (
@@ -543,6 +551,7 @@ function Shell({ w }: { w: Workspace }) {
               계정 · 백업 및 복원
             </button>
             {!window.yonseiDesktop && <PhoneApp db={w.client} />}
+            <CalendarSync db={w.client} />
           </div>
         </Modal>
       )}
