@@ -1,13 +1,16 @@
 "use client";
 // Desktop app only: while it runs in the tray, check school notices every
 // 30 minutes and raise a system notification for new 장학·수강·졸업·학적
-// notices and for deadlines that end tomorrow.
+// notices, for deadlines that end tomorrow, and for library books due
+// tomorrow (from the last 도서관 대출현황 read).
 import { useEffect } from "react";
 import { desktop } from "./desktop";
 import { seoulToday, upcoming, type Notice } from "./notices";
 import { worthAlert } from "./notice-watch";
+import { dueAlerts, savedLoans } from "./library";
 
 const KEY = "makhakgi.notices.alerted";
+const LOAN_KEY = "makhakgi.library.alerted";
 const EVERY = 30 * 60000;
 
 type Alerted = { ids: string[]; deadlines: string[] };
@@ -42,6 +45,12 @@ export function useDesktopAlerts() {
     if (!d?.notify) return;
     let stop = false;
     const check = async () => {
+      try {
+        const done = JSON.parse(localStorage.getItem(LOAN_KEY) || "[]");
+        const loans = dueAlerts(savedLoans(), seoulToday(), Array.isArray(done) ? done : []);
+        loans.out.forEach((a) => d.notify!(a.title, a.body));
+        localStorage.setItem(LOAN_KEY, JSON.stringify(loans.done));
+      } catch {}
       try {
         const r = await fetch("/api/notices");
         const body = await r.json();
