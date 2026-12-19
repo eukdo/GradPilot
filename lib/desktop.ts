@@ -84,8 +84,18 @@ export type YonseiDesktop = {
   }) => Promise<SearchResult>;
   showWorker?: () => Promise<void>;
   links?: () => Promise<Record<string, string>>;
-  notify?: (title: string, body?: string) => Promise<boolean>;
+  notify?: (title: string, body?: string, url?: string) => Promise<boolean>;
   autoStart?: (on?: boolean) => Promise<boolean>;
+  /** Get, or with a string change, the quick-launch shortcut ("" turns it off). */
+  shortcut?: (accelerator?: string) => Promise<ShortcutState>;
+  setTray?: (items: { label: string; url?: string }[]) => Promise<boolean>;
+  onNavigate?: (cb: (page: "notices" | "alerts") => void) => () => void;
+};
+export type ShortcutState = {
+  accelerator: string;
+  registered: boolean;
+  label: string;
+  error?: "invalid" | "taken";
 };
 
 declare global {
@@ -124,6 +134,16 @@ export function useDesktopCaptures(onArrive: () => void) {
       setCapture(c);
       onArrive();
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+}
+
+/** Tray menu items ask the app to open a page. */
+export function useDesktopNavigate(go: (page: "notices" | "alerts") => void) {
+  useEffect(() => {
+    const d = desktop();
+    if (!d?.onNavigate) return;
+    return d.onNavigate(go);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }

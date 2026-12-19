@@ -267,3 +267,127 @@ button.link {
   gap: 4px;
   line-height: 1.6;
 }
+/* ---------------------------------------------------------- deadline alerts */
+.desk-alerts .service-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.desk-alerts .service-head svg {
+  color: var(--primary);
+}
+.desk-alert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+.desk-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.desk-alerts .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.desk-alerts .chips button {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 13.5px;
+}
+.desk-alerts .chips button[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+.desk-add {
+  gap: 8px;
+}
+.desk-add input:first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.desk-deadlines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.desk-deadlines li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  min-width: 0;
+}
+.desk-deadlines li:last-child {
+  border-bottom: 0;
+}
+.desk-deadlines .grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.desk-deadlines a.grow:hover {
+  color: var(--accent);
+}
+.desk-dday {
+  flex: none;
+  min-width: 52px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+}
+.desk-dday.past {
+  color: var(--muted);
+}
+.desk-kind {
+  flex: none;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--soft, var(--line));
+  color: var(--muted);
+}
+.desk-deadlines .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+.desk-shortcut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.desk-keys {
+  min-width: 140px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.desk-keys.recording {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.desk-warn {
+  color: var(--danger);
+}
+.desk-alert-grid > .stack {
+  gap: 10px;
+  align-content: start;
+}
+.desk-alert-grid .desk-label:not(:first-child) {
+  margin-top: 8px;
+}
