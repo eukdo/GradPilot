@@ -267,6 +267,50 @@ button.link {
   gap: 4px;
   line-height: 1.6;
 }
+
+.lib-rooms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.lib-rooms li {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+.lib-rooms b {
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+.lib-rooms li.busy b {
+  color: #c27a00;
+}
+.lib-rooms li.full b {
+  color: #c2410c;
+}
+.lib-rooms li.busy .lib-bar span {
+  background: #c27a00;
+}
+.lib-rooms li.full .lib-bar span {
+  background: #c2410c;
+}
+.lib-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+.lib-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.6;
+}
 /* ---------------------------------------------------------- deadline alerts */
 .desk-alerts .service-head {
   display: flex;
@@ -312,8 +356,6 @@ button.link {
   min-width: 0;
 }
 .desk-deadlines {
-
-.lib-rooms {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -392,41 +434,4 @@ button.link {
 }
 .desk-alert-grid .desk-label:not(:first-child) {
   margin-top: 8px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 10px;
-}
-.lib-rooms li {
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  padding: 10px 12px;
-  display: grid;
-  gap: 8px;
-}
-.lib-rooms b {
-  font-size: 1.15rem;
-  color: var(--accent);
-}
-.lib-rooms li.busy b {
-  color: #c27a00;
-}
-.lib-rooms li.full b {
-  color: #c2410c;
-}
-.lib-rooms li.busy .lib-bar span {
-  background: #c27a00;
-}
-.lib-rooms li.full .lib-bar span {
-  background: #c2410c;
-}
-.lib-bar {
-  height: 6px;
-  border-radius: 99px;
-  background: var(--line);
-  overflow: hidden;
-}
-.lib-bar span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  opacity: 0.6;
 }
