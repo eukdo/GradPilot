@@ -752,7 +752,7 @@ export function Explore({
   const [field, setField] = useState("");
   const [hide, setHide] = useState(false);
   // 강의평 태그·동강 필터, and the paste dialog (null: no course chosen yet).
-  const [style, setStyle] = useState("");
+  const [style, setStyle] = useState<string[]>([]);
   const [paste, setPaste] = useState<Subject | null>();
   const tagged = d.reviewTags ?? {};
   const styles: Record<string, (code: string) => boolean> = {
@@ -763,8 +763,12 @@ export function Explore({
       const v = videoInfo(code);
       return v.full || v.blended || !!tagged[code]?.video;
     },
-    "출석 체크 없음": (code) => tagged[code]?.attendance === "반영안함",
     "과제 없음": (code) => tagged[code]?.homework === "없음",
+    "팀플 없음": (code) => tagged[code]?.team === "없음",
+    "출석 체크 없음": (code) => tagged[code]?.attendance === "반영안함",
+    "시험 한 번 이하": (code) =>
+      tagged[code]?.exams === "없음" || tagged[code]?.exams === "한 번",
+    "학점 너그러움": (code) => tagged[code]?.grading === "너그러움",
     "강의평 태그 있음": (code) => !!tagged[code],
   };
   const rank = useMemo(
@@ -854,7 +858,7 @@ export function Explore({
         c.offered?.includes(term) ||
         offeredTerms(c.code).has("2026-" + term)) &&
       (!dept || disciplines(c) === dept) &&
-      (!style || (!!c.code && styles[style]?.(c.code))),
+      style.every((k) => !!c.code && styles[k]?.(c.code)),
   );
   if (q.trim() || rank)
     rows.sort((a, b) => {
@@ -890,7 +894,7 @@ export function Explore({
     setArea("");
     setField("");
     setHide(false);
-    setStyle("");
+    setStyle([]);
   };
   const next = useMemo(() => nextSemester(d, p), [d, p]);
   if (browse) return <History data={d} save={save} picker={pickSubject} />;
@@ -948,6 +952,34 @@ export function Explore({
             </button>
           ))}
         </div>
+        <div
+          className="row wrap catalog-groups tag-filters"
+          role="group"
+          aria-label="수업 스타일 태그"
+        >
+          <span className="muted">태그</span>
+          {Object.entries(styles).map(([key, check]) => {
+            const on = style.includes(key);
+            return (
+              <button
+                type="button"
+                key={key}
+                aria-pressed={on}
+                onClick={() => {
+                  showMore(40);
+                  setStyle(
+                    on ? style.filter((x) => x !== key) : [...style, key],
+                  );
+                }}
+              >
+                {key}{" "}
+                <span>
+                  {subjects.filter((c) => !!c.code && check(c.code)).length}
+                </span>
+              </button>
+            );
+          })}
+        </div>
         <div className="row wrap filters">
           <label className="search-field grow">
             <Search size={16} />
@@ -1001,21 +1033,6 @@ export function Explore({
             {(program ? programFields : fields).map((f) => (
               <option key={f} value={f}>
                 {f} 관련순
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="수업 스타일"
-            value={style}
-            onChange={(e) => {
-              showMore(40);
-              setStyle(e.target.value);
-            }}
-          >
-            <option value="">수업 스타일 전체</option>
-            {Object.keys(styles).map((k) => (
-              <option key={k} value={k}>
-                {k}
               </option>
             ))}
           </select>

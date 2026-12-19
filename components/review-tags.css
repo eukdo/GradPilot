@@ -75,3 +75,8 @@
   align-items: center;
   gap: 6px 10px;
 }
+.tag-filters > .muted {
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: 2px;
+}

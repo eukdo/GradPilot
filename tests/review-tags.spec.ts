@@ -42,17 +42,27 @@ test("붙여 넣은 강의평으로 과목에 태그를 달고 꿀강·동강으
   await dlg.getByRole("button", { name: "태그 저장" }).click();
   await expect(dlg).toBeHidden();
 
-  await page.getByLabel("수업 스타일").selectOption("꿀강");
+  const tags = page.getByRole("group", { name: "수업 스타일 태그" });
+  const tag = (name: string) =>
+    tags.getByRole("button", { name: new RegExp("^" + name + " \\d") });
+  await tag("꿀강").click();
   await expect(page.getByText("검색 결과 1개")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: /기독교와세계문화/ }),
   ).toBeVisible();
-  // 동강 comes from the 2026 강의유형 tables, with no review needed.
-  await page.getByLabel("수업 스타일").selectOption("동강");
+  // Tags combine: every selected tag must match.
+  await tag("동강").click();
+  await tag("출석 체크 없음").click();
+  await expect(page.getByText("검색 결과 1개")).toBeVisible();
+  await tag("과제 많음|학점 너그러움").click();
+  await expect(page.getByText("검색 결과 1개")).toBeVisible();
+  // 동강 alone comes from the 2026 강의유형 tables, with no review needed.
+  for (const name of ["꿀강", "출석 체크 없음", "학점 너그러움"])
+    await tag(name).click();
   await expect(page.getByRole("heading", { name: /YCS1009/ })).toBeVisible();
 
   // Tags survive a reload (saved with the rest of the record).
   await page.reload();
-  await page.getByLabel("수업 스타일").selectOption("강의평 태그 있음");
+  await tag("강의평 태그 있음").click();
   await expect(page.getByText("검색 결과 1개")).toBeVisible();
 });
