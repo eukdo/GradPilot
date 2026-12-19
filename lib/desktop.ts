@@ -71,6 +71,7 @@ export type YonseiDesktop = {
   signOut: () => Promise<SchoolStatus>;
   capture: () => Promise<SchoolCapture | null>;
   savePdf: () => Promise<string | null>;
+  print?: () => Promise<boolean>;
   onCaptured: (cb: (c: SchoolCapture) => void) => () => void;
   read?: (route: BriefingRoute) => Promise<SchoolSection>;
   /** LearnUs deadlines read in a hidden window; never shows a login page. */

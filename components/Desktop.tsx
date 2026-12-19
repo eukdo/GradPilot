@@ -10,16 +10,18 @@ import {
   ClipboardCheck,
   Copy,
   DoorOpen,
-  Download,
   ExternalLink,
   FileText,
   Library as LibraryIcon,
   LogIn,
   LogOut,
   MonitorDown,
+  Plus,
+  Printer,
   RefreshCw,
   Search,
   Sunrise,
+  Trash2,
 } from "lucide-react";
 import {
   desktop,
@@ -39,6 +41,8 @@ import {
 } from "@/lib/attendance";
 import { findServices, PORTAL, PORTAL_SERVICES } from "@/lib/yonsei-services";
 import { useNotices } from "@/lib/use-notices";
+import { CERT_TYPES, readLog, writeLog, type CertEntry, type CertKind } from "@/lib/cert-log";
+import { uid } from "@/lib/types";
 import { daysUntil, seoulToday, upcoming } from "@/lib/notices";
 import { dueText, leftText, normalizeTasks, openTasks, saveLearnUs } from "@/lib/learnus";
 import { dLabel } from "@/lib/deadline-alerts";
@@ -968,39 +972,129 @@ function Attendance() {
 // ---------------------------------------------------------------- certificate
 function Certificate() {
   const [msg, setMsg] = useState("");
+  const [log, setLog] = useState<CertEntry[]>([]);
+  const [form, setForm] = useState<Omit<CertEntry, "id">>({
+    date: seoulToday(),
+    type: CERT_TYPES[0],
+    lang: "국문",
+    kind: "무료 출력",
+    copies: 1,
+    to: "",
+  });
+  useEffect(() => setLog(readLog()), []);
+  const save = (next: CertEntry[]) => {
+    writeLog(next);
+    setLog(readLog());
+  };
   return (
     <section className="panel stack">
-      <div>
-        <h2 className="service-head">증명서 발급</h2>
-        <ol className="desk-steps small">
-          <li>포털을 열고 인터넷증명서 → 인터넷즉시발급으로 들어가요.</li>
-          <li>증명서 종류·언어를 고르고 학교 화면의 발급(프린터 출력) 버튼을 직접 눌러요.</li>
-          <li>
-            종이로 뽑으려면 학교 출력 프로그램(ReportX)으로 프린터에 바로 인쇄해요. 화면에
-            뜬 문서는 학교 창 메뉴의 &apos;PDF로 저장&apos;으로 보관할 수 있어요.
-          </li>
-        </ol>
-        <p className="muted small">
-          학교 출력 프로그램은 PDF 프린터로 저장하는 것을 막아 두었어요. 막학기는 그 제한을
-          풀지 않아요. 제출용 PDF가 필요하면 포털의 유료 전자증명서(원본 확인 가능)를 쓰세요.
-          무료 출력물을 저장한 파일은 전자증명서와 다릅니다.
-        </p>
-      </div>
-      <div className="row wrap">
-        <button className="btn primary" onClick={() => desktop()?.open("certificate")}>
-          <LogIn /> 포털에서 증명서 열기
-        </button>
-        <button
-          className="btn"
-          onClick={async () => {
-            const p = await desktop()?.savePdf();
-            setMsg(p ? `저장했어요: ${p}` : "");
-          }}
-        >
-          <Download /> 마지막 학교 창 PDF로 저장
-        </button>
+      <h2 className="service-head">증명서 발급</h2>
+      <div className="desk-certs">
+        <div className="desk-cert">
+          <b>무료 인터넷즉시발급 · 종이</b>
+          <ol className="desk-steps small">
+            <li>포털 → 인터넷증명서 → 인터넷즉시발급으로 들어가요.</li>
+            <li>증명서 종류·언어를 고르고 학교 화면의 프린터 출력을 직접 눌러요.</li>
+            <li>학교 출력 프로그램(ReportX) 창에서 프린터를 골라 바로 인쇄해요.</li>
+          </ol>
+          <div className="row wrap">
+            <button className="btn primary" onClick={() => desktop()?.open("certificate", "인터넷증명서")}>
+              <LogIn /> 무료 발급 열기
+            </button>
+            <button
+              className="btn"
+              onClick={async () => {
+                const ok = await desktop()?.print?.();
+                setMsg(ok ? "" : "먼저 증명서 화면을 학교 창에서 열어 주세요.");
+              }}
+            >
+              <Printer /> 학교 창 인쇄
+            </button>
+          </div>
+        </div>
+        <div className="desk-cert">
+          <b>전자증명서 · 제출용 PDF (유료)</b>
+          <ol className="desk-steps small">
+            <li>포털 → 인터넷증명서에서 전자증명서 발급 메뉴로 들어가요.</li>
+            <li>결제 후 받은 PDF는 제출처가 원본 확인을 할 수 있어요.</li>
+            <li>메일·온라인 제출이 필요하면 이쪽을 쓰세요.</li>
+          </ol>
+          <div className="row wrap">
+            <button className="btn primary" onClick={() => desktop()?.open("certificate", "전자증명서")}>
+              <FileText /> 전자증명서 열기
+            </button>
+          </div>
+        </div>
       </div>
       {msg && <p className="muted small">{msg}</p>}
+
+      <div className="desk-brief">
+        <b>발급 기록</b>
+        <p className="muted small">언제 어떤 증명서를 어디에 냈는지 메모해 두세요. 이 PC에만 저장돼요.</p>
+        <form
+          className="row wrap desk-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            save([{ ...form, id: uid() }, ...log]);
+            setForm({ ...form, to: "" });
+          }}
+        >
+          <label>
+            날짜
+            <input type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+          </label>
+          <label>
+            종류
+            <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })}>
+              {CERT_TYPES.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            언어
+            <select value={form.lang} onChange={(e) => setForm({ ...form, lang: e.target.value as CertEntry["lang"] })}>
+              <option>국문</option>
+              <option>영문</option>
+            </select>
+          </label>
+          <label>
+            방식
+            <select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value as CertKind })}>
+              <option>무료 출력</option>
+              <option>전자증명서</option>
+            </select>
+          </label>
+          <label>
+            부수
+            <input type="number" min={1} max={20} value={form.copies} onChange={(e) => setForm({ ...form, copies: Math.max(1, +e.target.value || 1) })} />
+          </label>
+          <label className="desk-grow">
+            제출처·메모
+            <input placeholder="예: OO기업 서류전형" maxLength={60} value={form.to} onChange={(e) => setForm({ ...form, to: e.target.value })} />
+          </label>
+          <button className="btn primary">
+            <Plus /> 기록
+          </button>
+        </form>
+        {log.length ? (
+          <ul className="desk-flagged">
+            {log.map((x) => (
+              <li key={x.id}>
+                <span className="desk-count">{x.date.slice(2).replace(/-/g, ".")}</span>
+                <span className="desk-row">
+                  {x.type} · {x.lang} · {x.kind} · {x.copies}부{x.to ? " · " + x.to : ""}
+                </span>
+                <button className="icon-btn" aria-label="기록 삭제" onClick={() => save(log.filter((y) => y.id !== x.id))}>
+                  <Trash2 />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted small">아직 기록이 없어요.</p>
+        )}
+      </div>
     </section>
   );
 }
