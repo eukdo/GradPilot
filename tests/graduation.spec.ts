@@ -91,6 +91,13 @@ const notices = [
     },
   ),
   n("3", "OO장학회 신입생 장학금 안내", "2026-12-16 10:00"),
+  n("5", "2027년 북한배경대학생 장학생 선발 안내", "2026-12-18 09:00"),
+  ee(
+    "486500",
+    "[한국전력] 2027 보훈특별채용 공고",
+    "2026-12-15 00:00",
+    "ee-career",
+  ),
   n(
     "4",
     "2027년 2월 학부 졸업신청 최종 확인 및 변경 안내",
@@ -198,10 +205,18 @@ test("졸업 체크리스트, 장학금 필터, 취업·진로", async ({ page }
   ).toBeVisible();
   await expect(page.getByText("미래캠퍼스 대학배정")).toHaveCount(0);
   await page
-    .getByRole("button", { name: /조건 안 맞는 공지 2개 보기/ })
+    .getByRole("button", { name: /조건 안 맞는 공지 3개 보기/ })
     .click();
   await expect(page.getByText("미래캠퍼스(원주) 대상")).toBeVisible();
+  await expect(page.getByText("북한이탈주민 대상")).toBeVisible();
   await page.getByRole("button", { name: "조건 안 맞는 공지 숨기기" }).click();
+  await expect(page.getByText(/북한배경대학생/)).toHaveCount(0);
+  // 해당한다고 켜면 그 대상 공지가 다시 보인다.
+  await page.getByText("내 해당 사항").click();
+  await page.getByRole("button", { name: "북한이탈주민" }).click();
+  await expect(page.getByText(/북한배경대학생/)).toBeVisible();
+  await page.getByRole("button", { name: "북한이탈주민" }).click();
+  await expect(page.getByText(/북한배경대학생/)).toHaveCount(0);
   if (process.env.SHOTS)
     await page.screenshot({
       path: process.env.SHOTS + "/scholarships.png",
@@ -212,6 +227,10 @@ test("졸업 체크리스트, 장학금 필터, 취업·진로", async ({ page }
     page.getByText(
       "[RIST] 2026년 하반기 포항산업연구원(RIST) 수시 채용(~1/18)",
     ),
+  ).toBeVisible();
+  await expect(page.getByText(/보훈특별채용/)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /조건 안 맞는 공지 1개 보기/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: /^인턴/ }).click();
   await expect(page.getByText(/NAVER 동계 인턴십/)).toBeVisible();

@@ -11,6 +11,8 @@ export type Me = {
   grade: number;
   /** 이번이나 다음 학기에 졸업하는가 */
   graduating: boolean;
+  /** 내가 해당하는 특별 대상(기본은 없음). 여기 없는 대상 전용 공지는 숨긴다. */
+  traits?: Trait[];
 };
 export type Fit = "맞음" | "확인 필요" | "제외";
 export type Verdict = { fit: Fit; reasons: string[] };
@@ -51,6 +53,97 @@ const NOT_GRADUATING =
   /졸업\s*예정자\s*(는\s*)?(제외|불가|신청\s*불가)|졸업\s*학기\s*(재학생\s*)?(제외|불가)|잔여\s*학기\s*\d|남은\s*학기|(\d)\s*학기\s*이상\s*(남은|잔여|재학\s*예정)|의무\s*재학/;
 const GRADUATING_OK = /졸업\s*예정자|4학년|고학년|졸업반/;
 
+/**
+ * 특정 배경을 가진 학생만 받는 장학·채용. 사용자가 "해당"으로 켜지 않은
+ * 대상 전용 공지는 제외한다. 제목에 나오거나, 본문에서 "대상·한함·만·자격"
+ * 과 함께 나와야 전용으로 본다. 본문에 그냥 나오면(우대 등) 꼬리표만 단다.
+ */
+export const TRAITS = [
+  {
+    id: "북한이탈",
+    label: "북한이탈주민",
+    re: /북한\s*(이탈|배경|출신)|탈북|새터민|남북하나재단|하나원/,
+  },
+  { id: "다문화", label: "다문화가정", re: /다문화|이주\s*배경|중도\s*입국/ },
+  {
+    id: "외국인",
+    label: "외국인 유학생·재외국민",
+    re: /외국인\s*(유학생|학생|전형|대상|재학생)|(?<!해외\s*)유학생|재외\s*(국민|동포)|외국\s*국적|international\s*students?/i,
+  },
+  {
+    id: "장애",
+    label: "장애 학생",
+    re: /장애\s*(인|학생|대학생|청년)|장애인|중증\s*장애/,
+  },
+  {
+    id: "보훈",
+    label: "국가유공자·보훈 가족",
+    re: /국가\s*유공자|보훈|(독립|민주)\s*유공자|유공자\s*(자녀|후손|가족)|참전\s*용사/,
+  },
+  {
+    id: "농어촌",
+    label: "농어촌·도서벽지 출신",
+    re: /농어촌|도서\s*벽지|농(업|어업)인\s*자녀|어업인\s*자녀|농협\s*장학/,
+  },
+  {
+    id: "가정",
+    label: "한부모·조손·자립준비청년",
+    re: /한부모|조손|아동\s*(복지|양육)\s*시설|보호\s*종료|자립\s*준비\s*청년|가정\s*위탁|보육원/,
+  },
+  {
+    id: "저소득",
+    label: "기초·차상위 등 저소득",
+    re: /기초\s*(생활)?\s*수급|차상위|저소득/,
+  },
+  {
+    id: "여학생",
+    label: "여학생",
+    re: /여학생|여대생|여성\s*(공학도|공학인|과학기술인|인재|엔지니어|리더|전용|대상)|WISET|여성공학/,
+  },
+  {
+    id: "특기자",
+    label: "체육·예체능 특기자",
+    re: /체육\s*특기자|운동\s*선수|학생\s*선수|예체능\s*특기/,
+  },
+] as const;
+export type Trait = (typeof TRAITS)[number]["id"];
+
+// "다문화 아동 멘토 모집"처럼 그 대상을 돕는 활동은 누구나 할 수 있다.
+const HELPER =
+  /멘토|멘토링|튜터|튜터링|도우미|버디|서포터|봉사|교육\s*기부|학습\s*지원단/;
+// 출신 지역을 따지는 장학(향토·지역 인재). 고향을 모르니 확인 필요로 둔다.
+const HOMETOWN =
+  /향토|지역\s*인재|(시|군|구|도)민\s*장학|(시|군|구)\s*출신|출신\s*(학생|대학생)|거주\s*(대학생|학생)|(시|군)\s*(인재|장학)\s*(육성|재단|회)/;
+
+function onlyFor(
+  n: Notice,
+  me: Me,
+): { out?: string; notes: string[] } {
+  const notes: string[] = [];
+  const mine = new Set<string>(me.traits ?? []);
+  const helper = HELPER.test(n.title);
+  for (const t of TRAITS) {
+    if (mine.has(t.id)) continue;
+    const m = n.title.match(t.re);
+    const word = m?.[0] ?? n.excerpt.match(t.re)?.[0];
+    if (!word) continue;
+    if (helper) continue;
+    if (m) return { out: t.label + " 대상", notes };
+    // 본문: "북한이탈주민 대학생 대상", "장애인에 한함", "자격: ... 장애인" 등
+    const i = n.excerpt.indexOf(word);
+    const around = n.excerpt.slice(Math.max(0, i - 25), i + word.length + 25);
+    if (
+      /대상|한함|한하여|한해|에\s*한|만\s*(신청|지원|가능)|자격|전형|전용/.test(
+        around,
+      ) &&
+      !/우대|가산|우선|포함|가점/.test(around)
+    )
+      return { out: t.label + " 대상", notes };
+    notes.push(t.label + " 우대");
+  }
+  return { notes };
+}
+
 function gradeWords(text: string): number[] | undefined {
   const range = text.match(/([1-4])\s*(?:학년)?\s*[~∼～-]\s*([1-4])\s*학년/);
   if (range) {
@@ -86,6 +179,8 @@ export function scholarshipFit(n: Notice, me: Me): Verdict {
   if (GRAD_ONLY.test(n.title) && !UNDERGRAD.test(text))
     return out("대학원생 대상");
   if (FRESHMEN.test(text)) return out("신입생 대상");
+  const special = onlyFor(n, me);
+  if (special.out) return out(special.out);
   if (me.graduating && NOT_GRADUATING.test(text))
     return out("졸업 예정자는 신청할 수 없음");
   const grades = gradeWords(text);
@@ -109,6 +204,11 @@ export function scholarshipFit(n: Notice, me: Me): Verdict {
     fit = "맞음";
     why.push("전체 학생 대상으로 보임");
   }
+  if (HOMETOWN.test(text)) {
+    fit = "확인 필요";
+    why.push("출신·거주 지역 조건");
+  }
+  why.push(...special.notes);
   if (grades) why.push(grades.join("·") + "학년");
   if (me.graduating && GRADUATING_OK.test(text)) why.push("졸업 예정자 가능");
   if (/평점|평량|GPA|성적\s*\d/.test(text)) why.push("성적 기준 있음");
@@ -138,4 +238,35 @@ export function careerRelevant(n: Notice) {
     : ENGINEERING.test(n.title + " " + n.excerpt)
       ? 1
       : 0;
+}
+
+const EXPERIENCED =
+  /경력\s*(직|사원|채용|자|\d+\s*년)|(\d+)\s*년\s*이상\s*(경력|근무)/;
+const HIGH_SCHOOL = /고졸|특성화고|마이스터고|고등학교\s*졸업자/;
+
+/** 취업·진로 공지가 나에게 맞는지. 장학처럼 확실히 안 맞는 것만 제외한다. */
+export function careerFit(n: Notice, me: Me): Verdict {
+  const text = n.title + " " + n.excerpt;
+  const out = (r: string): Verdict => ({ fit: "제외", reasons: [r] });
+  if (WONJU.test(n.url + text)) return out("미래캠퍼스(원주) 대상");
+  if (GRAD_ONLY.test(n.title) && !UNDERGRAD.test(text))
+    return out("대학원생 대상");
+  if (FRESHMEN.test(text)) return out("신입생 대상");
+  if (HIGH_SCHOOL.test(n.title)) return out("고졸 대상");
+  if (EXPERIENCED.test(n.title) && !/신입|인턴/.test(n.title))
+    return out("경력직 채용");
+  const special = onlyFor(n, me);
+  if (special.out) return out(special.out);
+  const grades = gradeWords(text);
+  if (grades && !grades.includes(me.grade)) {
+    if (!(me.graduating && GRADUATING_OK.test(text)))
+      return out(grades.join("·") + "학년 대상");
+  }
+  const why = [...special.notes];
+  let fit: Fit = "맞음";
+  if (OTHER_FIELD.test(text) && !ENGINEERING.test(text) && !n.board) {
+    fit = "확인 필요";
+    why.push("다른 전공 대상일 수 있음");
+  }
+  return { fit, reasons: why };
 }
