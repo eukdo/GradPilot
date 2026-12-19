@@ -13,6 +13,7 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Library as LibraryIcon,
   LogIn,
   LogOut,
   MonitorDown,
@@ -39,11 +40,13 @@ import {
 import { findServices, PORTAL, PORTAL_SERVICES } from "@/lib/yonsei-services";
 import { useNotices } from "@/lib/use-notices";
 import { seoulToday, upcoming } from "@/lib/notices";
+import { dueLabel, readLoans, readSeatRooms, saveLoans } from "@/lib/library";
 import "./desktop.css";
 
 const TABS = [
   ["brief", "오늘 브리핑", Sunrise],
   ["shuttle", "셔틀", Bus],
+  ["library", "도서관", LibraryIcon],
   ["space", "공간대관", DoorOpen],
   ["attendance", "출결", ClipboardCheck],
   ["certificate", "증명서", FileText],
@@ -125,7 +128,7 @@ export function DesktopTools() {
           <b>데스크톱 앱에서 더 많은 기능을 쓸 수 있어요</b>
           <p className="muted small">
             막학기 데스크톱 앱에서는 포털에 한 번 로그인하면 오늘 브리핑, 셔틀
-            검색·예약, 공간대관 신청서 채우기, 전자출결 정리, 증명서 저장이 켜져요.
+            검색·예약, 도서관 좌석·대출 현황, 공간대관 신청서 채우기, 전자출결 정리, 증명서 저장이 켜져요.
           </p>
         </div>
       </div>
@@ -151,6 +154,8 @@ export function DesktopTools() {
         <Briefing />
       ) : tab === "shuttle" ? (
         <Shuttle />
+      ) : tab === "library" ? (
+        <Library />
       ) : tab === "space" ? (
         <Space />
       ) : tab === "attendance" ? (
@@ -422,6 +427,143 @@ function AttendanceRows({ rows }: { rows: SchoolRow[] }) {
         </span>
       ))}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- library
+function Library() {
+  const [seats, setSeats] = useState<SchoolSection | null>(null);
+  const [loans, setLoans] = useState<SchoolSection | null>(null);
+  const [busy, setBusy] = useState<"" | "seats" | "loans">("");
+  const [auto, setAuto] = useState(false);
+  const [readAt, setReadAt] = useState("");
+
+  const read = useCallback(async (which: "seats" | "loans") => {
+    const d = desktop();
+    if (!d?.read) return;
+    setBusy(which);
+    try {
+      const res = await d.read(which === "seats" ? "library_seats" : "library_loans");
+      if (which === "seats") {
+        setSeats(res);
+        setReadAt(new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Seoul" }));
+      } else {
+        setLoans(res);
+        if (res.state === "ok") saveLoans(readLoans(res.rows ?? [], seoulToday()));
+      }
+    } catch (e) {
+      (which === "seats" ? setSeats : setLoans)({ state: "error", text: String(e) });
+    }
+    setBusy("");
+  }, []);
+
+  useEffect(() => {
+    if (!auto) return;
+    const id = setInterval(() => read("seats"), 60000);
+    return () => clearInterval(id);
+  }, [auto, read]);
+
+  const rooms = seats?.state === "ok" ? readSeatRooms(seats.rows ?? [], seats.text) : [];
+  const books = loans?.state === "ok" ? readLoans(loans.rows ?? [], seoulToday()) : [];
+
+  return (
+    <section className="panel stack">
+      <div className="split wrap">
+        <div>
+          <h2 className="service-head">도서관 좌석·대출</h2>
+          <p className="muted small">
+            도서관 화면을 읽기만 해요. 좌석 배정·반납 연장은 도서관 창에서 직접 하세요.
+            대출 목록은 반납 하루 전 알림을 위해 책 제목과 반납일만 이 PC에 남겨요.
+          </p>
+        </div>
+        <button className="btn" onClick={() => desktop()?.open("library")}>
+          <ExternalLink /> 도서관 열기
+        </button>
+      </div>
+
+      <div className="desk-brief">
+        <div className="split wrap">
+          <b>열람실 좌석 {readAt && <span className="muted small">{readAt} 기준</span>}</b>
+          <div className="row wrap">
+            <label className="row small desk-check">
+              <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+              1분마다 새로고침
+            </label>
+            <button className="btn" disabled={!!busy} onClick={() => read("seats")}>
+              <RefreshCw /> {busy === "seats" ? "읽는 중…" : seats ? "다시 읽기" : "읽기"}
+            </button>
+            <button className="btn" onClick={() => desktop()?.open("librarySeats")}>
+              좌석 배정 화면
+            </button>
+          </div>
+        </div>
+        {!seats ? null : stateText(seats) ? (
+          <p className="muted small">{stateText(seats)}</p>
+        ) : rooms.length ? (
+          <ul className="lib-rooms">
+            {rooms.map((r) => {
+              const pct = Math.round((r.used / r.total) * 100);
+              return (
+                <li key={r.name} className={r.free === 0 ? "full" : pct >= 85 ? "busy" : ""}>
+                  <div className="split">
+                    <span>{r.name}</span>
+                    <span>
+                      <b>{r.free}</b>
+                      <span className="muted small"> / {r.total}석 남음</span>
+                    </span>
+                  </div>
+                  <div className="lib-bar" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${r.name} 사용률`}>
+                    <span style={{ width: pct + "%" }} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <>
+            <p className="muted small">열람실 표를 알아보지 못했어요. 읽어 온 화면을 그대로 보여 드려요.</p>
+            <Rows rows={seats.rows ?? []} limit={12} />
+          </>
+        )}
+      </div>
+
+      <div className="desk-brief">
+        <div className="split wrap">
+          <b>내 대출</b>
+          <button className="btn" disabled={!!busy} onClick={() => read("loans")}>
+            <RefreshCw /> {busy === "loans" ? "읽는 중…" : loans ? "다시 읽기" : "읽기"}
+          </button>
+        </div>
+        {!loans ? null : stateText(loans) ? (
+          <p className="muted small">{stateText(loans)}</p>
+        ) : books.length ? (
+          <ul className="desk-list">
+            {books.map((b, i) => (
+              <li key={i}>
+                <span className={"desk-count" + (b.left !== null && b.left <= 1 ? " s-결석" : b.left !== null && b.left <= 3 ? " s-지각" : "")}>
+                  {dueLabel(b.left)}
+                </span>{" "}
+                {b.title}{" "}
+                <span className="muted small">
+                  {b.due.slice(5).replace("-", "/")} 반납{b.renewals ? ` · 연장 ${b.renewals}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (loans.rows ?? []).length ? (
+          <Rows rows={loans.rows ?? []} />
+        ) : (
+          <p className="muted small">빌린 책이 없어요.</p>
+        )}
+        {loans?.state === "ok" && loans.url && (
+          <div className="row">
+            <button className="btn" onClick={() => desktop()?.open(loans.url!, "대출현황")}>
+              <ExternalLink /> 연장하러 가기
+            </button>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
