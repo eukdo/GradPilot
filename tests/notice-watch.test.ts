@@ -34,11 +34,11 @@ import { alertsFor } from "@/lib/use-desktop-alerts";
 describe("alertsFor", () => {
   it("stays quiet on the first run and alerts new study notices later", () => {
     const a = n("1", "장학 신청", ["장학"]);
-    const first = alertsFor([a], null, "2026-12-18");
+    const first = alertsFor([a], null);
     expect(first.out).toEqual([]);
     const b = n("2", "수강 정정 안내", ["수강"]);
     const c = n("3", "채용 설명회", ["취업·창업"]);
-    const later = alertsFor([a, b, c], first.next, "2026-12-18");
+    const later = alertsFor([a, b, c], first.next);
     expect(later.out.map((x) => x.body)).toEqual(["수강 정정 안내"]);
   });
 });
