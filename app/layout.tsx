@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./brand.css";
+import { NoticeReaderHost } from "@/components/NoticeReader";
 const pretendard = localFont({
   src: "../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2",
   weight: "45 920",
@@ -36,6 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           }}
         />
         {children}
+        <NoticeReaderHost />
       </body>
     </html>
   );

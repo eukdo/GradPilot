@@ -1,7 +1,24 @@
 import { seoulNow } from "./today";
 
-/** One weekday timetable of the 신촌 ↔ 국제캠퍼스 shuttle. */
+export type ShuttleRoute = "국제캠" | "무악";
+export type ShuttleStop = "신촌" | "국제" | "무악학사" | "우정원" | "백양누리";
+
+/** The departure choices the widget offers; 무악학사 also lists 우정원 trips. */
+export const SHUTTLE_FROM: {
+  key: string;
+  label: string;
+  route: ShuttleRoute;
+  stops: ShuttleStop[];
+}[] = [
+  { key: "신촌", label: "신촌 → 국제", route: "국제캠", stops: ["신촌"] },
+  { key: "국제", label: "국제 → 신촌", route: "국제캠", stops: ["국제"] },
+  { key: "무악", label: "무악 → 백양누리", route: "무악", stops: ["무악학사", "우정원"] },
+  { key: "백양누리", label: "백양누리 → 무악", route: "무악", stops: ["백양누리"] },
+];
+
+/** One weekday timetable of a shuttle route. */
 export type ShuttleSchedule = {
+  route: ShuttleRoute;
   label: string;
   /** Inclusive, Korea time, YYYY-MM-DD. */
   from: string;
@@ -9,8 +26,8 @@ export type ShuttleSchedule = {
   source: string;
   /** Shown under the times when part of the timetable could not be checked. */
   note?: string;
-  /** Departure times "HH:MM" from each campus. */
-  departures: { 신촌: string[]; 국제: string[] };
+  /** Departure times "HH:MM" from each stop. */
+  departures: Partial<Record<ShuttleStop, string[]>>;
 };
 
 /**
@@ -24,6 +41,7 @@ export type ShuttleSchedule = {
  */
 export const SHUTTLES: ShuttleSchedule[] = [
   {
+    route: "국제캠",
     label: "2026학년도 2학기",
     from: "2026-09-01",
     until: "2026-12-21",
@@ -44,6 +62,7 @@ export const SHUTTLES: ShuttleSchedule[] = [
     },
   },
   {
+    route: "국제캠",
     label: "2026학년도 겨울방학",
     from: "2026-12-22",
     until: "2027-02-26",
@@ -52,6 +71,35 @@ export const SHUTTLES: ShuttleSchedule[] = [
     departures: {
       신촌: ["07:30", "11:00", "12:30", "17:30"],
       국제: ["07:30", "11:00", "12:30", "17:30"],
+    },
+  },
+  {
+    // 생활관 홈페이지 셔틀 안내 (학기 중, 2026-12-19 user's screenshots).
+    // Morning: 무악학사·우정원 → 백양누리 only. Loop 무악학사 → 우정원 → 성암관 →
+    // 경영관 → 백양누리 → 경영관 → 성암관 → 아식설계연구소 → 무악학사.
+    route: "무악",
+    label: "2026학년도 2학기 생활관",
+    from: "2026-09-01",
+    until: "2026-12-21",
+    source: "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9142&id=foodbus",
+    note: "방학에는 학사 게시판 일정을 따라요.",
+    departures: {
+      무악학사: [
+        ...["08:05", "08:10", "08:20", "08:25", "08:40", "08:45"],
+        ...["12:35", "12:45", "12:55"],
+        ...[13, 14, 15, 16, 17, 18].flatMap((h) =>
+          ["05", "15", "25", "35", "45", "55"].map((m) => h + ":" + m),
+        ),
+        ...["20:45", "21:15", "21:45", "22:10", "22:30", "22:50", "23:07", "23:22", "23:37"],
+      ],
+      우정원: ["08:30", "08:50", "09:05"],
+      백양누리: [
+        ...["12:35", "12:45", "12:55"],
+        ...[13, 14, 15, 16, 17, 18].flatMap((h) =>
+          ["05", "15", "25", "35", "45", "55"].map((m) => h + ":" + m),
+        ),
+        ...["20:30", "21:00", "21:30", "22:00", "22:20", "22:40", "23:00", "23:15", "23:30", "23:45"],
+      ],
     },
   },
 ];
@@ -77,11 +125,13 @@ const isoDate = (n: ReturnType<typeof seoulNow>) =>
   "-" +
   String(n.date).padStart(2, "0");
 
-/** The timetable in force today, or why there is none. */
-export function shuttleToday(now = new Date()) {
+/** The timetable of `route` in force today, or why there is none. */
+export function shuttleToday(now = new Date(), route: ShuttleRoute = "국제캠") {
   const n = seoulNow(now);
   const today = isoDate(n);
-  const schedule = SHUTTLES.find((s) => s.from <= today && today <= s.until);
+  const schedule = SHUTTLES.find(
+    (s) => s.route === route && s.from <= today && today <= s.until,
+  );
   if (!schedule)
     return { schedule: undefined, reason: "noSchedule" as const, minute: 0 };
   if (n.weekday > 4) return { schedule, reason: "weekend" as const, minute: 0 };
@@ -95,12 +145,28 @@ export function shuttleToday(now = new Date()) {
 /** The next `count` departures from `from` after `minute` (minutes since 0시). */
 export function nextDepartures(
   schedule: ShuttleSchedule,
-  from: "신촌" | "국제",
+  from: ShuttleStop,
   minute: number,
   count = 3,
 ) {
-  return schedule.departures[from]
+  return (schedule.departures[from] ?? [])
     .filter((t) => toMinutes(t) >= minute)
+    .slice(0, count);
+}
+
+/** The next `count` departures from any of `stops`, tagged with their stop. */
+export function nextFrom(
+  schedule: ShuttleSchedule,
+  stops: ShuttleStop[],
+  minute: number,
+  count = 4,
+) {
+  return stops
+    .flatMap((stop) =>
+      (schedule.departures[stop] ?? []).map((time) => ({ time, stop })),
+    )
+    .filter((d) => toMinutes(d.time) >= minute)
+    .sort((a, b) => toMinutes(a.time) - toMinutes(b.time))
     .slice(0, count);
 }
 
@@ -110,11 +176,11 @@ export function nextDepartures(
  */
 export function shuttleFor(
   schedule: ShuttleSchedule,
-  from: "신촌" | "국제",
+  from: ShuttleStop,
   classStart: number,
   minute = 0,
 ) {
-  const fit = schedule.departures[from].filter(
+  const fit = (schedule.departures[from] ?? []).filter(
     (t) => toMinutes(t) >= minute && toMinutes(t) + RIDE_MINUTES <= classStart,
   );
   return fit.at(-1);
