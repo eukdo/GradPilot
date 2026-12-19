@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { emptyData } from "./initial";
+import { myData } from "./me";
 import type { Data } from "./types";
 import {
   backup,
@@ -256,7 +257,7 @@ export function useWorkspace() {
     if (!current()) return false;
     let data: Data;
     try {
-      data = normalize(value);
+      data = normalize(myData(value));
     } catch {
       set((old) => ({ ...old, status: "저장 형식 또는 용량 확인 필요" }));
       return false;
@@ -313,6 +314,8 @@ export function useWorkspace() {
 
   return {
     ...state,
+    // One owner: the school record is always theirs (lib/me.ts).
+    data: myData(state.data),
     save,
     clear,
     logout,
