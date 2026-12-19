@@ -26,7 +26,7 @@ import {
 import { YONSEI_LINKS } from "@/lib/yonsei-links";
 import { DesktopTools, ServiceFinder } from "@/components/Desktop";
 import { diffNotices, readSeen, writeSeen, type Seen } from "@/lib/notice-watch";
-import { seoulNow, weekClasses, type ClassBlock } from "@/lib/today";
+import { greeting, seoulNow, weekClasses, type ClassBlock } from "@/lib/today";
 import { activePlan, upcoming as upcomingTerms } from "@/lib/academic";
 import {
   DEFAULT_CAP,
@@ -289,7 +289,10 @@ export function Today({ data, go }: { data: Data; go: (i: number) => void }) {
           <p className="muted">
             {now.month}월 {now.date}일 {DAYS[now.weekday]}요일
           </p>
-          <h2>{name ? name + "님, " : ""}오늘도 연세에서 좋은 하루 보내세요</h2>
+          <h2>
+            {name ? name + "님, " : ""}
+            {greeting(now.hour)}
+          </h2>
         </div>
         <div className="row hero-stats">
           <button onClick={() => go(6)}>

@@ -80,7 +80,7 @@ test.describe("내 계정", () => {
     );
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: "오늘의 연세" }),
+      page.getByRole("heading", { name: "오늘 한눈에" }),
     ).toBeVisible();
     await expect(page.getByText("전기전자공학부").first()).toBeVisible();
   });
