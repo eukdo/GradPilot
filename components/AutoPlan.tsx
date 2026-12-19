@@ -18,6 +18,11 @@ import { meetingText } from "@/lib/timetable";
 import { useAccess } from "@/lib/access-context";
 import type { Draft } from "@/lib/server/design";
 import { schoolOf } from "@/lib/schools";
+import {
+  preferenceLabel,
+  tagPreferences,
+  type TagPreference,
+} from "@/lib/course-tags";
 
 function InterestPicker({
   legend,
@@ -315,6 +320,45 @@ export function AutoPlan({
             value={config.liberalInterests ?? []}
             onChange={(liberalInterests) => change({ liberalInterests })}
           />
+          <fieldset>
+            <legend>
+              수업 스타일 선호{" "}
+              <small className="muted">
+                강의평 태그{" "}
+                {Object.keys(data.reviewTags ?? {}).length}과목 · 동강은 2026
+                교양 강의유형
+              </small>
+            </legend>
+            <div className="row wrap ai-interests">
+              {tagPreferences.map((t) => {
+                const value = config.tagPreferences ?? [];
+                const on = value.includes(t);
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    className="btn"
+                    aria-pressed={on}
+                    onClick={() =>
+                      change({
+                        tagPreferences: on
+                          ? value.filter((x) => x !== t)
+                          : [...value, t as TagPreference],
+                      })
+                    }
+                  >
+                    {on && <Check />}
+                    {preferenceLabel[t]}
+                  </button>
+                );
+              })}
+            </div>
+            <small className="muted block">
+              과목 탐색에서 강의평을 붙여 넣은 과목만 꿀강·명강·과제·출석이
+              반영됩니다. 졸업요건과 시간 조건을 채우는 과목 안에서 순서만
+              바꿉니다.
+            </small>
+          </fieldset>
           {data.courses.length > 0 && (
             <label className="row">
               <input

@@ -452,6 +452,162 @@ nav .nav-group:first-child {
 [data-theme="dark"] .mini-block {
   color: #101217;
 }
+
+/* 다음 수업 · 강의실 */
+.next-up {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--soft);
+}
+.next-up b {
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.next-up > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  color: var(--text);
+  font-size: 13.5px;
+}
+.next-up > span svg:not(:first-child) {
+  margin-left: 6px;
+}
+.next-up.now small,
+.next-up.soon > span {
+  color: var(--accent);
+}
+.class-list li > span:nth-child(2) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.room-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  white-space: nowrap;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room-chip.empty {
+  color: var(--muted);
+  border-style: dashed;
+}
+.room-form input {
+  height: 30px !important;
+  width: 160px;
+  font-size: 13px;
+}
+
+/* 셔틀 */
+.shuttle-tip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--soft);
+  font-size: 13.5px;
+}
+.shuttle-tip svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.shuttle-times {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.shuttle-times li {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.shuttle-times li:first-child {
+  border-color: var(--accent);
+}
+.shuttle-times b {
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.shuttle-notice,
+.meal-post {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--text);
+  min-width: 0;
+}
+.shuttle-notice span,
+.meal-post span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shuttle-notice svg,
+.meal-post svg {
+  flex: none;
+  color: var(--muted);
+}
+.shuttle .section-head .more,
+.meals .section-head .more {
+  gap: 4px;
+  font-size: 13px;
+}
+
+/* 학식 */
+.meal-images {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+.meal-images img {
+  display: block;
+  width: 100%;
+  max-height: 340px;
+  object-fit: contain;
+  object-position: top;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: white;
+}
+.meal-links {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.meal-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 560px) {
+  .shuttle-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .topic.notice-mark {
   margin: 0 6px 0 0;
   font-style: normal;
