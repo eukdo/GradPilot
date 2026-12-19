@@ -80,3 +80,19 @@
   font-weight: 600;
   margin-right: 2px;
 }
+/* 내 강의평 태그 filters stay violet, apart from the blue 편람 filters. */
+.tag-filters button {
+  border-color: color-mix(in srgb, var(--violet) 35%, var(--line));
+  color: var(--violet);
+}
+.tag-filters button:hover {
+  background: color-mix(in srgb, var(--violet) 10%, transparent);
+}
+.tag-filters button[aria-pressed="true"] {
+  color: white;
+  background: var(--violet);
+  border-color: var(--violet);
+}
+[data-theme="dark"] .tag-filters button[aria-pressed="true"] {
+  color: var(--bg);
+}
