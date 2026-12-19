@@ -58,16 +58,15 @@ it("lets each account manage only its own push devices", async () => {
   const db = new PGlite();
   const a = "11ba0afe-d1da-4350-b0e0-7b452c42a000";
   const b = "11ba0afe-d1da-4350-b0e0-7b452c42b111";
-  const sql = readFileSync(
-    new URL(
-      "../supabase/migrations/20261219000100_push_subscriptions.sql",
-      import.meta.url,
-    ),
-    "utf8",
-  );
+  const sql = ["20261219000100_push_subscriptions", "20261219000200_push_server_grants"]
+    .map((name) =>
+      readFileSync(new URL(`../supabase/migrations/${name}.sql`, import.meta.url), "utf8"),
+    )
+    .join("\n");
   try {
     await db.exec(`
-      create role authenticated; create role anon; create schema auth;
+      create role authenticated; create role anon;
+      create role service_role bypassrls; create schema auth;
       grant usage on schema auth to authenticated;
       create function auth.uid() returns uuid language sql stable as
        $$ select nullif(current_setting('test.sub', true), '')::uuid $$;
@@ -92,6 +91,14 @@ it("lets each account manage only its own push devices", async () => {
     await db.query("delete from public.push_subscriptions");
     await db.exec(`set test.sub='${a}'`);
     expect((await db.query("select * from public.push_subscriptions")).rows).toHaveLength(1);
+    // The daily job reads every device and removes expired ones, nothing else.
+    await db.exec("set role service_role; set test.sub=''");
+    expect((await db.query("select endpoint from public.push_subscriptions")).rows).toHaveLength(1);
+    await expect(
+      db.query("update public.push_subscriptions set device='x'"),
+    ).rejects.toThrow(/permission denied/);
+    await db.query("delete from public.push_subscriptions where endpoint='https://web.push.apple.com/x'");
+    expect((await db.query("select * from public.push_subscriptions")).rows).toEqual([]);
   } finally {
     await db.close();
   }
