@@ -26,7 +26,10 @@ import {
   Megaphone,
   Coins,
   Link2,
+  LayoutGrid,
 } from "lucide-react";
+import PhoneApp from "@/components/PhoneApp";
+import { registerServiceWorker } from "@/lib/push";
 import { Today, Notices, Mileage, ServiceGrid } from "@/components/Campus";
 import { useWorkspace, type Workspace } from "@/lib/storage";
 import {
@@ -84,6 +87,13 @@ const icons = [
   Megaphone,
   Coins,
   Link2,
+];
+// Bottom tab bar on phones (and the home-screen app): page, short label.
+const tabs: [number, string][] = [
+  [0, "오늘"],
+  [6, "공지"],
+  [3, "시간표"],
+  [1, "졸업"],
 ];
 const groups: [string, number[]][] = [
   ["대학 생활", [0, 6, 3, 7, 8]],
@@ -442,7 +452,10 @@ function Shell({ w }: { w: Workspace }) {
                 {page === 0 ? (
                   <Today data={d} go={go} />
                 ) : page === 6 ? (
-                  <Notices />
+                  <>
+                    <PhoneApp db={w.client} compact />
+                    <Notices />
+                  </>
                 ) : page === 7 ? (
                   <Mileage data={d} />
                 ) : page === 8 ? (
@@ -479,6 +492,28 @@ function Shell({ w }: { w: Workspace }) {
           )}
         </main>
       </div>
+      <nav className="tabbar mobile" aria-label="빠른 메뉴">
+        {tabs.map(([i, label]) => {
+          const Icon = icons[i];
+          return (
+            <button
+              key={i}
+              aria-current={i === page && !modal ? "page" : undefined}
+              onClick={() => go(i)}
+            >
+              <Icon aria-hidden />
+              {label}
+            </button>
+          );
+        })}
+        <button
+          aria-current={modal === "menu" ? "page" : undefined}
+          onClick={() => show("menu")}
+        >
+          <LayoutGrid aria-hidden />
+          전체
+        </button>
+      </nav>
       {modal === "menu" && (
         <Modal title="막학기" close={close}>
           <div className="mobile-nav">{nav}</div>
@@ -507,6 +542,7 @@ function Shell({ w }: { w: Workspace }) {
             <button className="btn" onClick={() => show("account")}>
               계정 · 백업 및 복원
             </button>
+            {!window.yonseiDesktop && <PhoneApp db={w.client} />}
           </div>
         </Modal>
       )}
@@ -570,6 +606,7 @@ function SignInScreen({ w }: { w: Workspace }) {
 }
 export default function App() {
   const w = useWorkspace();
+  useEffect(registerServiceWorker, []);
   const access = useMemo(() => accessFor(w), [w]);
   return (
     <MotionConfig reducedMotion="user">

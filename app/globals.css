@@ -1383,3 +1383,109 @@ main {
 .signin-screen > .panel {
   width: min(100%, 380px);
 }
+
+/* Phones and the iPhone home-screen app: sticky header under the status
+   bar, bottom tab bar above the home indicator. */
+.tabbar {
+  display: none;
+}
+@media (max-width: 1060px) {
+  .shell .top {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    height: calc(54px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .shell main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .tabbar.mobile {
+    position: fixed;
+    z-index: 15;
+    inset: auto 0 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px max(8px, env(safe-area-inset-left))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-right));
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    border-top: 1px solid var(--line);
+  }
+  nav.tabbar button {
+    width: auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-height: 48px;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--muted);
+    border-radius: var(--r-sm);
+    -webkit-tap-highlight-color: transparent;
+  }
+  nav.tabbar button:hover {
+    background: none;
+  }
+  nav.tabbar button svg {
+    width: 22px;
+    height: 22px;
+  }
+  nav.tabbar button[aria-current="page"] {
+    background: none;
+    color: var(--accent);
+    font-weight: 650;
+  }
+  nav.tabbar button[aria-current="page"]::after {
+    content: none;
+  }
+  .toast {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+.phone-app-head {
+  gap: 8px;
+  color: var(--accent);
+}
+.phone-app-head b {
+  color: var(--text);
+}
+.panel.phone-app {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.install-steps {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  margin: 0;
+  list-style: none;
+  background: var(--soft);
+  border-radius: var(--r-md);
+  font-size: 14px;
+}
+.install-steps li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: start;
+  gap: 8px;
+}
+.install-steps svg {
+  margin-top: 2px;
+}
+.install-steps svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}
