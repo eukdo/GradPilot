@@ -27,7 +27,10 @@ import {
   Coins,
   Link2,
   LayoutGrid,
+  NotebookPen,
 } from "lucide-react";
+import { Retro } from "@/components/Retro";
+import { useWeeklyBriefing } from "@/lib/use-weekly-briefing";
 import PhoneApp from "@/components/PhoneApp";
 import { registerServiceWorker } from "@/lib/push";
 import { Today, Notices, Mileage, ServiceGrid } from "@/components/Campus";
@@ -65,6 +68,7 @@ const links = [
   "공지·마감",
   "마일리지",
   "학교 서비스",
+  "학기 회고",
 ];
 const paths = [
   "home",
@@ -76,6 +80,7 @@ const paths = [
   "notices",
   "mileage",
   "services",
+  "retro",
 ];
 const icons = [
   House,
@@ -87,6 +92,7 @@ const icons = [
   Megaphone,
   Coins,
   Link2,
+  NotebookPen,
 ];
 // Bottom tab bar on phones (and the home-screen app): page, short label.
 const tabs: [number, string][] = [
@@ -97,7 +103,7 @@ const tabs: [number, string][] = [
 ];
 const groups: [string, number[]][] = [
   ["대학 생활", [0, 6, 3, 7, 8]],
-  ["학업 관리", [1, 2, 4, 5]],
+  ["학업 관리", [1, 2, 4, 5, 9]],
 ];
 function Advisor({ data }: { data: Data }) {
   const [q, set] = useState(""),
@@ -280,6 +286,7 @@ function Shell({ w }: { w: Workspace }) {
   // Desktop app: a page sent from a school window opens 학교 서비스.
   useDesktopCaptures(() => go(8));
   useDesktopAlerts();
+  useWeeklyBriefing(d);
   const save = (value: Data, msg: string) => {
     if (w.save(value)) notify({ msg, previous: d });
     else notify({ msg: "저장하지 못했습니다. 계정 상태를 확인하세요." });
@@ -460,6 +467,8 @@ function Shell({ w }: { w: Workspace }) {
                   <Mileage data={d} />
                 ) : page === 8 ? (
                   <ServiceGrid />
+                ) : page === 9 ? (
+                  <Retro data={d} />
                 ) : page === 1 ? (
                   <Requirements data={d} inspect={inspect} />
                 ) : page === 2 ? (

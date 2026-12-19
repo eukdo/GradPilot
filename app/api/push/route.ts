@@ -7,6 +7,8 @@ import {
   vapidPublicKey,
   type PushTarget,
 } from "@/lib/server/push";
+import { briefing, briefingMessage } from "@/lib/briefing";
+import { normalize } from "@/lib/cloudData";
 
 const headers = { "Cache-Control": "no-store" };
 const fail = (status: number, error: string) =>
@@ -20,7 +22,10 @@ export function GET() {
   return Response.json({ publicKey }, { headers });
 }
 
-/** Sends a test notification (with today's deadlines) to the caller's devices. */
+/**
+ * Sends a test notification (with today's deadlines) to the caller's devices.
+ * With `{ "kind": "weekly" }`, sends this week's 주간 브리핑 instead.
+ */
 export async function POST(request: Request) {
   const denied = await serverGate(request);
   if (denied) return fail(denied, "로그인한 뒤 시도해 주세요.");
@@ -35,6 +40,28 @@ export async function POST(request: Request) {
   if (error) return fail(503, "알림 기기 목록을 읽지 못했어요.");
   const targets = (data ?? []) as PushTarget[];
   if (!targets.length) return fail(404, "알림을 켠 기기가 없어요.");
+  const kind = await request
+    .json()
+    .then((x) => x?.kind)
+    .catch(() => null);
+  if (kind === "weekly") {
+    const notices = await yonseiNotices()
+      .then((x) => x.notices)
+      .catch(() => []);
+    const { data: row } = await db.from("workspaces").select("payload").maybeSingle();
+    let saved = null;
+    try {
+      saved = row ? normalize(row.payload) : null;
+    } catch {}
+    try {
+      const result = await sendPush(targets, briefingMessage(briefing(saved, notices)));
+      if (result.gone.length)
+        await db.from("push_subscriptions").delete().in("endpoint", result.gone);
+      return Response.json(result, { headers });
+    } catch {
+      return fail(503, "서버에 알림 키가 아직 설정되지 않았어요.");
+    }
+  }
   let digest = null;
   try {
     digest = deadlineDigest((await yonseiNotices()).notices);

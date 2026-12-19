@@ -103,6 +103,8 @@ export default function PhoneApp({
         <>
           <p className="muted">
             공지 마감이 7일·3일·1일 남았을 때와 당일 아침 9시쯤 알려 드려요.
+            월요일 아침 8시에는 이번 주 수업·마감·새 공지를 모은 주간 브리핑도
+            보내요.
           </p>
           <Button
             disabled={busy}
@@ -122,7 +124,8 @@ export default function PhoneApp({
       ) : (
         <>
           <p className="muted">
-            이 기기로 마감 알림을 받고 있어요. 매일 아침 9시쯤 확인해요.
+            이 기기로 마감 알림을 받고 있어요. 매일 아침 9시쯤 확인하고,
+            월요일 아침 8시에는 주간 브리핑을 보내요.
           </p>
           <div className="row wrap">
             <Button
@@ -131,6 +134,15 @@ export default function PhoneApp({
               onClick={() => run(() => testPush(db), "확인 알림을 보냈어요.")}
             >
               확인 알림 보내기
+            </Button>
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() =>
+                run(() => testPush(db, "weekly"), "이번 주 브리핑을 보냈어요.")
+              }
+            >
+              주간 브리핑 지금 받기
             </Button>
             <Button
               variant="outline"
