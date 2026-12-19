@@ -21,7 +21,10 @@ it("removes passes but keeps payment records until they expire", async () => {
       insert into auth.users values ('${user}');
       grant usage on schema public to authenticated, anon;
     `);
-    const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+    // Migrations up to the billing removal; later ones are unrelated.
+    const files = readdirSync(dir)
+      .filter((f) => f.endsWith(".sql") && f <= "20261218000600_remove_billing.sql")
+      .sort();
     const last = files.pop()!;
     expect(last).toBe("20261218000600_remove_billing.sql");
     for (const f of files) await db.exec(readFileSync(new URL(f, dir), "utf8"));
