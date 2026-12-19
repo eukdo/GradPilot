@@ -36,15 +36,21 @@ import { uid, type Data } from "@/lib/types";
 import "./campus.css";
 
 const DAYS = "월화수목금토일";
-const dday = (left: number) => (left === 0 ? "오늘" : "D-" + left);
-const shortDate = (date: string) => {
+export const dday = (left: number) => (left === 0 ? "오늘" : "D-" + left);
+export const shortDate = (date: string) => {
   const [, m, d] = date.split("-").map(Number);
   const w = DAYS[(new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7];
   return m + "." + d + " (" + w + ")";
 };
 const hhmm = (h: number) => String(Math.floor(h)).padStart(2, "0") + ":00";
 
-function NoticeError({ error, retry }: { error: string; retry: () => void }) {
+export function NoticeError({
+  error,
+  retry,
+}: {
+  error: string;
+  retry: () => void;
+}) {
   return (
     <div className="hint warning row campus-error" role="status">
       <TriangleAlert size={16} />
@@ -93,7 +99,7 @@ function DeadlineList({
   );
 }
 
-function NoticeRow({ n }: { n: Notice }) {
+export function NoticeRow({ n }: { n: Notice }) {
   const today = seoulToday();
   const next = nextDeadline(n, today);
   return (

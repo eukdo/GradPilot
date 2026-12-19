@@ -1,8 +1,8 @@
-import { yonseiNotices } from "@/server/notices";
+import { allNotices } from "@/server/notices";
 
 export async function GET() {
   try {
-    return Response.json(await yonseiNotices(), {
+    return Response.json(await allNotices(), {
       headers: {
         "Cache-Control": "public, s-maxage=1200, stale-while-revalidate=3600",
       },

@@ -26,8 +26,12 @@ import {
   Megaphone,
   Coins,
   Link2,
+  ListChecks,
+  BriefcaseBusiness,
 } from "lucide-react";
 import { Today, Notices, Mileage, ServiceGrid } from "@/components/Campus";
+import { Graduation } from "@/components/Graduation";
+import { Opportunities } from "@/components/Opportunities";
 import { useWorkspace, type Workspace } from "@/lib/storage";
 import {
   type Profile,
@@ -59,6 +63,8 @@ const links = [
   "공지·마감",
   "마일리지",
   "학교 서비스",
+  "졸업 체크리스트",
+  "장학·취업",
 ];
 const paths = [
   "home",
@@ -70,6 +76,8 @@ const paths = [
   "notices",
   "mileage",
   "services",
+  "graduation",
+  "opportunities",
 ];
 const icons = [
   House,
@@ -81,10 +89,12 @@ const icons = [
   Megaphone,
   Coins,
   Link2,
+  ListChecks,
+  BriefcaseBusiness,
 ];
 const groups: [string, number[]][] = [
-  ["대학 생활", [0, 6, 3, 7, 8]],
-  ["학업 관리", [1, 2, 4, 5]],
+  ["대학 생활", [0, 6, 10, 3, 7, 8]],
+  ["학업 관리", [9, 1, 2, 4, 5]],
 ];
 function Advisor({ data }: { data: Data }) {
   const [q, set] = useState(""),
@@ -584,6 +594,10 @@ function Shell({ w }: { w: Workspace }) {
                   <Mileage data={d} />
                 ) : page === 8 ? (
                   <ServiceGrid />
+                ) : page === 9 ? (
+                  <Graduation data={d} go={go} />
+                ) : page === 10 ? (
+                  <Opportunities data={d} />
                 ) : page === 1 ? (
                   <Requirements data={d} inspect={inspect} />
                 ) : page === 2 ? (
