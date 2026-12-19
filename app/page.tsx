@@ -34,6 +34,7 @@ import {
 import { Retro } from "@/components/Retro";
 import { useWeeklyBriefing } from "@/lib/use-weekly-briefing";
 import PhoneApp from "@/components/PhoneApp";
+import PhoneWidget from "@/components/PhoneWidget";
 import CalendarSync from "@/components/CalendarSync";
 import { registerServiceWorker } from "@/lib/push";
 import { Today, Notices, Mileage, ServiceGrid } from "@/components/Campus";
@@ -580,6 +581,7 @@ function Shell({ w }: { w: Workspace }) {
               계정 · 백업 및 복원
             </button>
             {!window.yonseiDesktop && <PhoneApp db={w.client} />}
+            {!window.yonseiDesktop && <PhoneWidget db={w.client} />}
             <CalendarSync db={w.client} />
           </div>
         </Modal>
