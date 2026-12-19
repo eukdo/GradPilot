@@ -34,3 +34,15 @@ test("phone tab bar and home-screen app setup", async ({ page, request }) => {
   expect((await request.get("/icons/icon-512.png")).ok()).toBe(true);
   expect((await request.get("/apple-icon.png")).ok()).toBe(true);
 });
+
+test("settings explain the Scriptable widget", async ({ page }) => {
+  await page.route("**/api/notices", (r) =>
+    r.fulfill({ json: { notices: [], checked: "2026-12-18T02:00:00Z" } }),
+  );
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "빠른 메뉴" }).getByRole("button", { name: "전체" }).click();
+  await page.getByRole("button", { name: "설정", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "설정" });
+  await expect(dialog.getByText("아이폰 위젯")).toBeVisible();
+  await expect(dialog.getByText("Scriptable", { exact: true }).first()).toBeVisible();
+});
