@@ -13,7 +13,7 @@ const notFound = () =>
  * The private .ics feed: this semester's classes (weekly) and notice
  * deadlines (all-day). Google Calendar refetches it every several hours.
  */
-export async function GET(_request: Request, ctx: RouteContext<"/api/calendar/[token]">) {
+export async function GET(_request: Request, ctx: { params: Promise<{ token: string }> }) {
   const { token } = await ctx.params;
   const userId = readCalendarToken(token);
   if (!userId) return notFound();
