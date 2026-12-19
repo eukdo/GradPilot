@@ -10,7 +10,6 @@ import { useEffect } from "react";
 import { desktop } from "./desktop";
 import { seoulToday, type Notice } from "./notices";
 import { worthAlert } from "./notice-watch";
-import { dueAlerts, savedLoans } from "./library";
 import {
   collectDeadlines,
   dueReminders,
@@ -23,6 +22,7 @@ import {
   writeSent,
 } from "./deadline-alerts";
 import { onLearnUs, readLearnUs, REFRESH_MS, saveLearnUs } from "./learnus";
+import { dueAlerts, savedLoans } from "./library";
 
 const KEY = "makhakgi.notices.alerted";
 const LOAN_KEY = "makhakgi.library.alerted";

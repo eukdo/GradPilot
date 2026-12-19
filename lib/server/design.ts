@@ -27,6 +27,7 @@ import { rulesFor } from "../schools";
 import { programFor } from "../schools/yonsei/programs";
 import { normalizeTitle, history, historicSubject } from "../history";
 import { evaluate } from "../engine";
+import { tagBonus, tagReason, videoInfo } from "../course-tags";
 import {
   termKey,
   uid,
@@ -81,7 +82,11 @@ export function design(d: Data, opt: Options, extra: DesignExtra = {}) {
     ? preferenceFor(d, available, opt.liberalInterests, opt.useGrades)
     : pref;
   const avoid = extra.avoid ?? new Set<string>();
-  const rank = (c: Subject) => (liberal(c) ? generalPref : pref)(c.code) * 32;
+  const tags = d.reviewTags ?? {};
+  const bonus = (code: string) =>
+    tagBonus(tags[code], videoInfo(code), opt.tagPreferences);
+  const rank = (c: Subject) =>
+    (liberal(c) ? generalPref : pref)(c.code) * 32 + bonus(c.code);
   // Courses this draft picked without a requirement naming them.
   const optional: string[] = [];
   const target = liberalGoal(opt.limit, opt.liberalTarget);
@@ -449,6 +454,7 @@ export function design(d: Data, opt: Options, extra: DesignExtra = {}) {
           (meaningful.length ? 40 : 0) +
           Number(gains.some((r) => r.id === "upper")) * 8 +
           similarity * 32 +
+          bonus(c.code) +
           (c.offered?.length === 1 ? 2 : 0) -
           // Prefer courses that keep the week compact and humane, and avoid
           // stacking several long lab sections into one semester.
@@ -465,6 +471,8 @@ export function design(d: Data, opt: Options, extra: DesignExtra = {}) {
             .length
             ? "관심 분야 연관"
             : null,
+          tagReason(tags[c.code], videoInfo(c.code), opt.tagPreferences) ||
+            null,
           !schedule && !c.offered?.length ? "개설 확인 필요" : null,
         ]
           .filter(Boolean)

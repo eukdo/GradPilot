@@ -57,3 +57,90 @@ test("오늘 한눈에, 공지·마감, 마일리지, 학교 서비스", async (
     "https://ys.learnus.org/",
   );
 });
+
+test("홈: 다음 수업, 강의실, 국제캠 셔틀, 학식", async ({ page }) => {
+  const course = (
+    code: string,
+    name: string,
+    time: string,
+    campus: string,
+  ) => ({
+    id: code,
+    code,
+    name,
+    category: "전공선택",
+    credits: 3,
+    level: 3000,
+    year: 2026,
+    term: "2학기",
+    grade: "이수 중",
+    meeting: {
+      section: code + "-01-00",
+      time,
+      campus,
+      sourceTerm: "2026-2학기",
+      source: "편람",
+    },
+  });
+  const data = {
+    profile: {
+      school: "연세대학교 신촌캠퍼스",
+      department: "전기전자공학부",
+      year: 2022,
+      track: "단일전공",
+      scale: 4.3,
+    },
+    courses: [
+      course("EEE3310", "디지털집적회로", "수2,3", "신촌"),
+      course("EEE4610", "캡스톤디자인", "수5,6", "국제"),
+    ],
+    plans: [{ id: "p1", name: "기본 계획", semesters: [] }],
+    active: "p1",
+    target: 4,
+  };
+  await page.addInitScript(
+    (v) => localStorage.setItem("makhakgi.v1.guest", v),
+    JSON.stringify({ app: "makhakgi", version: 1, demo: false, data }),
+  );
+  // Wednesday 2026-12-16, 09:20 in Seoul.
+  await page.clock.setFixedTime(new Date("2026-12-16T00:20:00Z"));
+  await page.route("**/api/notices", (r) =>
+    r.fulfill({ json: { notices, checked: "2026-12-16T00:00:00Z" } }),
+  );
+  await page.route("**/api/meals", (r) =>
+    r.fulfill({
+      json: {
+        idx: "9188",
+        title: "무악학사 식당 주간식단 (2026. 12. 14. ~ 12. 18.)",
+        url: "https://dorm.yonsei.ac.kr/board/?mode=V&idx=9188&id=foodbus",
+        from: "2026-12-14",
+        until: "2026-12-18",
+        images: [],
+        checked: "2026-12-16T00:00:00Z",
+      },
+    }),
+  );
+  await page.goto("/");
+  const next = page.getByRole("status").filter({ hasText: "다음 수업" });
+  await expect(next).toContainText("디지털집적회로");
+  await expect(next).toContainText("40분 뒤 시작");
+
+  await page.getByRole("button", { name: "디지털집적회로 강의실 입력" }).click();
+  const room = page.getByRole("textbox", { name: "디지털집적회로 강의실" });
+  await room.fill("제3공학관 C042");
+  await room.press("Enter");
+  await expect(next).toContainText("제3공학관 C042");
+
+  await expect(page.getByText(/11:30.*신촌 출발 셔틀/)).toBeVisible();
+  await page.getByRole("button", { name: "국제 출발" }).click();
+  await expect(page.locator(".shuttle-times b").first()).toHaveText("09:30");
+  await expect(
+    page.getByRole("link", { name: /무악학사 식당 주간식단/ }),
+  ).toBeVisible();
+  const axe = await new AxeBuilder({ page }).include("main").analyze();
+  expect(
+    axe.violations.filter(
+      (v) => v.impact === "critical" || v.impact === "serious",
+    ),
+  ).toEqual([]);
+});

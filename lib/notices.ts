@@ -20,6 +20,8 @@ export type Notice = {
   excerpt: string;
   topics: string[];
   dates: DateMention[];
+  /** Where it came from; absent = the university-wide 공지 RSS. */
+  board?: import("./boards").BoardId;
 };
 
 export const NOTICE_ORIGIN = "https://www.yonsei.ac.kr";
@@ -150,7 +152,10 @@ export function extractDates(text: string, published: string): DateMention[] {
     // "3.5" alone is too often a number (평점 3.5, 2.5억); require 월/일 or a
     // trailing dot or a year for dotted dates.
     const dotted = !/[월년]/.test(raw);
-    if (dotted && !m[1] && !/(\.|\))$/.test(raw.trimEnd())) return;
+    const lead = text.slice(Math.max(0, at - 3), at);
+    const tildeLead = /[~∼～]\s*$/.test(lead);
+    if (dotted && !m[1] && !tildeLead && !/(\.|\))$/.test(raw.trimEnd()))
+      return;
     const month = +m[2],
       day = +m[3];
     let year = m[1] ? +m[1] : pubYear;
@@ -173,8 +178,10 @@ export function extractDates(text: string, published: string): DateMention[] {
         : before) +
       raw +
       after;
+    // "(~1/18)" in a title: an open-ended period that ends that day.
+    const tilde = !endsRange && tildeLead;
     const kind: DateMention["kind"] | null =
-      DEADLINE.test(window) || (endsRange && APPLY.test(window))
+      tilde || DEADLINE.test(window) || (endsRange && APPLY.test(window))
         ? "마감"
         : endsRange || EVENT.test(window)
           ? "일정"
