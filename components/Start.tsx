@@ -15,12 +15,10 @@ import "./start.css";
 export default function Start({
   profile: p,
   go,
-  setup,
   account,
 }: {
   profile: Profile;
   go: (page: number, task?: string) => void;
-  setup: () => void;
   account: () => void;
 }) {
   const results = evaluate(p, []);
@@ -34,19 +32,12 @@ export default function Start({
   return (
     <div className="start-page">
       <h1>학업 대시보드</h1>
-      <button className="split school-line" onClick={setup}>
+      <div className="split school-line">
         <span className="row">
           <School size={19} />
-          {p.school} ·{" "}
-          {p.department === "학과 미설정"
-            ? "학과와 학번을 선택하세요"
-            : p.department + " · " + p.year + "학번 · " + p.track}
+          {p.school} · {p.department} · {p.year}학번 · {p.track}
         </span>
-        <span className="row">
-          학적 설정
-          <ChevronRight size={15} />
-        </span>
-      </button>
+      </div>
       <section className="panel welcome">
         <div className="start-mark">
           <FileUp size={27} />
@@ -86,8 +77,7 @@ export default function Start({
             ))
           ) : (
             <p className="muted mt-5">
-              학과와 입학년도마다 기준이 다릅니다. 학적 설정에서 지원 여부를
-              확인하세요.
+              졸업 기준을 불러오지 못했습니다.
             </p>
           )}
         </section>
