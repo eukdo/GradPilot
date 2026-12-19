@@ -3,6 +3,7 @@ import { duration, nextClass, type ClassBlock } from "@/lib/today";
 import {
   SHUTTLES,
   nextDepartures,
+  nextFrom,
   shuttleFor,
   shuttleToday,
 } from "@/lib/shuttle";
@@ -69,6 +70,25 @@ describe("셔틀", () => {
       "12:30",
       "17:30",
     ]);
+  });
+  it("lists 무악학사 loop trips, with 우정원 morning trips mixed in", () => {
+    const t = shuttleToday(kst("2026-12-16T08:27"), "무악");
+    expect(t.schedule?.route).toBe("무악");
+    expect(nextFrom(t.schedule!, ["무악학사", "우정원"], t.minute, 4)).toEqual([
+      { time: "08:30", stop: "우정원" },
+      { time: "08:40", stop: "무악학사" },
+      { time: "08:45", stop: "무악학사" },
+      { time: "08:50", stop: "우정원" },
+    ]);
+    const night = shuttleToday(kst("2026-12-16T23:31"), "무악");
+    expect(nextFrom(night.schedule!, ["백양누리"], night.minute)).toEqual([
+      { time: "23:45", stop: "백양누리" },
+    ]);
+    // 13–18시 every 10 minutes from :05, both ends.
+    expect(night.schedule!.departures.백양누리).toContain("18:55");
+    expect(shuttleToday(kst("2026-12-23T10:00"), "무악").reason).toBe(
+      "noSchedule",
+    );
   });
   it("picks the last shuttle that reaches a 국제캠 class in time", () => {
     // 13:00 class − 80 min ride → leave by 11:40 → 11:30.
