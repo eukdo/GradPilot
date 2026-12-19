@@ -308,6 +308,13 @@ handle("yonsei:capture", async () => {
   if (!lastSchoolWin || lastSchoolWin.isDestroyed()) return null;
   return capturePage(lastSchoolWin.webContents);
 });
+handle("yonsei:print", async () => {
+  if (!lastSchoolWin || lastSchoolWin.isDestroyed()) return false;
+  lastSchoolWin.show();
+  lastSchoolWin.focus();
+  lastSchoolWin.webContents.print();
+  return true;
+});
 handle("yonsei:savePdf", async () => {
   if (!lastSchoolWin || lastSchoolWin.isDestroyed()) return null;
   return savePdf(lastSchoolWin);

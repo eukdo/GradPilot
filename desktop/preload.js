@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld("yonseiDesktop", {
   signOut: call("yonsei:signOut"),
   capture: call("yonsei:capture"),
   savePdf: call("yonsei:savePdf"),
+  print: call("yonsei:print"),
   read: call("school:read"),
   learnusTasks: call("school:learnusTasks"),
   shuttleSearch: call("school:shuttleSearch"),

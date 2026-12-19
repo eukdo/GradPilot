@@ -454,3 +454,20 @@ button.link {
     transform: rotate(360deg);
   }
 }
+.desk-cert {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.desk-grow {
+  flex: 1;
+  min-width: 180px;
+}
+.desk-certs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+}
