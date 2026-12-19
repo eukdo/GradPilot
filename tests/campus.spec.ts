@@ -20,7 +20,7 @@ const notices = (items as string[][]).map(
   }),
 );
 
-test("오늘의 연세, 공지·마감, 마일리지, 학교 서비스", async ({ page }) => {
+test("오늘 한눈에, 공지·마감, 마일리지, 학교 서비스", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-12-18T02:30:00Z"));
   await page.route("**/api/notices", (r) =>
     r.fulfill({ json: { notices, checked: "2026-12-18T02:00:00Z" } }),
