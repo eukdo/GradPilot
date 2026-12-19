@@ -2,7 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { isSchoolUrl } = require("../services");
-const { rowsOf, loginStateOf, filterShuttleRows, stableTerms, redact } = require("../school");
+const { rowsOf, loginStateOf, filterShuttleRows, stableTerms, redact, loanLinkOf } = require("../school");
 
 test("only Yonsei and LearnUs hosts open in school windows", () => {
   assert.ok(isSchoolUrl("https://portal.yonsei.ac.kr/ui/index.html"));
@@ -41,4 +41,14 @@ test("stable terms skip seat and state columns", () => {
 
 test("personal numbers are hidden", () => {
   assert.equal(redact("학번 2022142000 010-1234-5678 a@b.com"), "학번 [번호] [전화] [메일]");
+});
+
+test("library hosts open in school windows and the loans link is found", () => {
+  assert.ok(isSchoolUrl("https://library.yonsei.ac.kr/relation/seat"));
+  const links = [
+    { label: "대출연장 신청", url: "https://library.yonsei.ac.kr/x" },
+    { label: "대출현황", url: "https://library.yonsei.ac.kr/mylibrary/charge" },
+  ];
+  assert.equal(loanLinkOf(snap([], { links })), "https://library.yonsei.ac.kr/mylibrary/charge");
+  assert.equal(loanLinkOf(snap([], { links: [{ label: "공지사항", url: "https://library.yonsei.ac.kr/n" }] })), null);
 });

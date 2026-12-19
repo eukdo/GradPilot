@@ -15,6 +15,13 @@ const LEARNUS = "https://ys.learnus.org/my/";
 const LEARNUS_UPCOMING = "https://ys.learnus.org/calendar/view.php?view=upcoming";
 const ATTENDANCE = "https://ysrollbook.yonsei.ac.kr/";
 const LINK_MAP = "https://portal.yonsei.ac.kr/portal/MainCtr/findLinkInfo.do";
+// 학술문화처 도서관. Login goes through the Yonsei SSO, so a portal login
+// usually carries over. Seat status lives at /relation/seat.
+const LIBRARY = "https://library.yonsei.ac.kr/";
+const LIBRARY_LOGIN = "https://library.yonsei.ac.kr/login";
+const LIBRARY_SEATS = "https://library.yonsei.ac.kr/relation/seat";
+// Menu labels for "my loans" on the library site, newest wording first.
+const LOAN_LINK = /대출\s*현황|대출\s*조회|대출\s*\/\s*반납|대출\s*내역|current\s*loans|checked\s*out|charges?/i;
 
 // Underwood menu: [category, item] as shown in the left menu.
 const MENU_ROUTES = {
@@ -146,6 +153,12 @@ function stableTerms(row) {
     .filter(([k, v]) => norm(v) && !skip.some((s) => k.includes(s)))
     .map(([, v]) => norm(v));
   return stable.length ? stable : Object.values(row.fields).map(norm).filter(Boolean);
+}
+
+/** The library's "my loans" menu link among a snapshot's links. */
+function loanLinkOf(snap) {
+  const hit = snap.links.find((l) => LOAN_LINK.test(l.label) && !/연장\s*신청|예약/.test(l.label));
+  return hit ? hit.url : null;
 }
 
 /** Moodle "upcoming events" page → assignment deadlines. */
@@ -360,7 +373,52 @@ function createSchool({ openWindow, parentWindow }) {
       const events = (await evalFrames(win.webContents, LEARNUS_EVENTS)).flat().filter(Boolean);
       return { state: "ok", title: "LearnUs", courses, events };
     }
+    if (route === "library_seats" || route === "library_loans") return readLibrary(win, route);
     throw new Error("알 수 없는 항목: " + route);
+  }
+
+  // ---- 도서관 (읽기만) ----------------------------------------------------
+  async function libraryLogin(win) {
+    await navigate(win, LIBRARY, 3000);
+    let state = await waitLogin(win, 8000);
+    if (state === "connected") return state;
+    // The library login page hands off to the Yonsei SSO; with a live portal
+    // login it finishes by itself.
+    await navigate(win, LIBRARY_LOGIN, 3500);
+    state = await waitLogin(win, 8000);
+    if (state !== "connected") {
+      win.show();
+      win.focus();
+      return "login_required";
+    }
+    return state;
+  }
+
+  /** Waits until the single-page library screen has drawn something useful. */
+  async function settled(win, words, timeout = 9000) {
+    const end = Date.now() + timeout;
+    let snap = await snapshot(win);
+    while (Date.now() < end) {
+      if (snap.grids.length || words.some((w) => snap.text.includes(w))) break;
+      await sleep(600);
+      snap = await snapshot(win);
+    }
+    return snap;
+  }
+
+  async function readLibrary(win, route) {
+    if ((await libraryLogin(win)) === "login_required") return { state: "login_required" };
+    if (route === "library_seats") {
+      await navigate(win, LIBRARY_SEATS, 2500);
+      const snap = await settled(win, ["잔여", "사용", "좌석"]);
+      return { state: "ok", title: "열람실 좌석", url: snap.url, rows: rowsOf(snap), text: snap.text.slice(0, 8000) };
+    }
+    const home = await snapshot(win);
+    const url = loanLinkOf(home);
+    if (!url) return { state: "menu_not_found", missing: "대출현황" };
+    await navigate(win, url, 2500);
+    const snap = await settled(win, ["반납", "대출일", "Due"]);
+    return { state: "ok", title: "대출현황", url: snap.url, rows: rowsOf(snap), text: snap.text.slice(0, 8000) };
   }
 
   // ---- 셔틀 --------------------------------------------------------------
@@ -577,5 +635,7 @@ module.exports = {
   filterShuttleRows,
   stableTerms,
   redact,
+  loanLinkOf,
   MENU_ROUTES,
+  LIBRARY_SEATS,
 };
