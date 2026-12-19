@@ -70,11 +70,11 @@ export function ServiceFinder() {
   };
   return (
     <section className="panel desk-finder">
-      <h2 className="service-head">어디서 해요?</h2>
+      <h2 className="service-head">학교 메뉴 찾기</h2>
       <label className="search-field">
         <Search size={16} />
         <input
-          placeholder="예: 학생증 재발급, 성적증명서, 도서 대출 연장"
+          placeholder="하고 싶은 일을 적어 보세요 (예: 학생증 재발급, 성적증명서)"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
