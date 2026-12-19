@@ -5,7 +5,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 const call = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
 
 contextBridge.exposeInMainWorld("yonseiDesktop", {
-  version: 2,
+  version: 3,
   services: call("yonsei:services"),
   open: call("yonsei:open"),
   status: call("yonsei:status"),
@@ -22,9 +22,16 @@ contextBridge.exposeInMainWorld("yonseiDesktop", {
   links: call("school:links"),
   notify: call("app:notify"),
   autoStart: call("app:autoStart"),
+  shortcut: call("app:shortcut"),
+  setTray: call("app:tray"),
   onCaptured: (cb) => {
     const listener = (_e, data) => cb(data);
     ipcRenderer.on("yonsei:captured", listener);
     return () => ipcRenderer.removeListener("yonsei:captured", listener);
+  },
+  onNavigate: (cb) => {
+    const listener = (_e, page) => cb(page);
+    ipcRenderer.on("app:navigate", listener);
+    return () => ipcRenderer.removeListener("app:navigate", listener);
   },
 });

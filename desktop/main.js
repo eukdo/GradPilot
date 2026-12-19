@@ -9,6 +9,7 @@ const {
   Menu,
   Tray,
   dialog,
+  globalShortcut,
   ipcMain,
   nativeImage,
   Notification,
@@ -20,6 +21,7 @@ const path = require("node:path");
 const { SERVICES, isSchoolUrl } = require("./services");
 const { capturePage } = require("./capture");
 const { createSchool } = require("./school");
+const { DEFAULT_SHORTCUT, normalizeShortcut, shortcutLabel, createSettings } = require("./shortcut");
 
 const APP_URL = process.env.MAKHAKGI_URL || "https://makhakgi.vercel.app/";
 const APP_ORIGIN = new URL(APP_URL).origin;
@@ -31,6 +33,9 @@ let tray = null;
 let quitting = false;
 let lastSchoolWin = null;
 const schoolWins = new Set();
+let settings = null;
+let shortcut = { accelerator: "", registered: false };
+let trayDeadlines = [];
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on("second-instance", () => showMain());
@@ -40,6 +45,32 @@ function showMain() {
   if (mainWin.isMinimized()) mainWin.restore();
   mainWin.show();
   mainWin.focus();
+}
+
+// The quick-launch shortcut: show the app, or hide it when it is already in front.
+function toggleMain() {
+  if (mainWin && mainWin.isVisible() && mainWin.isFocused() && !mainWin.isMinimized()) mainWin.hide();
+  else showMain();
+}
+
+function applyShortcut(acc) {
+  if (shortcut.registered) globalShortcut.unregister(shortcut.accelerator);
+  shortcut = { accelerator: acc || "", registered: false };
+  if (acc) {
+    try {
+      shortcut.registered = globalShortcut.register(acc, toggleMain);
+    } catch {}
+  }
+  if (tray) refreshTray();
+  return { ...shortcut, label: shortcutLabel(shortcut.accelerator) };
+}
+
+// Notices and deadlines open where they live: school pages in a school
+// window, anything else in the system browser, nothing given: the app.
+function openTarget(url) {
+  if (!url) return showMain();
+  if (isSchoolUrl(url)) openSchool(url);
+  else openExternal(url);
 }
 
 function openExternal(url) {
@@ -225,10 +256,11 @@ handle("school:showWorker", () => school.showWorker());
 handle("school:links", () =>
   school.resolveLinks(session.fromPartition(SCHOOL_PARTITION)),
 );
-handle("app:notify", (title, body) => {
+handle("app:notify", (title, body, url) => {
   if (!Notification.isSupported()) return false;
   const n = new Notification({ title: String(title).slice(0, 120), body: String(body || "").slice(0, 300), icon: ICON });
-  n.on("click", () => showMain());
+  const target = typeof url === "string" && /^https:\/\//.test(url) ? url : "";
+  n.on("click", () => openTarget(target));
   n.show();
   return true;
 });
@@ -236,6 +268,34 @@ handle("app:autoStart", (on) => {
   if (typeof on === "boolean")
     app.setLoginItemSettings({ openAtLogin: on, args: ["--hidden"] });
   return app.getLoginItemSettings({ args: ["--hidden"] }).openAtLogin;
+});
+// Get or change the quick-launch shortcut. "" turns it off; an invalid one is refused.
+handle("app:shortcut", (acc) => {
+  if (typeof acc === "string") {
+    const next = acc === "" ? "" : normalizeShortcut(acc);
+    if (next === null) return { ...shortcut, label: shortcutLabel(shortcut.accelerator), error: "invalid" };
+    const res = applyShortcut(next);
+    if (next && !res.registered) {
+      // Taken by another app: keep the old one working.
+      applyShortcut(settings.get("shortcut", DEFAULT_SHORTCUT));
+      return { ...res, error: "taken" };
+    }
+    settings.set("shortcut", next);
+    return res;
+  }
+  return { ...shortcut, label: shortcutLabel(shortcut.accelerator) };
+});
+// The nearest deadlines, listed in the tray menu.
+handle("app:tray", (items) => {
+  trayDeadlines = (Array.isArray(items) ? items : [])
+    .slice(0, 8)
+    .map((i) => ({
+      label: String(i && i.label ? i.label : "").slice(0, 80),
+      url: i && typeof i.url === "string" && /^https:\/\//.test(i.url) ? i.url : "",
+    }))
+    .filter((i) => i.label);
+  if (tray) refreshTray();
+  return true;
 });
 handle("yonsei:status", () => schoolStatus());
 handle("yonsei:signOut", async () => {
@@ -252,21 +312,57 @@ handle("yonsei:savePdf", async () => {
   return savePdf(lastSchoolWin);
 });
 
+function goTo(page) {
+  showMain();
+  if (mainWin) mainWin.webContents.send("app:navigate", page);
+}
+
+function trayMenu() {
+  const label = shortcutLabel(shortcut.accelerator);
+  const deadlines = trayDeadlines.length
+    ? trayDeadlines.map((d) => ({ label: d.label, click: () => openTarget(d.url) }))
+    : [{ label: "30일 안에 마감 없음", enabled: false }];
+  return Menu.buildFromTemplate([
+    {
+      label: "막학기 열기",
+      accelerator: shortcut.registered ? shortcut.accelerator : undefined,
+      registerAccelerator: false,
+      click: () => showMain(),
+    },
+    { type: "separator" },
+    { label: "다가오는 마감", enabled: false },
+    ...deadlines,
+    { label: "공지·마감 전체 보기", click: () => goTo("notices") },
+    { type: "separator" },
+    { label: "연세포털", click: () => openSchool(SERVICES.portal.url, "연세포털") },
+    { label: "전자출결", click: () => openSchool(SERVICES.attendance.url, "전자출결") },
+    { label: "국제캠 셔틀", click: () => openSchool(SERVICES.shuttle.url, "국제캠 셔틀") },
+    { label: "도서관 좌석", click: () => openSchool(SERVICES.librarySeats.url, "도서관 좌석") },
+    { type: "separator" },
+    {
+      label: label ? `알림·단축키 설정 (${label})` : "알림·단축키 설정",
+      click: () => goTo("alerts"),
+    },
+    { label: "종료", click: () => { quitting = true; app.quit(); } },
+  ]);
+}
+
+function refreshTray() {
+  tray.setContextMenu(trayMenu());
+  const first = trayDeadlines[0];
+  const label = shortcutLabel(shortcut.registered ? shortcut.accelerator : "");
+  tray.setToolTip(
+    ["막학기", first ? first.label.replace(/\s+/g, " ") : "", label ? "빠른 실행 " + label : ""]
+      .filter(Boolean)
+      .join("\n")
+      .slice(0, 127),
+  );
+}
+
 function createTray() {
   const img = nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 });
   tray = new Tray(img);
-  tray.setToolTip("막학기");
-  tray.setContextMenu(
-    Menu.buildFromTemplate([
-      { label: "막학기 열기", click: () => showMain() },
-      { label: "연세포털", click: () => openSchool(SERVICES.portal.url, "연세포털") },
-      { label: "전자출결", click: () => openSchool(SERVICES.attendance.url, "전자출결") },
-      { label: "국제캠 셔틀", click: () => openSchool(SERVICES.shuttle.url, "국제캠 셔틀") },
-      { label: "도서관 좌석", click: () => openSchool(SERVICES.librarySeats.url, "도서관 좌석") },
-      { type: "separator" },
-      { label: "종료", click: () => { quitting = true; app.quit(); } },
-    ]),
-  );
+  refreshTray();
   tray.on("click", () => showMain());
 }
 
@@ -276,9 +372,12 @@ app.on("before-quit", () => {
 });
 app.whenReady().then(() => {
   app.setAppUserModelId("kr.makhakgi.desktop");
+  settings = createSettings(app.getPath("userData"));
   createTray();
+  applyShortcut(settings.get("shortcut", DEFAULT_SHORTCUT));
   createMain();
 });
+app.on("will-quit", () => globalShortcut.unregisterAll());
 app.on("activate", () => showMain());
 app.on("window-all-closed", () => {
   if (!tray) app.quit();

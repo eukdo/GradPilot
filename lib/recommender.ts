@@ -103,6 +103,8 @@ export interface Options {
   liberalTarget?: 3 | 6 | 9;
   timetable?: TimetableOptions;
   fillLast?: boolean;
+  /** 강의평 태그 선호 (꿀강·명강·동강 등). Reorders eligible courses only. */
+  tagPreferences?: import("./course-tags").TagPreference[];
 }
 export function liberalGoal(limit: number, target?: Options["liberalTarget"]) {
   const cap = 3 * Math.max(0, Math.floor(limit / 3) - 1);

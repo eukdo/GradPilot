@@ -2,15 +2,18 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
+  Bus,
   CalendarClock,
   Clock,
   ExternalLink,
+  MapPin,
   Megaphone,
   Plus,
   RefreshCw,
   Search,
   Trash2,
   TriangleAlert,
+  UtensilsCrossed,
 } from "lucide-react";
 import { Head } from "@/components/ui";
 import { Overview } from "@/components/Dashboard";
@@ -26,7 +29,25 @@ import {
 import { YONSEI_LINKS } from "@/lib/yonsei-links";
 import { DesktopTools, ServiceFinder } from "@/components/Desktop";
 import { diffNotices, readSeen, writeSeen, type Seen } from "@/lib/notice-watch";
-import { greeting, seoulNow, weekClasses, type ClassBlock } from "@/lib/today";
+import {
+  duration,
+  greeting,
+  nextClass,
+  seoulNow,
+  weekClasses,
+  type ClassBlock,
+} from "@/lib/today";
+import {
+  RIDE_MINUTES,
+  SHUTTLE_LINKS,
+  nextDepartures,
+  shuttleFor,
+  shuttleToday,
+  toMinutes,
+} from "@/lib/shuttle";
+import { MENU_LINKS } from "@/lib/meals";
+import { useWeeklyMenu } from "@/lib/use-meals";
+import { useRooms } from "@/lib/rooms";
 import { activePlan, upcoming as upcomingTerms } from "@/lib/academic";
 import {
   DEFAULT_CAP,
@@ -38,15 +59,25 @@ import { uid, type Data } from "@/lib/types";
 import "./campus.css";
 
 const DAYS = "월화수목금토일";
-const dday = (left: number) => (left === 0 ? "오늘" : "D-" + left);
-const shortDate = (date: string) => {
+export const dday = (left: number) => (left === 0 ? "오늘" : "D-" + left);
+export const shortDate = (date: string) => {
   const [, m, d] = date.split("-").map(Number);
   const w = DAYS[(new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7];
   return m + "." + d + " (" + w + ")";
 };
 const hhmm = (h: number) => String(Math.floor(h)).padStart(2, "0") + ":00";
+const hhmmMin = (m: number) =>
+  String(Math.floor(m / 60)).padStart(2, "0") +
+  ":" +
+  String(m % 60).padStart(2, "0");
 
-function NoticeError({ error, retry }: { error: string; retry: () => void }) {
+export function NoticeError({
+  error,
+  retry,
+}: {
+  error: string;
+  retry: () => void;
+}) {
   return (
     <div className="hint warning row campus-error" role="status">
       <TriangleAlert size={16} />
@@ -95,7 +126,7 @@ function DeadlineList({
   );
 }
 
-function NoticeRow({ n, mark }: { n: Notice; mark?: "새" | "수정" }) {
+export function NoticeRow({ n, mark }: { n: Notice; mark?: "새" | "수정" }) {
   const today = seoulToday();
   const next = nextDeadline(n, today);
   return (
@@ -175,11 +206,109 @@ function WeekGrid({ blocks, today }: { blocks: ClassBlock[]; today: number }) {
   );
 }
 
+/** Re-renders every 30 seconds so countdowns stay current. */
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+function RoomField({
+  code,
+  name,
+  room,
+  setRoom,
+}: {
+  code: string;
+  name: string;
+  room?: string;
+  setRoom: (code: string, room: string) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  if (editing)
+    return (
+      <form
+        className="room-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setRoom(code, String(new FormData(e.currentTarget).get("room")));
+          setEditing(false);
+        }}
+      >
+        <input
+          name="room"
+          defaultValue={room}
+          placeholder="예: 제1공학관 B039"
+          aria-label={name + " 강의실"}
+          maxLength={40}
+          autoFocus
+          onBlur={(e) => {
+            setRoom(code, e.currentTarget.value);
+            setEditing(false);
+          }}
+          onKeyDown={(e) => e.key === "Escape" && setEditing(false)}
+        />
+      </form>
+    );
+  return (
+    <button
+      className={"room-chip" + (room ? "" : " empty")}
+      onClick={() => setEditing(true)}
+      aria-label={name + (room ? " 강의실 " + room + " 고치기" : " 강의실 입력")}
+    >
+      <MapPin size={13} />
+      {room || "강의실 입력"}
+    </button>
+  );
+}
+
+function NextUp({
+  blocks,
+  now,
+  rooms,
+}: {
+  blocks: ClassBlock[];
+  now: Date;
+  rooms: Record<string, string>;
+}) {
+  const next = nextClass(blocks, now);
+  if (next.kind === "none") return null;
+  const b = next.block;
+  const where = [rooms[b.code], b.campus].filter(Boolean).join(" · ");
+  const lead =
+    next.kind === "now"
+      ? "수업 중 · " + duration(next.left) + " 남음"
+      : next.kind === "soon"
+        ? duration(next.left) + " 뒤 시작"
+        : (next.daysAhead === 1 ? "내일" : DAYS[b.day] + "요일") +
+          " " +
+          hhmm(b.start);
+  return (
+    <div className={"next-up " + next.kind} role="status">
+      <small>{next.kind === "now" ? "지금 수업" : "다음 수업"}</small>
+      <b>{b.name}</b>
+      <span>
+        <Clock size={14} /> {lead}
+        {where && (
+          <>
+            <MapPin size={14} /> {where}
+          </>
+        )}
+      </span>
+    </div>
+  );
+}
+
 function TodayClasses({ data, go }: { data: Data; go: (i: number) => void }) {
-  const now = seoulNow();
-  const week = weekClasses(data);
+  const now = useNow();
+  const today = seoulNow(now);
+  const week = weekClasses(data, now);
+  const { rooms, setRoom } = useRooms();
   const todays = week.live
-    ? week.blocks.filter((b) => b.day === now.weekday)
+    ? week.blocks.filter((b) => b.day === today.weekday)
     : [];
   return (
     <section className="panel today-classes">
@@ -193,14 +322,15 @@ function TodayClasses({ data, go }: { data: Data; go: (i: number) => void }) {
         </div>
       ) : (
         <>
+          {week.live && <NextUp blocks={week.blocks} now={now} rooms={rooms} />}
           {week.live && (
             <ul className="class-list">
               {todays.length ? (
                 todays.map((b) => {
                   const state =
-                    now.hour >= b.end
+                    today.hour >= b.end
                       ? "done"
-                      : now.hour >= b.start
+                      : today.hour >= b.start
                         ? "now"
                         : "";
                   return (
@@ -220,6 +350,12 @@ function TodayClasses({ data, go }: { data: Data; go: (i: number) => void }) {
                               : ""}
                         </small>
                       </span>
+                      <RoomField
+                        code={b.code}
+                        name={b.name}
+                        room={rooms[b.code]}
+                        setRoom={setRoom}
+                      />
                     </li>
                   );
                 })
@@ -229,9 +365,170 @@ function TodayClasses({ data, go }: { data: Data; go: (i: number) => void }) {
             </ul>
           )}
           <p className="muted week-label">{week.label}</p>
-          <WeekGrid blocks={week.blocks} today={week.live ? now.weekday : -1} />
+          <WeekGrid
+            blocks={week.blocks}
+            today={week.live ? today.weekday : -1}
+          />
         </>
       )}
+    </section>
+  );
+}
+
+function ShuttlePanel({ data, notices }: { data: Data; notices: Notice[] }) {
+  const now = useNow();
+  const today = shuttleToday(now);
+  const week = weekClasses(data, now);
+  const { weekday } = seoulNow(now);
+  const [from, setFrom] = useState<"신촌" | "국제">("신촌");
+  const latest = notices.find((n) => /셔틀/.test(n.title));
+  // A class at 국제캠퍼스 today: the last shuttle that still makes it.
+  const away = week.live
+    ? week.blocks.find((b) => b.day === weekday && b.campus === "국제")
+    : undefined;
+  const catchIt =
+    away && today.schedule && !today.reason
+      ? shuttleFor(today.schedule, "신촌", away.start * 60, today.minute)
+      : undefined;
+  const times =
+    today.schedule && !today.reason
+      ? nextDepartures(today.schedule, from, today.minute, 4)
+      : [];
+  return (
+    <section className="panel shuttle">
+      <Head title="국제캠 셔틀">
+        <a
+          className="more"
+          href={SHUTTLE_LINKS.reserve}
+          target="_blank"
+          rel="noreferrer"
+        >
+          좌석 예약 <ExternalLink size={13} />
+        </a>
+      </Head>
+      {!today.schedule ? (
+        <p className="muted">
+          지금 적용되는 셔틀 시간표가 아직 없어요. 방학 시간표는 학교 공지에
+          올라와요.
+        </p>
+      ) : today.reason === "weekend" ? (
+        <p className="muted">주말과 공휴일에는 셔틀이 다니지 않아요.</p>
+      ) : (
+        <>
+          {catchIt && away && (
+            <p className="shuttle-tip">
+              <Bus size={15} />
+              <span>
+                국제캠 <b>{away.name}</b> {hhmm(away.start)} 수업에는{" "}
+                <b>{catchIt}</b> 신촌 출발 셔틀을 타세요.
+              </span>
+            </p>
+          )}
+          <div className="chips" role="group" aria-label="출발 캠퍼스">
+            {(["신촌", "국제"] as const).map((c) => (
+              <button
+                key={c}
+                aria-pressed={from === c}
+                onClick={() => setFrom(c)}
+              >
+                {c} 출발
+              </button>
+            ))}
+          </div>
+          {times.length ? (
+            <ul className="shuttle-times">
+              {times.map((t, i) => (
+                <li key={t}>
+                  <b>{t}</b>
+                  <small>
+                    {i === 0
+                      ? duration(toMinutes(t) - today.minute) + " 뒤"
+                      : "도착 약 " +
+                        hhmmMin(toMinutes(t) + RIDE_MINUTES - 10)}
+                  </small>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">오늘 남은 셔틀이 없어요.</p>
+          )}
+          <p className="muted small">
+            {today.schedule.note && <>{today.schedule.note} </>}
+            <a href={today.schedule.source} target="_blank" rel="noreferrer">
+              {today.schedule.label} 시간표
+            </a>{" "}
+            · {today.schedule.until.slice(5).replace("-", ".")}까지 · 평일만
+          </p>
+        </>
+      )}
+      {latest && (
+        <a
+          className="shuttle-notice"
+          href={latest.url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          <Megaphone size={14} />
+          <span>{latest.title}</span>
+        </a>
+      )}
+    </section>
+  );
+}
+
+function MealsPanel() {
+  const { menu, error, loading } = useWeeklyMenu();
+  return (
+    <section className="panel meals">
+      <Head title="학식">
+        <a
+          className="more"
+          href={MENU_LINKS.campus}
+          target="_blank"
+          rel="noreferrer"
+        >
+          교내 식당 메뉴 <ExternalLink size={13} />
+        </a>
+      </Head>
+      {menu ? (
+        <>
+          <a
+            className="meal-post"
+            href={menu.url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <UtensilsCrossed size={15} />
+            <span>{menu.title}</span>
+          </a>
+          {menu.images.length ? (
+            <div className="meal-images">
+              {menu.images.slice(0, 2).map((src, i) => (
+                <a key={src} href={src} target="_blank" rel="noreferrer">
+                  <img src={src} alt={"식단표 이미지 " + (i + 1)} loading="lazy" />
+                </a>
+              ))}
+            </div>
+          ) : (
+            <p className="muted">식단표 이미지를 찾지 못했어요. 글에서 확인해 주세요.</p>
+          )}
+        </>
+      ) : loading ? (
+        <div className="skeleton-lines" aria-label="불러오는 중">
+          <div />
+          <div />
+        </div>
+      ) : (
+        <p className="muted">{error}</p>
+      )}
+      <div className="row meal-links">
+        <a href={MENU_LINKS.coop} target="_blank" rel="noreferrer">
+          생협 식단 안내 <ExternalLink size={13} />
+        </a>
+        <a href={MENU_LINKS.dorm} target="_blank" rel="noreferrer">
+          생활관 식당 공지 <ExternalLink size={13} />
+        </a>
+      </div>
     </section>
   );
 }
@@ -317,6 +614,8 @@ export function Today({ data, go }: { data: Data; go: (i: number) => void }) {
       </div>
       <div className="today-grid">
         <TodayClasses data={data} go={go} />
+        <ShuttlePanel data={data} notices={notices} />
+        <MealsPanel />
         <section className="panel">
           <Head title="다가오는 마감" action={() => go(6)} />
           {error && !notices.length ? (

@@ -26,6 +26,8 @@ import {
   Megaphone,
   Coins,
   Link2,
+  ListChecks,
+  BriefcaseBusiness,
   LayoutGrid,
   NotebookPen,
 } from "lucide-react";
@@ -34,6 +36,8 @@ import { useWeeklyBriefing } from "@/lib/use-weekly-briefing";
 import PhoneApp from "@/components/PhoneApp";
 import { registerServiceWorker } from "@/lib/push";
 import { Today, Notices, Mileage, ServiceGrid } from "@/components/Campus";
+import { Graduation } from "@/components/Graduation";
+import { Opportunities } from "@/components/Opportunities";
 import { useWorkspace, type Workspace } from "@/lib/storage";
 import {
   type Profile,
@@ -43,7 +47,7 @@ import {
 } from "@/lib/types";
 import { programFor } from "@/lib/schools";
 import { ME, meLabel } from "@/lib/me";
-import { useDesktopCaptures } from "@/lib/desktop";
+import { useDesktopCaptures, useDesktopNavigate } from "@/lib/desktop";
 import { useDesktopAlerts } from "@/lib/use-desktop-alerts";
 import History from "@/components/History";
 import Start from "@/components/Start";
@@ -68,6 +72,8 @@ const links = [
   "공지·마감",
   "마일리지",
   "학교 서비스",
+  "졸업 체크리스트",
+  "장학·취업",
   "학기 회고",
 ];
 const paths = [
@@ -80,6 +86,8 @@ const paths = [
   "notices",
   "mileage",
   "services",
+  "graduation",
+  "opportunities",
   "retro",
 ];
 const icons = [
@@ -92,6 +100,8 @@ const icons = [
   Megaphone,
   Coins,
   Link2,
+  ListChecks,
+  BriefcaseBusiness,
   NotebookPen,
 ];
 // Bottom tab bar on phones (and the home-screen app): page, short label.
@@ -102,8 +112,8 @@ const tabs: [number, string][] = [
   [1, "졸업"],
 ];
 const groups: [string, number[]][] = [
-  ["대학 생활", [0, 6, 3, 7, 8]],
-  ["학업 관리", [1, 2, 4, 5, 9]],
+  ["대학 생활", [0, 6, 10, 3, 7, 8]],
+  ["학업 관리", [9, 1, 2, 4, 5, 11]],
 ];
 function Advisor({ data }: { data: Data }) {
   const [q, set] = useState(""),
@@ -287,6 +297,12 @@ function Shell({ w }: { w: Workspace }) {
   useDesktopCaptures(() => go(8));
   useDesktopAlerts();
   useWeeklyBriefing(d);
+  useDesktopNavigate((page) => {
+    if (page === "notices") return go(6);
+    go(8);
+    // Wait for 학교 서비스 to render, then bring the alert settings into view.
+    setTimeout(() => document.getElementById("desk-alerts")?.scrollIntoView({ block: "start" }), 80);
+  });
   const save = (value: Data, msg: string) => {
     if (w.save(value)) notify({ msg, previous: d });
     else notify({ msg: "저장하지 못했습니다. 계정 상태를 확인하세요." });
@@ -468,6 +484,10 @@ function Shell({ w }: { w: Workspace }) {
                 ) : page === 8 ? (
                   <ServiceGrid />
                 ) : page === 9 ? (
+                  <Graduation data={d} go={go} />
+                ) : page === 10 ? (
+                  <Opportunities data={d} />
+                ) : page === 11 ? (
                   <Retro data={d} />
                 ) : page === 1 ? (
                   <Requirements data={d} inspect={inspect} />
