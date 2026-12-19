@@ -2,6 +2,7 @@
 // window.yonseiDesktop is missing and every desktop feature stays hidden.
 "use client";
 import { useEffect, useState } from "react";
+import type { LearnUsRaw } from "./learnus";
 
 export type SchoolCapture = {
   title: string;
@@ -35,7 +36,11 @@ export type SchoolSection = {
   rows?: SchoolRow[];
   text?: string;
   courses?: { name: string; url: string }[];
-  events?: { name: string; when: string; course: string; url: string }[];
+  events?: LearnUsRaw[];
+  /** "api" = LearnUs calendar API (exact times), "page" = upcoming-events page. */
+  source?: "api" | "page";
+  readAt?: number;
+  error?: string;
 };
 export type SearchResult = {
   state: string;
@@ -68,6 +73,8 @@ export type YonseiDesktop = {
   savePdf: () => Promise<string | null>;
   onCaptured: (cb: (c: SchoolCapture) => void) => () => void;
   read?: (route: BriefingRoute) => Promise<SchoolSection>;
+  /** LearnUs deadlines read in a hidden window; never shows a login page. */
+  learnusTasks?: () => Promise<SchoolSection>;
   shuttleSearch?: (req: {
     origin: string;
     date: string;

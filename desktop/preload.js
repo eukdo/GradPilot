@@ -5,7 +5,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 const call = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
 
 contextBridge.exposeInMainWorld("yonseiDesktop", {
-  version: 3,
+  version: 4,
   services: call("yonsei:services"),
   open: call("yonsei:open"),
   status: call("yonsei:status"),
@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld("yonseiDesktop", {
   capture: call("yonsei:capture"),
   savePdf: call("yonsei:savePdf"),
   read: call("school:read"),
+  learnusTasks: call("school:learnusTasks"),
   shuttleSearch: call("school:shuttleSearch"),
   shuttleHistory: call("school:shuttleHistory"),
   shuttleAct: call("school:shuttleAct"),

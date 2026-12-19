@@ -161,7 +161,47 @@ function loanLinkOf(snap) {
   return hit ? hit.url : null;
 }
 
-/** Moodle "upcoming events" page → assignment deadlines. */
+/**
+ * LearnUs (Moodle) deadlines the student still has to act on, from the same
+ * calendar API the dashboard's 타임라인 block calls with the page's own
+ * session key. Submitted assignments drop out of this list on Moodle's side.
+ * Resolves to null when the page has no Moodle session (not signed in).
+ */
+const LEARNUS_API = `(async () => {
+  const M = window.M;
+  if (!M || !M.cfg || !M.cfg.sesskey) return null;
+  const now = Math.floor(Date.now() / 1000);
+  const call = async (args) => {
+    const r = await fetch(M.cfg.wwwroot + "/lib/ajax/service.php?sesskey=" + M.cfg.sesskey + "&info=core_calendar_get_action_events_by_timesort", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify([{ index: 0, methodname: "core_calendar_get_action_events_by_timesort", args }]),
+    });
+    const j = await r.json();
+    if (!Array.isArray(j) || !j[0] || j[0].error) throw new Error((j && j[0] && j[0].exception && j[0].exception.message) || "calendar api");
+    return j[0].data.events || [];
+  };
+  let events;
+  try {
+    events = await call({ timesortfrom: now - 86400, timesortto: now + 60 * 86400, limitnum: 50 });
+  } catch (e) {
+    return { error: String(e && e.message || e) };
+  }
+  return {
+    events: events.map((e) => ({
+      id: String(e.id),
+      name: e.activityname || e.name || "",
+      type: e.modulename || e.eventtype || "",
+      course: e.course ? e.course.fullnamedisplay || e.course.fullname || "" : "",
+      url: (e.action && e.action.url) || e.url || "",
+      due: (e.timesort || e.timestart || 0) * 1000,
+      overdue: !!e.overdue,
+    })),
+  };
+})()`;
+
+/** Fallback: Moodle "upcoming events" page. The day link carries the date as ?time=epoch. */
 const LEARNUS_EVENTS = `(() => {
   const t = (el) => (el ? String(el.innerText || "").replace(/\\s+/g, " ").trim() : "");
   return [...document.querySelectorAll('[data-type="event"], .eventlist .event')].slice(0, 100).map((ev) => {
@@ -170,7 +210,21 @@ const LEARNUS_EVENTS = `(() => {
     const when = rows.find((r) => /\\d{1,2}:\\d{2}|오전|오후|AM|PM|월|일/.test(r)) || "";
     const course = t(ev.querySelector('a[href*="course/view.php"]'));
     const link = ev.querySelector('a[href*="/mod/"]');
-    return { name, when, course, url: link ? link.href : "" };
+    const day = ev.querySelector('a[href*="view=day"][href*="time="]');
+    const clock = /(오전|오후|AM|PM)?\\s*(\\d{1,2}):(\\d{2})\\s*(AM|PM)?/i.exec(when);
+    let due = null;
+    const m = day && /[?&]time=(\\d+)/.exec(day.href);
+    if (m && clock) {
+      // The day link points at midnight (server time); add the shown clock.
+      let h = Number(clock[2]);
+      const ap = String(clock[1] || clock[4] || "").toUpperCase();
+      if ((ap === "오후" || ap === "PM") && h < 12) h += 12;
+      if ((ap === "오전" || ap === "AM") && h === 12) h = 0;
+      const k = new Date(Number(m[1]) * 1000 + 9 * 3600000);
+      due = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), h - 9, Number(clock[3]));
+    }
+    const type = (link && (/\\/mod\\/([a-z]+)\\//.exec(link.href) || [])[1]) || ev.getAttribute("data-event-component")?.replace(/^mod_/, "") || "";
+    return { id: ev.getAttribute("data-event-id") || "", name, when, course, type, due, url: link ? link.href : "" };
   }).filter((e) => e.name);
 })()`;
 
@@ -350,31 +404,63 @@ function createSchool({ openWindow, parentWindow }) {
       const snap = await snapshot(win);
       return { state: "ok", title: "전자출결", rows: rowsOf(snap), grids: snap.grids, text: snap.text.slice(0, 6000) };
     }
-    if (route === "learnus") {
-      await navigate(win, LEARNUS, 3000);
-      let state = await waitLogin(win);
-      if (state !== "connected" && (await clickText(win, "Portal Login", false))) {
-        await sleep(2500);
-        state = await waitLogin(win, 8000);
-      }
-      if (state === "login_required") {
-        win.show();
-        return { state };
-      }
-      const snap = await snapshot(win);
-      const courses = [];
-      const seen = new Set();
-      for (const l of snap.links)
-        if (l.url.includes("/course/view.php") && !seen.has(l.url)) {
-          seen.add(l.url);
-          courses.push({ name: l.label, url: l.url });
-        }
-      await navigate(win, LEARNUS_UPCOMING, 2500);
-      const events = (await evalFrames(win.webContents, LEARNUS_EVENTS)).flat().filter(Boolean);
-      return { state: "ok", title: "LearnUs", courses, events };
-    }
+    if (route === "learnus") return readLearnUs(win, false);
     if (route === "library_seats" || route === "library_loans") return readLibrary(win, route);
     throw new Error("알 수 없는 항목: " + route);
+  }
+
+  // ---- LearnUs 과제·퀴즈 마감 (읽기만) ---------------------------------------
+  async function readLearnUs(win, background) {
+    await navigate(win, LEARNUS, 3000);
+    let state = await waitLogin(win);
+    if (state !== "connected" && (await clickText(win, "Portal Login", false))) {
+      await sleep(2500);
+      state = await waitLogin(win, 8000);
+    }
+    if (state === "login_required") {
+      if (!background) {
+        win.show();
+        win.focus();
+      }
+      return { state };
+    }
+    const snap = await snapshot(win);
+    const courses = [];
+    const seen = new Set();
+    for (const l of snap.links)
+      if (l.url.includes("/course/view.php") && !seen.has(l.url)) {
+        seen.add(l.url);
+        courses.push({ name: l.label, url: l.url });
+      }
+    let events = null;
+    let source = "api";
+    try {
+      const api = await win.webContents.executeJavaScript(LEARNUS_API, true);
+      if (api && Array.isArray(api.events)) events = api.events;
+    } catch {}
+    if (!events) {
+      source = "page";
+      await navigate(win, LEARNUS_UPCOMING, 2500);
+      events = (await evalFrames(win.webContents, LEARNUS_EVENTS)).flat().filter(Boolean);
+    }
+    events = events.filter((e) => !e.url || isSchoolUrl(e.url));
+    return { state: "ok", title: "LearnUs", courses, events, source, readAt: Date.now() };
+  }
+
+  // Background refresh for the deadline list: its own hidden window, so it
+  // never takes over the work window the student may be using, and it never
+  // pops a login page up on its own.
+  let learnusBusy = null;
+  function learnusTasks() {
+    if (learnusBusy) return learnusBusy;
+    const win = openWindow("about:blank", { show: false, title: "LearnUs 마감 확인" });
+    learnusBusy = readLearnUs(win, true)
+      .catch((e) => ({ state: "error", error: String((e && e.message) || e) }))
+      .finally(() => {
+        learnusBusy = null;
+        if (!win.isDestroyed()) win.destroy();
+      });
+    return learnusBusy;
   }
 
   // ---- 도서관 (읽기만) ----------------------------------------------------
@@ -617,6 +703,7 @@ function createSchool({ openWindow, parentWindow }) {
 
   return {
     read,
+    learnusTasks,
     shuttleSearch,
     shuttleHistory,
     shuttleAct,
@@ -638,4 +725,6 @@ module.exports = {
   loanLinkOf,
   MENU_ROUTES,
   LIBRARY_SEATS,
+  LEARNUS_API,
+  LEARNUS_EVENTS,
 };
