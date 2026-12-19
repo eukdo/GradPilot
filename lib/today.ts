@@ -116,3 +116,39 @@ export function weekClasses(d: Data, now = new Date()) {
       .sort((a, b) => a.day - b.day || a.start - b.start),
   };
 }
+
+export type NextClass =
+  | { kind: "now"; block: ClassBlock; left: number }
+  | { kind: "soon"; block: ClassBlock; left: number }
+  | { kind: "later"; block: ClassBlock; daysAhead: number }
+  | { kind: "none" };
+
+/**
+ * What to show as "다음 수업": the class running now, the next one today
+ * (minutes until it starts), or the first class of a coming day.
+ * `blocks` must be one week, sorted by day and start.
+ */
+export function nextClass(blocks: ClassBlock[], now = new Date()): NextClass {
+  if (!blocks.length) return { kind: "none" };
+  const { weekday, hour } = seoulNow(now);
+  const minute = Math.floor(hour * 60 + 1e-6);
+  for (const b of blocks.filter((b) => b.day === weekday)) {
+    if (minute >= b.start * 60 && minute < b.end * 60)
+      return { kind: "now", block: b, left: b.end * 60 - minute };
+    if (minute < b.start * 60)
+      return { kind: "soon", block: b, left: b.start * 60 - minute };
+  }
+  for (let ahead = 1; ahead <= 7; ahead++) {
+    const day = (weekday + ahead) % 7;
+    const first = blocks.find((b) => b.day === day);
+    if (first) return { kind: "later", block: first, daysAhead: ahead };
+  }
+  return { kind: "none" };
+}
+
+/** "1시간 5분", "40분". */
+export function duration(minutes: number) {
+  const h = Math.floor(minutes / 60),
+    m = minutes % 60;
+  return (h ? h + "시간" : "") + (h && m ? " " : "") + (m || !h ? m + "분" : "");
+}
