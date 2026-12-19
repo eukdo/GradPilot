@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import PhoneApp from "@/components/PhoneApp";
 import PhoneWidget from "@/components/PhoneWidget";
+import CalendarSync from "@/components/CalendarSync";
 import { registerServiceWorker } from "@/lib/push";
 import { Today, Notices, Mileage, ServiceGrid } from "@/components/Campus";
 import { Graduation } from "@/components/Graduation";
@@ -494,7 +495,14 @@ function Shell({ w }: { w: Workspace }) {
                     onClose={() => open("")}
                   />
                 ) : page === 3 ? (
-                  <Planner {...view} go={go} startAI={task === "ai"} />
+                  <>
+                    <Planner {...view} go={go} startAI={task === "ai"} />
+                    {w.client && (
+                      <div className="panel mt-5">
+                        <CalendarSync db={w.client} />
+                      </div>
+                    )}
+                  </>
                 ) : page === 4 ? (
                   <Simulator {...view} />
                 ) : archive ? (
@@ -565,6 +573,7 @@ function Shell({ w }: { w: Workspace }) {
             </button>
             {!window.yonseiDesktop && <PhoneApp db={w.client} />}
             {!window.yonseiDesktop && <PhoneWidget db={w.client} />}
+            <CalendarSync db={w.client} />
           </div>
         </Modal>
       )}

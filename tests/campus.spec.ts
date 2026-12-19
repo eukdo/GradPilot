@@ -132,8 +132,10 @@ test("홈: 다음 수업, 강의실, 국제캠 셔틀, 학식", async ({ page })
   await expect(next).toContainText("제3공학관 C042");
 
   await expect(page.getByText(/11:30.*신촌 출발 셔틀/)).toBeVisible();
-  await page.getByRole("button", { name: "국제 출발" }).click();
+  await page.getByRole("button", { name: "국제 → 신촌" }).click();
   await expect(page.locator(".shuttle-times b").first()).toHaveText("09:30");
+  await page.getByRole("button", { name: "백양누리 → 무악" }).click();
+  await expect(page.locator(".shuttle-times b").first()).toHaveText("12:35");
   await expect(
     page.getByRole("link", { name: /무악학사 식당 주간식단/ }),
   ).toBeVisible();

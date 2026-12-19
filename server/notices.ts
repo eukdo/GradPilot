@@ -5,6 +5,7 @@ import {
   type Notice,
 } from "@/lib/notices";
 import { EE_BOARDS, boardUrl, parseBoardList } from "@/lib/boards";
+import { parseBoardArticle, type BoardArticle } from "@/lib/board-article";
 
 type Feed = { notices: Notice[]; checked: string };
 const caches = new Map<
@@ -27,7 +28,7 @@ async function cached(key: string, load: () => Promise<Notice[]>) {
   return c.pending;
 }
 
-async function get(url: string, accept: string) {
+async function get(url: string, accept: string, limit = 2_000_000) {
   const response = await fetch(url, {
     signal: AbortSignal.timeout(8000),
     redirect: "error",
@@ -35,7 +36,7 @@ async function get(url: string, accept: string) {
   });
   if (!response.ok) throw Error("Board unavailable");
   const body = await response.text();
-  if (body.length > 2_000_000) throw Error("Feed too large");
+  if (body.length > limit) throw Error("Feed too large");
   return body;
 }
 
@@ -89,4 +90,18 @@ export async function allNotices() {
     checked: main.checked,
     failed: dept.failed,
   };
+}
+
+const articles = new Map<string, { until: number; value: BoardArticle }>();
+
+/** One department post, read again for a phone-width reader. Cached 1 hour. */
+export async function boardArticle(url: string) {
+  const hit = articles.get(url);
+  if (hit && hit.until > Date.now()) return hit.value;
+  // Posts pasted from slides carry base64 images, so allow a large page.
+  const value = parseBoardArticle(await get(url, "text/html", 12_000_000), url);
+  if (!value.title && !value.html) throw Error("Empty article");
+  if (articles.size > 40) articles.clear();
+  articles.set(url, { until: Date.now() + 3600_000, value });
+  return value;
 }
