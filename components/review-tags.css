@@ -24,8 +24,8 @@
   color: var(--warning);
 }
 .tag-chip.info {
-  background: color-mix(in srgb, var(--violet) 14%, transparent);
-  color: var(--violet);
+  background: color-mix(in srgb, var(--tag) 12%, transparent);
+  color: var(--tag);
 }
 .tag-rating {
   color: var(--muted);
@@ -80,18 +80,25 @@
   font-weight: 600;
   margin-right: 2px;
 }
-/* 내 강의평 태그 filters stay violet, apart from the blue 편람 filters. */
+/* 내 강의평 태그 filters stay violet, apart from the blue 편람 filters.
+   --tag is darkened in light mode so text keeps a 4.5:1 contrast. */
+:root {
+  --tag: color-mix(in srgb, var(--violet) 75%, black);
+}
+[data-theme="dark"] {
+  --tag: var(--violet);
+}
 .tag-filters button {
-  border-color: color-mix(in srgb, var(--violet) 35%, var(--line));
-  color: var(--violet);
+  border-color: color-mix(in srgb, var(--tag) 35%, var(--line));
+  color: var(--tag);
 }
 .tag-filters button:hover {
-  background: color-mix(in srgb, var(--violet) 10%, transparent);
+  background: color-mix(in srgb, var(--tag) 10%, transparent);
 }
 .tag-filters button[aria-pressed="true"] {
   color: white;
-  background: var(--violet);
-  border-color: var(--violet);
+  background: var(--tag);
+  border-color: var(--tag);
 }
 [data-theme="dark"] .tag-filters button[aria-pressed="true"] {
   color: var(--bg);
